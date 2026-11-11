@@ -1,14 +1,16 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import SampleChart from "./illustrations/SampleChart.astro";
 import Pingwell from "./illustrations/Pingwell.astro";
 import SampleFlow from "./illustrations/SampleFlow.astro";
 
 type Props = {
   id: string;
+  illustration: CollectionEntry<"projects">["data"]["illustration"];
   status: string;
 };
 
-const { id, status } = Astro.props;
+const { id, illustration, status } = Astro.props;
 
 const illustrations = {
   pingwell: Pingwell,
@@ -16,12 +18,7 @@ const illustrations = {
   "sample-chart": SampleChart,
 };
 
-const Illustration = Object.entries(illustrations).find(
-  ([key]) => key === id,
-)?.[1];
-if (Illustration === undefined) {
-  throw new Error(`No illustration for project "${id}".`);
-}
+const Illustration = illustrations[illustration];
 ---
 
 <div class="preview" data-preview={id}>
