@@ -21,7 +21,10 @@ const illustrations = {
 const Illustration = illustrations[illustration];
 ---
 
-<div class:list={["preview", { wide }]}>
+<div
+  class:list={["preview", { wide }]}
+  data-morph={illustration === "pingwell" ? "pingwell-preview" : undefined}
+>
   {illustration === "pingwell" ? <Pingwell wide={wide} /> : <Illustration />}
 </div>
 
