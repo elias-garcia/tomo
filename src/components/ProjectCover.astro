@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { coverName } from "../lib/content.ts";
-import SampleChart from "./covers/SampleChart.astro";
 import Pingwell from "./covers/Pingwell.astro";
 import SampleFlow from "./covers/SampleFlow.astro";
 
@@ -23,7 +22,6 @@ const name = coverName(project);
 const illustrations = {
   pingwell: Pingwell,
   "sample-flow": SampleFlow,
-  "sample-chart": SampleChart,
 };
 const Illustration =
   cover.kind === "illustration" ? illustrations[cover.name] : undefined;

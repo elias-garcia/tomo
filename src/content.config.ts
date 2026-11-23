@@ -135,7 +135,7 @@ const projects = defineCollection({
       cover: z.discriminatedUnion("kind", [
         z.object({
           kind: z.literal("illustration"),
-          name: z.enum(["pingwell", "sample-flow", "sample-chart"]),
+          name: z.enum(["pingwell", "sample-flow"]),
         }),
         z.object({
           kind: z.literal("image"),
