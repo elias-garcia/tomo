@@ -87,10 +87,10 @@ design/         # design handoff (reference only)
 ## Content
 
 - `src/content/` is the single source of content. Never hardcode copy in components or duplicate it in another file. Each post or project is one file with its metadata in the frontmatter. Interface text lives there too, one file per part of the site, each read through its getter in `src/lib/content.ts`; sentences with a variable part are templates filled with `fill()`. The labels inside a drawing (the project covers, the Pingwell figure) are part of the drawing and stay in it.
-- Never store what can be derived, like topic counts, reading time or whether a project has a case study (it has a body).
+- Never store what can be derived, like topic counts or reading time.
 - Topics are not case sensitive (`AI` and `ai` are one topic); the label is the newest post's spelling.
 - Empty sections aren't built: with no projects or no published posts, that section, its nav item, its pages, its search group and every link to it are left out (`hasProjects` / `hasWriting` in `src/lib/sections.ts`; the RSS feed stays). DESIGN.md §8.
-- Posts with `draft: true` show in `npm run dev` and are left out of the production build. A project with `draft: true` keeps its card, but its case study is left out the same way. A project file whose name starts with `_` is a sample for `npm run dev` only, like the prose reference post.
+- Posts and projects work the same way: each is one file with its page, and with `draft: true` it shows in `npm run dev` and is left out of the production build (its card, its page and every link to it). There's no other way to hide one: the prose reference post and the image-cover sample project are drafts.
 - A project's cover (DESIGN.md, Project cover) is rendered by `ProjectCover` and named for the morph by `coverName()`: never type a `project-…` transition name by hand.
 - `public/cv.pdf` is printed on every build (`npm run cv`) from `/cv/print`, a page built only for printing and in `npm run dev` (DESIGN.md, CV PDF), and isn't in git. `npm run dev` needs it once: run `npm run cv` after cloning. The print fails if the CV passes two pages, or if a parser can't read the name, the email and every company, in order.
 - Don't invent facts, numbers or links. Leave a clear TODO where something is missing.
