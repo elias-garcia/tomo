@@ -143,18 +143,20 @@ const noResults = {
       <div class="group-label" aria-hidden="true">
         {home.downloadCv}
       </div>
-      {formats.map(({ label, keywords, description, size, href, icon }) => (
-        <SearchOption
-          title={label}
-          line={description}
-          meta={size}
-          href={href}
-          keywords={keywords}
-          download
-        >
-          <Icon name={icon} />
-        </SearchOption>
-      ))}
+      {formats.map(
+        ({ label, keywords, description, size, href, download, icon }) => (
+          <SearchOption
+            title={label}
+            line={description}
+            meta={size}
+            href={href}
+            keywords={keywords}
+            download={download}
+          >
+            <Icon name={icon} />
+          </SearchOption>
+        ),
+      )}
     </div>
     {hasWriting && (
       <div

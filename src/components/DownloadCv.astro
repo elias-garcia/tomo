@@ -18,7 +18,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
         <a
           class="format"
           href={format.href}
-          download
+          download={format.download}
           data-astro-prefetch="false"
         >
           <span class="tile" aria-hidden="true">

@@ -35,11 +35,20 @@ const site = defineCollection({
     // Shows "Open to work" on Home.
     openToWork: z.boolean(),
     about: z.array(z.string()),
+    // Groups of skills, each a label and one line: on the CV only.
+    skills: z
+      .array(
+        z
+          .object({ label: z.string().min(1), text: z.string().min(1) })
+          .strict(),
+      )
+      .default([]),
     contact: z.array(link.extend({ text: z.string() })),
     // Every page's browser title but Home's, which is the name alone.
     pageTitle: template("{page}", "{name}"),
     feedTitle: template("{name}", "{page}"),
     cvTitle: template("{name}"),
+    cvFile: template("{name}"),
     shareAlt: template("{name}", "{role}"),
   }),
 });
@@ -257,6 +266,7 @@ const home = defineCollection({
     degree: template("{title}", "{school}"),
     present: z.string(),
     experience: z.string(),
+    skills: z.string(),
   }),
 });
 

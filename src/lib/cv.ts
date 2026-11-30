@@ -7,12 +7,12 @@ import {
   getEducation,
   getHomeCopy,
   getProfile,
-  getProjects,
   getTalks,
   getWork,
   withDescriptions,
 } from "./content.ts";
 import {
+  fileName,
   formatCountry,
   formatEntryDate,
   formatEntryRange,
@@ -60,16 +60,14 @@ function description<Content>(entry: {
 // What the CV PDF shows, from the collections (DESIGN.md, CV PDF): nothing is
 // written for it. Sections without entries are left out.
 export async function getCv() {
-  const [copy, profile, work, talks, courses, education, projects] =
-    await Promise.all([
-      getHomeCopy(),
-      getProfile(),
-      getWork().then(withDescriptions),
-      getTalks().then(withDescriptions),
-      getCourses().then(withDescriptions),
-      getEducation().then(withDescriptions),
-      getProjects().then(withDescriptions),
-    ]);
+  const [copy, profile, work, talks, courses, education] = await Promise.all([
+    getHomeCopy(),
+    getProfile(),
+    getWork().then(withDescriptions),
+    getTalks().then(withDescriptions),
+    getCourses().then(withDescriptions),
+    getEducation().then(withDescriptions),
+  ]);
   const site = import.meta.env.SITE;
   const isEmail = (href: string) => href.startsWith("mailto:");
 
@@ -100,18 +98,6 @@ export async function getCv() {
         place: job.data.place,
         role: job.data.subtitle,
         description: description(job),
-      })),
-    },
-    projects: {
-      title: copy.projects,
-      entries: projects.map((project) => ({
-        date: formatEntryDate(project.data.date),
-        title: project.data.title,
-        address:
-          project.data.link === undefined
-            ? undefined
-            : address(project.data.link),
-        description: description(project),
       })),
     },
     speaking: {
@@ -150,6 +136,7 @@ export async function getCv() {
         description: description(degree),
       })),
     },
+    skills: { title: copy.skills, groups: profile.skills },
   };
 }
 
@@ -195,16 +182,6 @@ export async function renderCvMarkdown(): Promise<string> {
       "\n\n",
     ),
     ...section(
-      cv.projects.title,
-      cv.projects.entries.map((project) =>
-        item(
-          project.date,
-          titled(project.title, project.address),
-          project.description.markdown,
-        ),
-      ),
-    ),
-    ...section(
       cv.speaking.title,
       cv.speaking.entries.map((talk) =>
         item(talk.date, titled(talk.title, talk.address), talk.subtitle),
@@ -226,27 +203,35 @@ export async function renderCvMarkdown(): Promise<string> {
         item(degree.dates, degree.title, degree.description.markdown),
       ),
     ),
+    ...section(
+      cv.skills.title,
+      cv.skills.groups.map(({ label, text }) => `- ${label}: ${text}`),
+    ),
   ]
     .join("\n\n")
     .concat("\n");
 }
 
 export async function getCvFormats() {
-  const [sizes, pdf, markdown] = await Promise.all([
+  const [sizes, pdf, markdown, profile] = await Promise.all([
     getCvSizes(),
     getCvFormatCopy("pdf"),
     getCvFormatCopy("markdown"),
+    getProfile(),
   ]);
+  const file = fill(profile.cvFile, { name: fileName(profile.name) });
   return [
     {
       ...pdf,
       href: routes.cvPdf,
+      download: `${file}.pdf`,
       size: formatFileSize(sizes.pdf),
       icon: "file-text",
     },
     {
       ...markdown,
       href: routes.cvMarkdown,
+      download: `${file}.md`,
       size: formatFileSize(sizes.markdown),
       icon: "markdown",
     },

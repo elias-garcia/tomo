@@ -11,7 +11,8 @@ type Props = {
   line?: string;
   meta?: string;
   href?: string;
-  download?: boolean;
+  // A download's file name.
+  download?: string;
   action?: string;
   keywords?: readonly string[];
   more?: boolean;
@@ -25,7 +26,7 @@ const {
   line,
   meta,
   href,
-  download = false,
+  download,
   action,
   keywords,
   more = false,
@@ -40,8 +41,8 @@ const Row = href === undefined ? "div" : "a";
   aria-selected="false"
   tabindex="-1"
   href={href === "" ? undefined : href}
-  download={download || undefined}
-  data-astro-prefetch={download ? "false" : undefined}
+  download={download}
+  data-astro-prefetch={download === undefined ? undefined : "false"}
   data-action={action}
   data-keywords={keywords?.join(" ")}
   {...(href === undefined ? {} : linkTarget(href))}

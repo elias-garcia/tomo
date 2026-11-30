@@ -87,6 +87,16 @@ export function formatCount(
   return fill(template, { count: String(count) });
 }
 
+// A name as part of a file name: without accents, and each run of anything
+// but letters and digits one hyphen ("Léa Moreau" → "Lea-Moreau").
+export function fileName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export function formatFileSize(bytes: number): string {
   return kilobytes.format(Math.max(1, Math.round(bytes / 1000))).toUpperCase();
 }

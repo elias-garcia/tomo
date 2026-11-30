@@ -82,7 +82,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
           </section>
         )}
 
-        {[cv.projects, cv.speaking, cv.teaching].map(
+        {[cv.speaking, cv.teaching].map(
           (section) =>
             section.entries.length > 0 && (
               <section class="section">
@@ -104,15 +104,9 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                             </>
                           )}
                         </h3>
-                        {"subtitle" in entry
-                          ? entry.subtitle !== undefined && (
-                              <p class="detail">{entry.subtitle}</p>
-                            )
-                          : entry.description.markdown !== "" && (
-                              <div class="detail description">
-                                <entry.description.Content />
-                              </div>
-                            )}
+                        {entry.subtitle !== undefined && (
+                          <p class="detail">{entry.subtitle}</p>
+                        )}
                       </div>
                     </li>
                   ))}
@@ -136,6 +130,19 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                       </div>
                     )}
                   </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {cv.skills.groups.length > 0 && (
+          <section class="section">
+            <h2>{cv.skills.title}</h2>
+            <ul class="skills">
+              {cv.skills.groups.map(({ label, text }) => (
+                <li>
+                  <span class="skill-label">{label}:</span> {text}
                 </li>
               ))}
             </ul>
@@ -341,8 +348,9 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
   }
 
   /* The site's date column, scaled for paper. A row never splits across
-     pages: one that doesn't fit moves whole to the next. The date and the
-     title share a baseline, as their line heights differ. */
+     pages: one that doesn't fit moves whole to the next, unless it is a job
+     split by project (below). The date and the title share a baseline, as
+     their line heights differ. */
   .row {
     display: grid;
     grid-template-columns: var(--cv-date-column) 1fr;
@@ -402,7 +410,8 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     gap: var(--cv-space-12);
   }
 
-  /* An entry's Markdown body: paragraphs, and a job's bullets. */
+  /* An entry's Markdown body: paragraphs, and a job's bullets. A list never
+     splits across pages. */
   .description {
     display: flex;
     flex-direction: column;
@@ -415,10 +424,45 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
       gap: var(--cv-space-4);
       padding-inline-start: var(--cv-space-16);
       list-style-type: disc;
+      break-inside: avoid;
     }
 
     & :global(li)::marker {
       color: var(--text-3);
     }
+
+    /* A job split by project: each project's line, in the description's
+       grey like its bullets, 4 above them and 12 below the last project's. */
+    & :global(p:has(+ ul)) {
+      break-after: avoid;
+    }
+
+    & :global(ul + p) {
+      margin-block-start: calc(var(--cv-space-12) - var(--cv-space-4));
+    }
+  }
+
+  /* Such a job may break between its projects, never inside one, and its
+     company and job title stay together, with the first. */
+  .job:has(.description :global(ul + p)) {
+    break-inside: auto;
+
+    & > .job-body > .entry {
+      break-inside: avoid;
+      break-after: avoid;
+    }
+  }
+
+  /* Full width, without the date column: "Label: text". */
+  .skills {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cv-space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .skill-label {
+    font-weight: var(--weight-medium);
   }
 </style>
