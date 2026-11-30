@@ -63,6 +63,12 @@ html {
   @media (width < 20em) {
     scroll-padding-block-start: var(--space-4);
   }
+
+  /* Without a header (no posts and search off), only the gap too. */
+  &:not(:has(.header)) {
+    scroll-padding-block-start: var(--space-4);
+  }
+
   /* Short and long pages keep the same width, so navigating doesn't shift. */
   scrollbar-gutter: stable;
 

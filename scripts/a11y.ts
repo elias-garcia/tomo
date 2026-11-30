@@ -3,6 +3,7 @@ import { preview } from "astro";
 import { readdir } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { chromium, type Page } from "playwright";
+import { site } from "../src/site.config.ts";
 
 // Clicks a post's Copy page button with a clipboard that takes the text or
 // refuses it. The result only shows for 1.5s or 2s, less than a check
@@ -29,11 +30,44 @@ async function copyPage(
   await page.locator(`[data-copy-state="${outcome}"]`).first().waitFor();
 }
 
+// An interactive state, reached from the one before it.
+type State = { name: string; open: (page: Page) => Promise<void> };
+
+// Search's states on Home, when the site has search (site.config.ts).
+const searchStates: readonly State[] = [
+  {
+    name: "search open",
+    open: (page) => page.click("[data-search-open]"),
+  },
+  {
+    name: "search with results",
+    open: async (page) => {
+      await page.fill("[data-search-input]", "a");
+      await page.locator('[data-results="posts"]:not([hidden])').waitFor();
+    },
+  },
+  {
+    name: "search with no results",
+    open: async (page) => {
+      await page.fill("[data-search-input]", "kubernetes");
+      await page.locator('[data-results="topics"]:not([hidden])').waitFor();
+    },
+  },
+  {
+    name: "search, Download CV formats",
+    open: async (page) => {
+      await page.fill("[data-search-input]", "");
+      await page.click('[data-action="cv"]');
+    },
+  },
+  {
+    name: "search, Download CV with no matching format",
+    open: (page) => page.fill("[data-search-input]", "x"),
+  },
+];
+
 // Interactive states to check on top of each page's initial state.
-const states: Record<
-  string,
-  readonly { name: string; open: (page: Page) => Promise<void> }[]
-> = {
+const states: Record<string, readonly State[]> = {
   "/writing/rebuilding-this-site": [
     {
       name: "first footnote marker focused",
@@ -91,37 +125,10 @@ const states: Record<
       open: (page) => page.keyboard.press("ArrowRight"),
     },
     {
-      name: "search open",
-      open: async (page) => {
-        await page.keyboard.press("Escape");
-        await page.click("[data-search-open]");
-      },
+      name: "image viewer closed",
+      open: (page) => page.keyboard.press("Escape"),
     },
-    {
-      name: "search with results",
-      open: async (page) => {
-        await page.fill("[data-search-input]", "a");
-        await page.locator('[data-results="posts"]:not([hidden])').waitFor();
-      },
-    },
-    {
-      name: "search with no results",
-      open: async (page) => {
-        await page.fill("[data-search-input]", "kubernetes");
-        await page.locator('[data-results="topics"]:not([hidden])').waitFor();
-      },
-    },
-    {
-      name: "search, Download CV formats",
-      open: async (page) => {
-        await page.fill("[data-search-input]", "");
-        await page.click('[data-action="cv"]');
-      },
-    },
-    {
-      name: "search, Download CV with no matching format",
-      open: (page) => page.fill("[data-search-input]", "x"),
-    },
+    ...(site.search ? searchStates : []),
   ],
 };
 

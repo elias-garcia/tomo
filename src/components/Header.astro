@@ -10,9 +10,11 @@ import SearchButton from "./SearchButton.astro";
 type Props = {
   name: string;
   readingProgress: boolean;
+  // The search button (site.config.ts, read by the layout).
+  search: boolean;
 };
 
-const { name, readingProgress } = Astro.props;
+const { name, readingProgress, search } = Astro.props;
 const { pathname } = Astro.url;
 const [copy, sections] = await Promise.all([getLayoutCopy(), getSections()]);
 ---
@@ -44,9 +46,11 @@ const [copy, sections] = await Promise.all([getLayoutCopy(), getSections()]);
         </ul>
       </nav>
     )}
-    <div class="search">
-      <SearchButton />
-    </div>
+    {search && (
+      <div class="search">
+        <SearchButton />
+      </div>
+    )}
   </div>
   {readingProgress && <div class="progress" aria-hidden="true" />}
 </header>
