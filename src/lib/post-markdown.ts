@@ -3,20 +3,7 @@ import { getImage } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { posix } from "node:path";
 import { formatLongDate } from "./format.ts";
-
-// MDX that only makes sense on the page: comments ({/* … */}), components
-// that close themselves (<EasingDemo … />), and the tags around components
-// with content (<Note>…</Note>), whose content stays.
-const mdxOnly = [
-  /\{\/\*[\s\S]*?\*\/\}/g,
-  /^<[A-Z][\s\S]*?\/>$/gm,
-  /<\/?[A-Z][^>]*>/g,
-] as const;
-
-const fence = /^```[\s\S]*?^```$/gm;
-
-// Shiki's notation (`// [!code highlight]`) is for the page only.
-const codeNotation = /\s*\[!code [^\]]+\]/;
+import { readerParts } from "./reader-markdown.ts";
 
 // ![alt](path)
 const imagePath = /(?<=!\[[^\]]*\]\()[^)\s]+/g;
@@ -25,21 +12,6 @@ const assets = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/**/*.{avif,gif,jpeg,jpg,png,webp}",
   { eager: true },
 );
-
-function stripMdx(markdown: string): string {
-  return mdxOnly.reduce((text, pattern) => text.replace(pattern, ""), markdown);
-}
-
-function stripNotation(code: string): string {
-  return code
-    .split("\n")
-    .map((line) =>
-      codeNotation.test(line)
-        ? line.replace(codeNotation, "").replace(/\s*(?:\/\/|#)\s*$/, "")
-        : line,
-    )
-    .join("\n");
-}
 
 // Images point to their built file, as a full URL: the Markdown is read
 // away from the site.
@@ -68,17 +40,10 @@ export async function renderPostMarkdown(
   site: URL,
 ): Promise<string> {
   const { title, date } = post.data;
-  const source = post.body ?? "";
-  const fences = source.match(fence) ?? [];
-  const body = source
-    .split(fence)
-    .map((part, index) => {
-      const code = fences[index];
-      return stripMdx(part) + (code === undefined ? "" : stripNotation(code));
-    })
-    .join("")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  const resolved = await resolveImages(body, post.filePath ?? "", site);
-  return `# ${title}\n\n${formatLongDate(date)}\n\n${resolved}\n`;
+  const parts = await Promise.all(
+    readerParts(post.body ?? "").map(({ code, text }) =>
+      code ? text : resolveImages(text, post.filePath ?? "", site),
+    ),
+  );
+  return `# ${title}\n\n${formatLongDate(date)}\n\n${parts.join("").trim()}\n`;
 }
