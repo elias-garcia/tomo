@@ -22,7 +22,6 @@ Check the changes against the rules in `CLAUDE.md`, `.claude/rules/styles.md` an
 - Architecture: readable without JavaScript, native elements where they fit, nothing time-dependent rendered at build time, explicit sorting, nothing derivable stored in content.
 - Content: copy only from `src/content/`, no invented facts or links, a TODO where something is missing.
 - Correctness: bugs, broken edge cases, accessibility problems.
-- `PLAN.md`: whether it needs updating for what the changes complete or leave open.
 
 Skip what the tools already enforce: formatting (Prettier), lint rules (ESLint), type errors (`astro check`) and the automated accessibility check.
 

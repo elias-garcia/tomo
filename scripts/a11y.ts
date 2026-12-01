@@ -106,6 +106,8 @@ const firstPost = pages.find(
     !path.slice(routes.writing.length + 1).includes("/"),
 );
 
+// Only the states listed here are checked: a new interactive state (an open
+// menu, an open dialog) is invisible to axe until it's added to its page.
 const statesByPage: Record<string, readonly State[]> = {
   ...(firstPost === undefined ? {} : { [firstPost]: postStates }),
   "/": [
