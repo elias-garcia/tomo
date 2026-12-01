@@ -54,7 +54,8 @@ const searchResultStates: readonly State[] = [
   {
     name: "search with no results",
     open: async (page) => {
-      await page.fill("[data-search-input]", "kubernetes");
+      // Letters that make no word, so no post matches them.
+      await page.fill("[data-search-input]", "qxzjvq");
       await page.locator('[data-results="topics"]:not([hidden])').waitFor();
     },
   },
@@ -132,9 +133,11 @@ const statesByPage: Record<string, readonly State[]> = {
     {
       name: "a work entry open",
       open: (page) => page.locator("details.entry > summary").first().click(),
+      requires: "details.entry > summary",
     },
     {
       name: "image viewer open",
+      requires: "[data-viewer-entry] li + li",
       // The entry with several photos, so the arrows and the count show.
       open: (page) =>
         page
@@ -146,6 +149,7 @@ const statesByPage: Record<string, readonly State[]> = {
     },
     {
       name: "image viewer, next photo",
+      requires: "[data-viewer-entry] li + li",
       open: (page) => page.keyboard.press("ArrowRight"),
     },
     {

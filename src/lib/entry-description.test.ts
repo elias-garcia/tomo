@@ -83,8 +83,8 @@ test("describeDisallowed names the file and each node found", () => {
         { type: "list", ordered: true },
         { type: "mdxJsxTextElement" },
       ],
-      "src/content/work/velloria.mdx",
+      "src/content/work/example.mdx",
     ),
-    "src/content/work/velloria.mdx: a description holds paragraphs, bulleted lists, bold, italic and links only. Found: heading, numbered list, mdxJsxTextElement.",
+    "src/content/work/example.mdx: a description holds paragraphs, bulleted lists, bold, italic and links only. Found: heading, numbered list, mdxJsxTextElement.",
   );
 });

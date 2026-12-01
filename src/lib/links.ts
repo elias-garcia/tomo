@@ -26,7 +26,7 @@ export function linkTarget(href: string | undefined) {
 }
 
 // An address as a CV writes it out, for reading on paper:
-// "github.com/lea-moreau" for https://www.github.com/lea-moreau/, and the
+// "github.com/someone" for https://www.github.com/someone/, and the
 // address alone for an email.
 export function writtenAddress(href: string): string {
   const url = new URL(href);

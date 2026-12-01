@@ -8,10 +8,11 @@ export const tokensPath = "src/styles/tokens.css";
 
 const darkStart = "@media (prefers-color-scheme: dark)";
 
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 
 // The light block is everything before the dark media query; the dark one
-// is that query's block.
+// runs from there to the end of the file. A token's first value after that
+// point is its dark one.
 export function themeBlocks(css: string): Record<Theme, string> {
   const darkAt = css.indexOf(darkStart);
   if (darkAt === -1) {

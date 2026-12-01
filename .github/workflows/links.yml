@@ -23,6 +23,13 @@ jobs:
       # The build prints the CV with Google Chrome.
       - run: npx playwright install chrome
       - run: npm run build
+      # The domain is set once, in astro.config.ts: read it from the build's
+      # robots.txt, as a pattern (its dots escaped).
+      - id: site
+        run: |
+          origin=$(sed -n 's|^Sitemap: \(https://[^/]*\)/.*|\1|p' dist/robots.txt)
+          test -n "$origin" || { echo "No Sitemap line in dist/robots.txt."; exit 1; }
+          echo "pattern=${origin//./\\.}" >> "$GITHUB_OUTPUT"
       # The site's own addresses are read from the build: a page may not be
       # live yet.
       - uses: lycheeverse/lychee-action@v2
@@ -31,6 +38,6 @@ jobs:
             --include-fragments
             --root-dir ${{ github.workspace }}/dist
             --fallback-extensions html
-            --remap 'https://example\.com/?(.*) file://${{ github.workspace }}/dist/$1'
+            --remap '${{ steps.site.outputs.pattern }}/?(.*) file://${{ github.workspace }}/dist/$1'
             --no-progress
             'dist/**/*.html'

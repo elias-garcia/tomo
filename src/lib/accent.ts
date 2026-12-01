@@ -41,7 +41,7 @@ export const accents: readonly Accent[] = Object.keys(colors).filter(isAccent);
 
 type Step = keyof (typeof colors)[Accent];
 
-export type AccentToken =
+type AccentToken =
   "accent" | "tint" | "tint-strong" | "accent-line" | "code-literal";
 
 export type AccentValue = { token: AccentToken; step: Step; hex: string };

@@ -1,4 +1,5 @@
-// Type guards for data a script reads back from the page's HTML.
+// Type guards for data a script reads back from the page's HTML or the
+// browser's history.
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

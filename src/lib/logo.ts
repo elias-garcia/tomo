@@ -26,7 +26,7 @@ export const logoFolds = [
   },
 ] as const;
 
-export type LogoColours = { mark: string; fold: string };
+type LogoColours = { mark: string; fold: string };
 
 function shapes({ mark, fold }: LogoColours): string {
   return [

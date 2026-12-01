@@ -54,34 +54,55 @@ async function checkPdf(pdf: Buffer, pageText: string) {
   }
 }
 
+// Each thing started is released even when a later step fails, and a
+// failure while releasing is logged, never put in place of the error that
+// stopped the print.
+const release = (what: string, done: Promise<unknown>) =>
+  done.catch((error: unknown) => {
+    console.error(`Couldn't ${what}:`, error);
+  });
+
 const outDir = await mkdtemp(join(tmpdir(), "cv-"));
-await build({ mode: "cv", outDir, logLevel: "warn" });
-const server = await preview({ outDir, logLevel: "warn" });
-const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage();
-  await page.emulateMedia({ media: "print", colorScheme: "light" });
-  await page.goto(`http://localhost:${String(server.port)}${routes.cvPrint}`, {
-    waitUntil: "load",
-  });
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  const pdf = await page.pdf({
-    preferCSSPageSize: true,
-    printBackground: true,
-    tagged: true,
-    outline: true,
-  });
-  const pages = await checkPdf(pdf, await page.locator("main").innerText());
-  // public/ holds only cv.pdf, which git doesn't keep, so a fresh clone has
-  // no public/ to write into.
-  await mkdir(new URL(".", output), { recursive: true });
-  await writeFile(output, pdf);
-  console.log(
-    `Printed the CV: ${String(pages)} pages, ${String(pdf.length)} bytes.`,
-  );
+  await build({ mode: "cv", outDir, logLevel: "warn" });
+  const server = await preview({ outDir, logLevel: "warn" });
+  try {
+    const browser = await chromium.launch({ channel: "chrome" });
+    try {
+      const page = await browser.newPage();
+      await page.emulateMedia({ media: "print", colorScheme: "light" });
+      await page.goto(
+        `http://localhost:${String(server.port)}${routes.cvPrint}`,
+        {
+          waitUntil: "load",
+        },
+      );
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      const pdf = await page.pdf({
+        preferCSSPageSize: true,
+        printBackground: true,
+        tagged: true,
+        outline: true,
+      });
+      const pages = await checkPdf(pdf, await page.locator("main").innerText());
+      // public/ holds only cv.pdf, which git doesn't keep, so a fresh clone
+      // has no public/ to write into.
+      await mkdir(new URL(".", output), { recursive: true });
+      await writeFile(output, pdf);
+      console.log(
+        `Printed the CV: ${String(pages)} pages, ${String(pdf.length)} bytes.`,
+      );
+    } finally {
+      await release("close the browser", browser.close());
+    }
+  } finally {
+    await release("stop the preview server", server.stop());
+  }
 } finally {
-  await Promise.all([browser.close(), server.stop()]);
-  await rm(outDir, { recursive: true, force: true });
+  await release(
+    "remove the temporary build",
+    rm(outDir, { recursive: true, force: true }),
+  );
 }
