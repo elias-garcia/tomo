@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { entryFolders } from "../src/lib/entries.ts";
@@ -161,6 +162,10 @@ function reason(error: unknown) {
 const addresses: string[] = [];
 for (const section of entryFolders) {
   const folder = new URL(`${section}/`, content);
+  // A section with no entries yet has no folder: git keeps no empty ones.
+  if (!existsSync(folder)) {
+    continue;
+  }
   for (const name of (await readdir(folder)).filter((file) =>
     file.endsWith(".mdx"),
   )) {
