@@ -56,7 +56,7 @@ Newer web features are fine as progressive enhancement. The site must work witho
 - Never hardcode the profile: the name, role, location and contact links come from `profile.yaml` everywhere.
 - Never store what can be derived, like topic counts or reading time.
 - The design doesn't specify content: every name, date, text and count on the canvas is an example. Match structure and styling, never the words. A design change never edits `src/content/`.
-- Never edit the link previews' saved data by hand; commit what a build changes in it.
+- Never edit the link previews' saved data (`src/assets/link-previews/`) by hand; commit what a build changes in it.
 - Don't invent facts, numbers or links. Leave a clear TODO where something is missing.
 
 ## Process

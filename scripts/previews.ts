@@ -1,7 +1,7 @@
 import { z } from "astro/zod";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { entryFolders } from "../src/lib/entries.ts";
 import {
@@ -12,15 +12,16 @@ import {
 } from "../src/lib/link-preview.ts";
 
 // Fetches what each link attachment's page says about itself when shared
-// into src/content/link-previews.json, with its image in
-// src/assets/link-previews/. Runs before every build and fetches every
-// address each time. An address that can't be fetched keeps what was
-// saved for it and prints a warning: link previews never fail the build.
+// into src/assets/link-previews/: previews.json, beside the images it
+// points to. Runs before every build and fetches every address each time.
+// An address that can't be fetched keeps what was saved for it and prints
+// a warning: link previews never fail the build.
 const content = new URL("../src/content/", import.meta.url);
-const output = new URL("../src/content/link-previews.json", import.meta.url);
 const images = new URL("../src/assets/link-previews/", import.meta.url);
+const outputName = "previews.json";
+const output = new URL(outputName, images);
 // Where the saved data points to an image, relative to the JSON file.
-const imagePath = "../assets/link-previews/";
+const imagePath = "./";
 
 const timeout = 5000;
 const maximumRedirects = 3;
@@ -179,7 +180,6 @@ for (const section of entryFolders) {
 }
 const savedText = await readFile(output, "utf8");
 const saved = savedSchema.parse(JSON.parse(savedText));
-await mkdir(images, { recursive: true });
 
 const previews: Saved = {};
 for (const address of new Set(attachmentAddresses)) {
@@ -220,14 +220,14 @@ for (const address of new Set(attachmentAddresses)) {
 }
 
 // Images of addresses no longer linked, or saved under another format,
-// are removed.
+// are removed; the saved data shares their folder.
 const used = new Set(
   Object.values(previews).flatMap(({ image }) =>
     image === undefined ? [] : image.slice(imagePath.length),
   ),
 );
 for (const name of await readdir(images)) {
-  if (!used.has(name)) {
+  if (name !== outputName && !used.has(name)) {
     await rm(new URL(name, images));
   }
 }

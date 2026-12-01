@@ -4,8 +4,7 @@ cv:
   # The downloaded CV's file name, before its extension; {name} has no
   # accents, and a hyphen for each run of anything but letters and digits.
   file: "{name}-CV"
-  # The CV's own section names; Home doesn't use them.
-  experience: Experience
+  # The CV's last section; Home has none. The others take Home's titles.
   skills: Skills
   # The two downloads, in the Download CV menu and in search. In search,
   # typing the start of the label or of a keyword selects a format.

@@ -146,7 +146,7 @@ const teaching = section("teaching", dated);
 // What each attachment's page says about itself when shared, keyed by its
 // address. Written by `npm run previews` (scripts/previews.ts), never by hand.
 const linkPreviews = defineCollection({
-  loader: file("src/content/link-previews.json"),
+  loader: file("src/assets/link-previews/previews.json"),
   schema: ({ image }) =>
     z.object({
       title: z.string().optional(),
@@ -167,7 +167,6 @@ const cv = defineCollection({
   schema: z.object({
     title: template("{name}"),
     file: template("{name}"),
-    experience: z.string(),
     skills: z.string(),
     formats: z.object({ pdf: cvFormat, markdown: cvFormat }),
   }),

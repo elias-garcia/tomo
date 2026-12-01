@@ -130,7 +130,7 @@ export async function getCv() {
     ],
     about: { title: copy.about, paragraphs: profile.about },
     experience: {
-      title: cvCopy.experience,
+      title: copy.work,
       jobs: work.map((job) => ({
         dates: formatEntryRange(job.data, copy.present),
         company: job.data.title,
