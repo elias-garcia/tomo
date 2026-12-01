@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { accentValues, type AccentValue } from "../src/lib/accent.ts";
+import { accents, accentValues, type AccentValue } from "../src/lib/accent.ts";
 import { colourIn, themeBlocks, tokensPath } from "../src/lib/tokens.ts";
 import { site } from "../src/site.config.ts";
 
@@ -17,6 +17,13 @@ function write(block: string, values: AccentValue[]): string {
     }
     return text.replace(line, `$1${hex}$2${site.accent}-${step}`);
   }, block);
+}
+
+// The build runs this before type-checking, so a misspelt name stops here.
+if (!accents.includes(site.accent)) {
+  throw new Error(
+    `site.config.ts: "${site.accent}" isn't one of Tailwind's colour palettes (${accents.join(", ")}).`,
+  );
 }
 
 const tokens = await readFile(tokensPath, "utf8");
