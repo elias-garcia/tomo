@@ -106,7 +106,16 @@ const attachmentProps = {
       {opens && <Icon name="plus" class="plus" />}
     </Head>
     {opens && (
-      <div class="body">
+      <div
+        class:list={[
+          "body",
+          {
+            "no-subtitle": subtitle === undefined && description !== "",
+            "attachment-only": description === "",
+            "ends-in-attachment": hasAttachment,
+          },
+        ]}
+      >
         {description !== "" && (
           <div class="description">
             <Fragment set:html={description} />
@@ -294,6 +303,24 @@ const attachmentProps = {
 
     @media (width < 40rem) {
       padding-inline-start: 0;
+    }
+
+    /* With no job title, the description follows the company line
+       directly, as in any entry without a grey line. */
+    &.no-subtitle {
+      margin-block-start: calc(-1 * var(--space-3));
+    }
+
+    /* With no description, the photos or link card sit 16 under the text,
+       as in any entry. */
+    &.attachment-only {
+      margin-block-start: calc(var(--space-4) - var(--space-3));
+    }
+
+    /* Ending in photos or a link card, 8 more, as under any entry's
+       attachment, except in the list's last entry. */
+    li:not(:last-child) &.ends-in-attachment {
+      padding-block-end: calc(var(--space-3) + var(--space-2));
     }
   }
 
