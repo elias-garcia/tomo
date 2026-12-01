@@ -85,8 +85,8 @@ jobs:
       # The build prints the CV with Google Chrome.
       - run: npx playwright install chrome
       - run: npm install --global vercel@66.6.0
-      # The Vercel token can deploy to production, so only the two steps that
-      # talk to Vercel get it: never the build, which runs every package's
+      # The Vercel token can deploy to production, so only the steps that talk
+      # to Vercel get it: never the build, which runs every package's
       # code. The dependencies are already installed (vercel.json's empty
       # installCommand).
       - run: vercel pull --yes --environment="$ENVIRONMENT"
@@ -100,3 +100,20 @@ jobs:
         run: |
           url=$(vercel deploy --prebuilt ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }})
           echo "url=$url" >> "$GITHUB_OUTPUT"
+      # The branch keeps one address that shows its newest preview, as Vercel's
+      # own Git deploys kept it. The branch name goes in through env, never
+      # into the script, and becomes a slug cut to fit a 63-character DNS
+      # label: the address around it takes 49, so branches that share their
+      # first 14 characters share an address. The project and team names are
+      # the Vercel dashboard's (no secret holds them). The preview is up by
+      # now, so a failure here only loses this address and doesn't fail the
+      # deploy.
+      - if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          slug=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | cut -c1-14 | sed 's/-*$//')
+          vercel alias set "$URL" "tomo-git-$slug-example-projects.vercel.app" --scope "$VERCEL_ORG_ID"
