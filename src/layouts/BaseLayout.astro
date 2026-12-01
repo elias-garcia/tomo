@@ -6,6 +6,7 @@ import Header from "../components/Header.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SkipLink from "../components/SkipLink.astro";
 import { getFeedTitle, getLayoutCopy, getProfile } from "../lib/content.ts";
+import { readTokenColours } from "../lib/tokens.ts";
 import { formatCountry } from "../lib/format.ts";
 import { requireSite, toPath } from "../lib/navigation.ts";
 import { routes } from "../lib/routes.ts";
@@ -36,10 +37,11 @@ const {
   article,
   lastArrivalStep,
 } = Astro.props;
-const [profile, layout, feedTitle] = await Promise.all([
+const [profile, layout, feedTitle, colour] = await Promise.all([
   getProfile(),
   getLayoutCopy(),
   getFeedTitle(),
+  readTokenColours(),
 ]);
 // The header holds the navigation (with Writing) and the search button.
 // Without either it would hold only a logo linking to the page you're on, so
@@ -134,12 +136,12 @@ const shareImage = pageShareImage ?? {
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
-      content="#ffffff"
+      content={colour("light", "bg")}
     />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: dark)"
-      content="#09090b"
+      content={colour("dark", "bg")}
     />
 
     <Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />

@@ -118,14 +118,21 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
 
   function update(zone: string): void {
     const now = new Date();
-    const localTime = new Intl.DateTimeFormat("en-GB", {
+    // Shown in the page's language, on a 24-hour clock ("12:09"); the
+    // datetime attribute is always HH:MM, whatever the language's digits and
+    // separator.
+    const parts = new Intl.DateTimeFormat(document.documentElement.lang, {
       timeZone: zone,
       hour: "2-digit",
       minute: "2-digit",
-    }).format(now);
+      hourCycle: "h23",
+      numberingSystem: "latn",
+    }).formatToParts(now);
+    const part = (type: "hour" | "minute") =>
+      parts.find((candidate) => candidate.type === type)?.value ?? "";
     if (time instanceof HTMLTimeElement) {
-      time.dateTime = localTime;
-      time.textContent = localTime;
+      time.dateTime = `${part("hour")}:${part("minute")}`;
+      time.textContent = parts.map(({ value }) => value).join("");
     }
     if (offset !== null) {
       offset.textContent = describe(

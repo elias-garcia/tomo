@@ -71,15 +71,17 @@ const built = {
 };
 // Arriving (DESIGN.md §2.5): the name block, About, the first section and
 // the second one after another, then everything below as one last step.
+// Without About, the sections move up a step, so nothing waits on it.
 const [firstSection, secondSection] = Object.entries(built)
   .filter(([, isBuilt]) => isBuilt)
   .map(([section]) => section);
-const lastArrivalStep = 4;
+const firstSectionStep = profile.about.length > 0 ? 2 : 1;
+const lastArrivalStep = firstSectionStep + 2;
 const sectionStep = (section: keyof typeof built) =>
   section === firstSection
-    ? 2
+    ? firstSectionStep
     : section === secondSection
-      ? 3
+      ? firstSectionStep + 1
       : lastArrivalStep;
 // A description's links go through the posts' Link (a new tab for another
 // site), and its lists keep their semantics without markers.
@@ -128,13 +130,18 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
           </div>
         </div>
       </div>
-      <Section title={copy.about} arrivalStep={1}>
-        <div class="about">
-          {profile.about.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-        </div>
-      </Section>
+      {
+        /* Like any section, About isn't built without paragraphs. */
+        profile.about.length > 0 && (
+          <Section title={copy.about} arrivalStep={1}>
+            <div class="about">
+              {profile.about.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </Section>
+        )
+      }
     </header>
 
     {built.work && (

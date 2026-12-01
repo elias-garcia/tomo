@@ -37,6 +37,14 @@ export function backEntry(viewer: {
     }
   });
 
+  // Loaded on the entry of a viewer that was open (a reload, or Back from
+  // another page): the viewer is closed now, so step off it, as when going
+  // forward onto one.
+  if (isViewerEntry(history.state)) {
+    ownBackPending = true;
+    history.back();
+  }
+
   return {
     // Reopened before the last close was handled, it keeps that entry; if
     // the last close's Back is still on its way, the new entry waits for it.

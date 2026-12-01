@@ -45,12 +45,14 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
       </header>
 
       <div class="sections">
-        <section class="section">
-          <h2>{cv.about.title}</h2>
-          {cv.about.paragraphs.map((paragraph) => (
-            <p class="detail">{paragraph}</p>
-          ))}
-        </section>
+        {cv.about.paragraphs.length > 0 && (
+          <section class="section">
+            <h2>{cv.about.title}</h2>
+            {cv.about.paragraphs.map((paragraph) => (
+              <p class="detail">{paragraph}</p>
+            ))}
+          </section>
+        )}
 
         {cv.experience.jobs.length > 0 && (
           <section class="section">

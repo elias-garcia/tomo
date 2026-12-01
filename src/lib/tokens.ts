@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
-// tokens.css's colours, for what the build draws outside a page (share
-// images, the favicon, the app icons). The path is relative to the project
+// tokens.css's colours, for every colour the build writes outside the CSS
+// (images, icons, the page's theme colour, the web app manifest). The path is relative to the project
 // root, where Astro and the scripts run: bundling moves this module.
 
 export const tokensPath = "src/styles/tokens.css";

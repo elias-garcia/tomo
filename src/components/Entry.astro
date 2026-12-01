@@ -244,9 +244,12 @@ const attachmentProps = {
     }
   }
 
+  /* Centred on the first line at any text size; 4px where 1lh isn't
+     supported, which is the same at the default size. */
   .plus {
     grid-area: icon;
     margin-block-start: var(--space-1);
+    margin-block-start: calc((1lh - var(--icon-md)) / 2);
     stroke: var(--text-3);
     transition: stroke var(--dur-quick) var(--ease);
 
