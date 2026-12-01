@@ -195,7 +195,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     /* It turns with the menu, and back more quickly (DESIGN.md §2.5). */
     --chevron-duration: var(--dur-quick);
 
-    :global(.button:has(+ .formats:popover-open)) & {
+    :global([data-cv-button]:has(+ [data-cv-formats]:popover-open)) & {
       --chevron-duration: var(--dur-move);
 
       rotate: 180deg;
@@ -205,7 +205,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
       transition: rotate var(--chevron-duration) var(--ease-settle);
     }
 
-    :global(.button:has(+ .formats[data-keyboard])) & {
+    :global([data-cv-button]:has(+ [data-cv-formats][data-keyboard])) & {
       transition: none;
     }
   }
