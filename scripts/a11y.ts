@@ -3,6 +3,7 @@ import { preview } from "astro";
 import { readdir } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { chromium, type Page } from "playwright";
+import { routes } from "../src/lib/routes.ts";
 import { site } from "../src/site.config.ts";
 
 // Clicks a post's Copy page button with a clipboard that takes the text or
@@ -30,15 +31,20 @@ async function copyPage(
   await page.locator(`[data-copy-state="${outcome}"]`).first().waitFor();
 }
 
-// An interactive state, reached from the one before it.
-type State = { name: string; open: (page: Page) => Promise<void> };
+// An interactive state, reached from the one before it. One that `requires`
+// an element is skipped on a page without it (a post with no footnotes).
+type State = {
+  name: string;
+  open: (page: Page) => Promise<void>;
+  requires?: string;
+};
 
-// Search's states on Home, when the site has search (site.config.ts).
-const searchStates: readonly State[] = [
-  {
-    name: "search open",
-    open: (page) => page.click("[data-search-open]"),
-  },
+const pages = await listPages();
+// Writing is built only with a published post.
+const hasWriting = pages.includes(routes.writing);
+
+// Search's results, which need posts to find (and topics to suggest).
+const searchResultStates: readonly State[] = [
   {
     name: "search with results",
     open: async (page) => {
@@ -53,6 +59,15 @@ const searchStates: readonly State[] = [
       await page.locator('[data-results="topics"]:not([hidden])').waitFor();
     },
   },
+];
+
+// Search's states on Home, when the site has search (site.config.ts).
+const searchStates: readonly State[] = [
+  {
+    name: "search open",
+    open: (page) => page.click("[data-search-open]"),
+  },
+  ...(hasWriting ? searchResultStates : []),
   {
     name: "search, Download CV formats",
     open: async (page) => {
@@ -66,26 +81,37 @@ const searchStates: readonly State[] = [
   },
 ];
 
+// A post's states, checked on the first post built, when there is one.
+const postStates: readonly State[] = [
+  {
+    name: "first footnote marker focused",
+    open: (page) => page.locator("a.fn").first().focus(),
+    requires: "a.fn",
+  },
+  {
+    name: "heading anchor focused",
+    open: (page) => page.locator(".anchor").first().focus(),
+    requires: ".anchor",
+  },
+  {
+    name: "page copied",
+    open: (page) => copyPage(page, "copied"),
+  },
+  {
+    name: "copy failed",
+    open: (page) => copyPage(page, "failed"),
+  },
+];
+const firstPost = pages.find(
+  (path) =>
+    path.startsWith(`${routes.writing}/`) &&
+    !path.startsWith(routes.topic("")) &&
+    !path.slice(routes.writing.length + 1).includes("/"),
+);
+
 // Interactive states to check on top of each page's initial state.
 const states: Record<string, readonly State[]> = {
-  "/writing/rebuilding-this-site": [
-    {
-      name: "first footnote marker focused",
-      open: (page) => page.locator("a.fn").first().focus(),
-    },
-    {
-      name: "heading anchor focused",
-      open: (page) => page.locator(".anchor").first().focus(),
-    },
-    {
-      name: "page copied",
-      open: (page) => copyPage(page, "copied"),
-    },
-    {
-      name: "copy failed",
-      open: (page) => copyPage(page, "failed"),
-    },
-  ],
+  ...(firstPost === undefined ? {} : { [firstPost]: postStates }),
   "/": [
     {
       name: "Download CV menu open",
@@ -213,6 +239,8 @@ async function inStep<Result>(
 }
 
 const failures: string[] = [];
+// States a page couldn't reach, said once at the end so it's never silent.
+const skipped = new Set<string>();
 const server = await preview({ logLevel: "warn" });
 const origin = `http://localhost:${String(server.port)}`;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -240,6 +268,15 @@ async function checkVariant(
 
   await inStep(where, "initial state", () => check(page, where));
   for (const state of states[path] ?? []) {
+    if (
+      state.requires !== undefined &&
+      (await page.locator(state.requires).count()) === 0
+    ) {
+      skipped.add(
+        `${path}: skipped "${state.name}", it has no ${state.requires}`,
+      );
+      continue;
+    }
     await inStep(where, state.name, async () => {
       await state.open(page);
       // Hover effects (like dimmed rows) are not part of the state.
@@ -252,7 +289,6 @@ async function checkVariant(
 }
 
 try {
-  const pages = await listPages();
   // A page that was renamed or is no longer built would take its states
   // with it, without a word.
   for (const path of Object.keys(states)) {
@@ -290,6 +326,9 @@ try {
     if (result.status === "rejected") {
       console.error("Cleanup failed:", result.reason);
     }
+  }
+  for (const notice of skipped) {
+    console.log(notice);
   }
   // Printed here so the issues found before a step stopped the run aren't lost.
   if (failures.length > 0) {
