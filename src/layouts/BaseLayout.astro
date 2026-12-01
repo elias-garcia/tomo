@@ -115,12 +115,18 @@ const shareImage = pageShareImage ?? {
     <link rel="apple-touch-icon" href={routes.appIcon("apple-touch-icon")} />
     <link rel="manifest" href={routes.manifest} />
     <link rel="sitemap" href={routes.sitemap} />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={feedTitle}
-      href={routes.feed}
-    />
+    {
+      /* The feed stays without posts, for anyone already subscribed, but
+         isn't offered (DESIGN.md §8). */
+      hasWriting && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={feedTitle}
+          href={routes.feed}
+        />
+      )
+    }
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"

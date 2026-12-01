@@ -56,7 +56,11 @@ const { copied, copyFailed } = await getPostCopy();
     const source = button
       .closest("[data-copy-scope]")
       ?.querySelector<HTMLElement>("[data-copy-text]");
-    return source?.innerText ?? "";
+    // Nothing to copy is a failure, never an empty "Copied".
+    if (source === null || source === undefined) {
+      throw new Error("No [data-copy-text] in the button's [data-copy-scope].");
+    }
+    return source.innerText;
   }
 
   // The label and the name stay as they are: only the icon shows the result,
