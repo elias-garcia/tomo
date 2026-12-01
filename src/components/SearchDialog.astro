@@ -260,6 +260,7 @@ const noResults = {
 
 <script>
   import { hasStrings, isRecord } from "../lib/guards.ts";
+  import { closeOnPressOutside } from "../lib/press-outside.ts";
   import type { SearchEntry, SearchIndex, SearchTopic } from "../lib/search.ts";
   import {
     fold,
@@ -405,7 +406,9 @@ const noResults = {
       input.removeAttribute("aria-activedescendant");
     };
 
-    const select = (next: number) => {
+    // Hovering selects too, but only the keyboard and typing scroll the list:
+    // scrolling under a still pointer would select the row it lands on.
+    const select = (next: number, { scroll = true } = {}) => {
       const visible = options();
       if (visible.length === 0) {
         input.removeAttribute("aria-activedescendant");
@@ -418,7 +421,9 @@ const noResults = {
       const current = visible[active];
       if (current !== undefined) {
         input.setAttribute("aria-activedescendant", current.id);
-        current.scrollIntoView({ block: "nearest" });
+        if (scroll) {
+          current.scrollIntoView({ block: "nearest" });
+        }
       }
     };
 
@@ -770,7 +775,7 @@ const noResults = {
       const option = event.target.closest<HTMLElement>('[role="option"]');
       const position = option === null ? -1 : options().indexOf(option);
       if (position !== -1 && position !== active) {
-        select(position);
+        select(position, { scroll: false });
       }
     });
 
@@ -782,15 +787,9 @@ const noResults = {
 
     crumb.addEventListener("click", back);
 
-    // Where `closedby` isn't supported, a click on the backdrop closes the
-    // dialog: it lands on the dialog itself.
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) {
-          close({ key: false });
-        }
-      });
-    }
+    closeOnPressOutside(dialog, () => {
+      close({ key: false });
+    });
   }
 </script>
 

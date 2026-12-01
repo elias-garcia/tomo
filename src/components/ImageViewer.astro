@@ -118,6 +118,7 @@ const copy = await getViewerCopy();
     wrapIndex,
   } from "../lib/gestures.ts";
   import { hasStrings } from "../lib/guards.ts";
+  import { closeOnPressOutside } from "../lib/press-outside.ts";
   import {
     clearZooms,
     isZoomedIn,
@@ -551,29 +552,10 @@ const copy = await getViewerCopy();
       }
     });
 
-    // Light dismiss where `closedby` isn't supported: a press and release
-    // outside the card. On phones the viewer fills the screen, so there's no
-    // outside.
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      const outside = (event: PointerEvent) => {
-        const box = dialog.getBoundingClientRect();
-        return (
-          event.clientX < box.left ||
-          event.clientX > box.right ||
-          event.clientY < box.top ||
-          event.clientY > box.bottom
-        );
-      };
-      let pressedOutside = false;
-      dialog.addEventListener("pointerdown", (event) => {
-        pressedOutside = outside(event);
-      });
-      dialog.addEventListener("pointerup", (event) => {
-        if (pressedOutside && outside(event)) {
-          close("pointer");
-        }
-      });
-    }
+    // On phones the viewer fills the screen, so there's no outside.
+    closeOnPressOutside(dialog, () => {
+      close("pointer");
+    });
 
     // A click outside and Android's Back. Browsers only let a page hold back
     // a close request after a user action, so without one the viewer closes
@@ -589,7 +571,14 @@ const copy = await getViewerCopy();
       if (event.key === "Escape") {
         event.preventDefault();
         close("key");
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      } else if (
+        (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+        // With an arrow, Alt or Cmd is the browser's Back and Forward, and
+        // Ctrl moves between desktops on a Mac.
+        !event.altKey &&
+        !event.metaKey &&
+        !event.ctrlKey
+      ) {
         event.preventDefault();
         move(event.key === "ArrowLeft" ? -1 : 1, { key: true });
       } else if (event.key === "Tab") {
@@ -633,6 +622,8 @@ const copy = await getViewerCopy();
     dialog.addEventListener(
       "touchstart",
       (event) => {
+        // A tap or a swipe during a wrap's slide finishes it at once.
+        settleWrap();
         const touch = event.changedTouches[0];
         if (event.touches.length > 1 || isZoomedIn(images[current])) {
           cancelGesture();
@@ -665,8 +656,6 @@ const copy = await getViewerCopy();
           const lock = lockDirection(x, y);
           if (lock !== undefined) {
             gesture.lock = lock;
-            // A swipe during a wrap's slide finishes it first.
-            settleWrap();
           }
         }
         if (gesture.lock === "y" && phone.matches) {
@@ -875,6 +864,12 @@ const copy = await getViewerCopy();
       inline-size: 100%;
       block-size: 100%;
       object-fit: cover;
+    }
+
+    /* A photo whose thumbnail hasn't loaded waits as an empty frame. The
+       script makes the image, so the scoped [hidden] rule below misses it. */
+    :global(.image[hidden]) {
+      display: none;
     }
   }
 
