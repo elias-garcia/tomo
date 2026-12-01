@@ -70,12 +70,14 @@ const photos = await Promise.all(
   the strip is. Decoration; each photo's name says which of how many it is. */}
   {count > 1 && (
     <div class="scroll-line" style={`--photos: ${count}`} aria-hidden="true">
-      <span class="marker"></span>
+      <span class="marker" data-strip-marker></span>
     </div>
   )}
 </div>
 
 <script>
+  import { stripProgress } from "../lib/photo-strip.ts";
+
   // Tabbing to a photo outside the strip's view leaves it there, so slide
   // the strip to the focused photo. Only for keyboard focus: a mouse
   // press focuses the photo before the click lands, and sliding then would
@@ -94,6 +96,42 @@ const photos = await Promise.all(
         });
       }
     });
+  }
+
+  // Where the scroll line can't follow the strip by itself (no CSS scroll
+  // timelines, as on iOS 18), its marker follows the strip's scrolling here,
+  // once a frame.
+  if (!CSS.supports("timeline-scope: --photo-strip")) {
+    for (const photos of document.querySelectorAll<HTMLElement>(
+      "[data-viewer-entry]",
+    )) {
+      const marker = photos.parentElement?.querySelector<HTMLElement>(
+        "[data-strip-marker]",
+      );
+      if (marker === null || marker === undefined) {
+        continue;
+      }
+      const steps = photos.children.length - 1;
+      const follow = () => {
+        const progress = stripProgress(
+          photos.scrollLeft,
+          photos.scrollWidth,
+          photos.clientWidth,
+        );
+        marker.style.translate = `${String(progress * steps * 100)}% 0`;
+      };
+      // A strip the browser restored part way along starts in the right place.
+      follow();
+      let frame = 0;
+      photos.addEventListener(
+        "scroll",
+        () => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(follow);
+        },
+        { passive: true },
+      );
+    }
   }
 </script>
 
@@ -129,10 +167,37 @@ const photos = await Promise.all(
     }
 
     /* A line under the strip, with a marker one photo's share of it that the
-       strip's scrolling moves from end to end. Only where the browser can tie
-       it to the scrolling: a marker that doesn't move would mislead. It stays
-       with reduced motion: like a scrollbar, it only follows the finger. */
-    @supports (animation-timeline: scroll()) {
+       strip's scrolling moves from end to end: nothing else says more photos
+       follow. It stays with reduced motion: like a scrollbar, it only
+       follows the finger. */
+    .scroll-line {
+      display: block;
+      block-size: var(--rule-strong);
+      margin-block-start: var(--space-3);
+      overflow: hidden;
+      border-radius: calc(var(--rule-strong) / 2);
+      background: var(--line);
+
+      /* Moved by the script where the CSS can't do it; without either, a
+         marker that doesn't move would mislead. */
+      @supports not (timeline-scope: --photo-strip) {
+        @media (scripting: none) {
+          display: none;
+        }
+      }
+    }
+
+    .marker {
+      display: block;
+      inline-size: calc(100% / var(--photos));
+      block-size: 100%;
+      border-radius: inherit;
+      background: var(--text-3);
+    }
+
+    /* timeline-scope, not only animation-timeline: Chrome 115 has the one
+       without the other, and the marker would stay still. */
+    @supports (timeline-scope: --photo-strip) {
       .strip {
         timeline-scope: --photo-strip;
       }
@@ -141,21 +206,7 @@ const photos = await Promise.all(
         scroll-timeline: --photo-strip x;
       }
 
-      .scroll-line {
-        display: block;
-        block-size: var(--rule-strong);
-        margin-block-start: var(--space-3);
-        overflow: hidden;
-        border-radius: calc(var(--rule-strong) / 2);
-        background: var(--line);
-      }
-
       .marker {
-        display: block;
-        inline-size: calc(100% / var(--photos));
-        block-size: 100%;
-        border-radius: inherit;
-        background: var(--text-3);
         /* Longhands: the build's CSS minifier folds animation-timeline into
            the animation shorthand, which browsers then reject. */
         animation-name: scroll-line;
