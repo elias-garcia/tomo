@@ -107,13 +107,23 @@ jobs:
       # first 14 characters share an address. The project and team names are
       # the Vercel dashboard's (no secret holds them). The preview is up by
       # now, so a failure here only loses this address and doesn't fail the
-      # deploy.
+      # deploy. Through Vercel's API, not `vercel alias set`: the CLI first
+      # looks up the token's user, which this token can't read (404).
       - if: github.event_name == 'pull_request'
         continue-on-error: true
+        # Bash with pipefail, so a failed lookup stops the step at curl.
+        shell: bash
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           BRANCH: ${{ github.head_ref }}
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           slug=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | cut -c1-14 | sed 's/-*$//')
-          vercel alias set "$URL" "tomo-git-$slug-example-projects.vercel.app" --scope "$VERCEL_ORG_ID"
+          api() {
+            curl --fail-with-body --silent --show-error \
+              --header "Authorization: Bearer $VERCEL_TOKEN" "$@"
+          }
+          deployment=$(api "https://api.vercel.com/v13/deployments/${URL#https://}?teamId=$VERCEL_ORG_ID" | jq --exit-status --raw-output .id)
+          api --request POST --header "Content-Type: application/json" \
+            --data "$(jq --null-input --arg alias "tomo-git-$slug-example-projects.vercel.app" '{alias: $alias}')" \
+            "https://api.vercel.com/v2/deployments/$deployment/aliases?teamId=$VERCEL_ORG_ID"
