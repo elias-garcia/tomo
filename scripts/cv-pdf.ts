@@ -1,5 +1,5 @@
 import { build, preview } from "astro";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -74,6 +74,9 @@ try {
     outline: true,
   });
   const pages = await checkPdf(pdf, await page.locator("main").innerText());
+  // public/ holds only cv.pdf, which git doesn't keep, so a fresh clone has
+  // no public/ to write into.
+  await mkdir(new URL(".", output), { recursive: true });
   await writeFile(output, pdf);
   console.log(
     `Printed the CV: ${String(pages)} pages, ${String(pdf.length)} bytes.`,
