@@ -13,7 +13,7 @@
   --control: #f4f4f5; /* buttons, chips, search icon tiles · zinc-100 */
   --control-hover: #e4e4e7; /* button and chip hover · zinc-200 */
   --line: #e4e4e7; /* every border and divider · zinc-200 */
-  --line-strong: #d4d4d8; /* hover borders, illustration strokes · zinc-300 */
+  --line-strong: #d4d4d8; /* hover borders; quote rules, entry bullets, task boxes, figure placeholder; the CV's hairlines · zinc-300 */
   --text: #18181b; /* titles, names, primary text · zinc-900 */
   --text-2: #52525c; /* body copy, descriptions, button labels · zinc-600 */
   --text-3: #71717b; /* dates, metadata, captions; only on bg/surface, never on control · zinc-500 */
@@ -71,7 +71,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* ---- Spacing (DESIGN.md §2.3): ten steps on the 4px grid ---- */
+  /* ---- Spacing (DESIGN.md §2.3): eleven steps on the 4px grid ---- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

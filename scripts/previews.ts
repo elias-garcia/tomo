@@ -12,7 +12,7 @@ import {
 } from "../src/lib/link-preview.ts";
 
 // Fetches what each link attachment's page says about itself when shared
-// (DESIGN.md §8, Link previews) into src/content/link-previews.json, with its
+// (CLAUDE.md, Content) into src/content/link-previews.json, with its
 // image in src/assets/link-previews/. Runs before every build and fetches
 // every address each time. An address that can't be fetched keeps what was
 // saved for it and prints a warning: link previews never fail the build.

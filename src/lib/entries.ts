@@ -1,5 +1,5 @@
 // The folders of Home entries in src/content/, one per section
-// (DESIGN.md §8, Content collections).
+// (CLAUDE.md, Content).
 export const entryFolders = [
   "work",
   "projects",
