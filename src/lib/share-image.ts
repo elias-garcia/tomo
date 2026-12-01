@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import satori from "satori";
 import sharp from "sharp";
+import { logoSvg } from "./logo.ts";
+import { readTokenColours } from "./tokens.ts";
 
 // Share images (DESIGN.md §4, Share images): 1200×630 pictures, always in
 // the light theme, rendered at build time. Their sizes are the design's own,
@@ -29,30 +31,15 @@ function image(src: string, style: Style): SatoriElement {
 }
 
 async function lightColours() {
-  const tokens = await readFile("src/styles/tokens.css", "utf8");
-  const light = tokens.slice(
-    0,
-    tokens.indexOf("@media (prefers-color-scheme: dark)"),
-  );
-  const colour = (name: string) => {
-    const value = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i").exec(
-      light,
-    )?.[1];
-    if (value === undefined) {
-      throw new Error(`No light value for --${name} in tokens.css.`);
-    }
-    return value;
-  };
+  const colour = await readTokenColours();
   return {
-    bg: colour("bg"),
-    text: colour("text"),
-    text2: colour("text-2"),
-    text3: colour("text-3"),
+    bg: colour("light", "bg"),
+    text: colour("light", "text"),
+    text2: colour("light", "text-2"),
+    text3: colour("light", "text-3"),
+    accent: colour("light", "accent"),
+    logoShade: colour("light", "logo-shade"),
   };
-}
-
-async function dataUrl(path: string, type: string): Promise<string> {
-  return `data:${type};base64,${(await readFile(path)).toString("base64")}`;
 }
 
 // Satori reads woff, not the woff2 the page ships. Latin and extended Latin,
@@ -99,11 +86,10 @@ function dotSeparated(
 async function render(
   content: (colours: Colours, logo: SatoriElement) => SatoriElement[],
 ): Promise<Buffer> {
-  const [colours, logoSrc, fontData] = await Promise.all([
-    lightColours(),
-    dataUrl("src/assets/logo.svg", "image/svg+xml"),
-    fonts(),
-  ]);
+  const [colours, fontData] = await Promise.all([lightColours(), fonts()]);
+  const logoSrc = `data:image/svg+xml;base64,${Buffer.from(
+    logoSvg({ mark: colours.accent, fold: colours.logoShade }),
+  ).toString("base64")}`;
   const logo = image(logoSrc, { width: 33.07, height: 56 });
   const frame = element(
     "div",

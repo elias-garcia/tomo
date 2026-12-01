@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getProfile } from "../lib/content.ts";
+import { routes } from "../lib/routes.ts";
 
 // The web app manifest: the name an installed shortcut shows comes from the
 // profile, like every other place the name appears.
@@ -9,10 +10,10 @@ export const GET: APIRoute = async () => {
     name,
     short_name: name,
     icons: [
-      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: routes.appIcon("icon-192"), sizes: "192x192", type: "image/png" },
+      { src: routes.appIcon("icon-512"), sizes: "512x512", type: "image/png" },
       {
-        src: "/icon-maskable-512.png",
+        src: routes.appIcon("icon-maskable-512"),
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

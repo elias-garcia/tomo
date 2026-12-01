@@ -23,17 +23,18 @@ npm run dev
 
 ## Commands
 
-| Command            | What it does                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------- |
-| `npm run dev`      | Starts the dev server                                                                  |
-| `npm run build`    | Fetches link previews, type-checks, prints the CV and builds `dist/`                   |
-| `npm run previews` | Fetches the link cards' title, image and site from their pages; commit what it changes |
-| `npm run cv`       | Prints the CV to `public/cv.pdf`; fails if it passes two pages                         |
-| `npm run format`   | Formats with Prettier                                                                  |
-| `npm run lint`     | Lints with ESLint                                                                      |
-| `npm test`         | Runs the unit tests                                                                    |
-| `npm run html`     | Validates the built pages                                                              |
-| `npm run a11y`     | Checks every page and state with axe, in both themes                                   |
+| Command            | What it does                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `npm run dev`      | Starts the dev server                                                                   |
+| `npm run build`    | Writes the accent, fetches link previews, type-checks, prints the CV and builds `dist/` |
+| `npm run accent`   | Writes the accent palette's colours into `tokens.css`; commit what it changes           |
+| `npm run previews` | Fetches the link cards' title, image and site from their pages; commit what it changes  |
+| `npm run cv`       | Prints the CV to `public/cv.pdf`; fails if it passes two pages                          |
+| `npm run format`   | Formats with Prettier                                                                   |
+| `npm run lint`     | Lints with ESLint                                                                       |
+| `npm test`         | Runs the unit tests                                                                     |
+| `npm run html`     | Validates the built pages                                                               |
+| `npm run a11y`     | Checks every page and state with axe, in both themes                                    |
 
 Before pushing, run `npm run format && npm run lint && npm test && npm run build && npm run html`, and `npm run a11y` when the change touches what a visitor sees.
 
@@ -115,6 +116,7 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 In `src/site.config.ts`:
 
 - `search` (on by default): the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
+- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon, the app icons and the share images in it. Run `npm run accent` to see a change in `npm run dev`.
 
 ## Deploying
 

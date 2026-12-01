@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run previews && astro check && npm run cv && astro build",
+    "build": "npm run accent && npm run previews && astro check && npm run cv && astro build",
+    "accent": "node scripts/accent.ts",
     "cv": "node scripts/cv-pdf.ts",
     "previews": "node scripts/previews.ts",
     "preview": "astro preview",
@@ -52,6 +53,7 @@
     "prettier": "^3.10.0",
     "prettier-plugin-astro": "^1.1.2",
     "schema-dts": "^2.1.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
     "yaml": "^2.9.1"

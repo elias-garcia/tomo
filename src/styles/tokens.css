@@ -8,7 +8,7 @@
   color-scheme: light dark;
 
   /* ---- Neutrals ---- */
-  --bg: #ffffff; /* page; also text on indigo and --text fills (skip link, play button) · white */
+  --bg: #ffffff; /* page; also text on accent and --text fills (skip link, play button) · white */
   --surface: #fafafa; /* previews, code blocks, card hover · zinc-50 */
   --control: #f4f4f5; /* buttons, chips, search icon tiles · zinc-100 */
   --control-hover: #e4e4e7; /* button and chip hover · zinc-200 */
@@ -24,7 +24,7 @@
   --tint-strong: #e0e7ff; /* indigo-100: text selection */
   --accent-line: #a3b3ff; /* indigo-300: underline under text links */
 
-  /* ---- Code: minimal indigo syntax theme (every colour ≥4.5:1 on --surface).
+  /* ---- Code: minimal accent syntax theme (every colour ≥4.5:1 on --surface).
      It reuses the colours above; strings and numbers are its own. ---- */
   --code-literal: #372aac; /* indigo-800: strings, numbers */
 

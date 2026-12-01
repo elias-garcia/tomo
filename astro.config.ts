@@ -5,7 +5,7 @@ import { transformerNotationHighlight } from "@shikijs/transformers";
 import { defineConfig, fontProviders } from "astro/config";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
-import { indigoMinimal } from "./src/lib/shiki-theme.ts";
+import { accentMinimal } from "./src/lib/shiki-theme.ts";
 
 export default defineConfig({
   site: "https://example.com",
@@ -22,7 +22,7 @@ export default defineConfig({
       },
     }),
     shikiConfig: {
-      theme: indigoMinimal,
+      theme: accentMinimal,
       transformers: [transformerNotationHighlight()],
     },
   },
