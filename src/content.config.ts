@@ -264,7 +264,6 @@ const home = defineCollection({
     downloadCv: z.string(),
     openToWork: z.string(),
     allPosts: z.string(),
-    degree: template("{title}", "{school}"),
     present: z.string(),
     experience: z.string(),
     skills: z.string(),

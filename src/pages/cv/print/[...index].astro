@@ -82,7 +82,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
           </section>
         )}
 
-        {[cv.projects, cv.speaking, cv.teaching].map(
+        {[cv.projects, cv.speaking, cv.teaching, cv.education].map(
           (section) =>
             section.entries.length > 0 && (
               <section class="section">
@@ -91,22 +91,27 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                   {section.entries.map((entry) => (
                     <li class="row">
                       <p class="date">{entry.date}</p>
-                      <div class="title-block">
+                      <div class="title-block one-line">
                         <h3>
-                          {entry.title}
-                          {entry.address !== undefined && (
+                          {entry.link === undefined ? (
+                            entry.title
+                          ) : (
+                            <a href={entry.link.href}>
+                              {entry.link.start}
+                              <span class="tail">
+                                {entry.link.end}
+                                <Icon name="arrow-up-right" class="arrow" />
+                              </span>
+                            </a>
+                          )}
+                          {entry.where !== undefined && (
                             <>
                               {" "}
                               <span class="separator">·</span>{" "}
-                              <a class="address" href={entry.address.href}>
-                                {entry.address.text}
-                              </a>
+                              <span class="where">{entry.where}</span>
                             </>
                           )}
                         </h3>
-                        {entry.subtitle !== undefined && (
-                          <p class="detail">{entry.subtitle}</p>
-                        )}
                         {entry.description !== undefined &&
                           entry.description.markdown !== "" && (
                             <div class="detail description">
@@ -121,34 +126,14 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
             ),
         )}
 
-        {cv.education.degrees.length > 0 && (
-          <section class="section">
-            <h2>{cv.education.title}</h2>
-            <ul class="rows">
-              {cv.education.degrees.map((degree) => (
-                <li class="row">
-                  <p class="date">{degree.dates}</p>
-                  <div class="title-block">
-                    <h3>{degree.title}</h3>
-                    {degree.description.markdown !== "" && (
-                      <div class="detail description">
-                        <degree.description.Content />
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         {cv.skills.groups.length > 0 && (
           <section class="section">
             <h2>{cv.skills.title}</h2>
-            <ul class="skills">
+            <ul class="rows skills">
               {cv.skills.groups.map(({ label, text }) => (
-                <li>
-                  <span class="skill-label">{label}:</span> {text}
+                <li class="row">
+                  <p class="date">{label}</p>
+                  <p>{text.replace(/\.$/, "")}</p>
                 </li>
               ))}
             </ul>
@@ -207,6 +192,8 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     --cv-photo: 40pt; /* the site's 64 step: the height of the name and role line */
     --cv-date-column: 24mm; /* the widest date, "2020 – 2024", is about 21mm */
     --cv-separator-padding: 1pt;
+    --cv-arrow: 7.5pt; /* Home's 12px external arrow, on paper */
+    --cv-arrow-drop: 0.625pt; /* Home's 1px below the baseline, on paper */
     --cv-space-4: 2.5pt;
     --cv-space-8: 5pt;
     --cv-space-12: 7.5pt;
@@ -393,9 +380,30 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     font-weight: normal;
   }
 
-  .address {
+  /* --text-2, not the work mode's --text-3: on Home this is the entry's grey
+     line, not metadata. */
+  .where {
     color: var(--text-2);
     font-weight: normal;
+  }
+
+  /* A linked title keeps its last word with the arrow, which tells it from
+     one that isn't a link; the PDF's text is still the title alone. */
+  .tail {
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: inline-block;
+    inline-size: var(--cv-arrow);
+    block-size: var(--cv-arrow);
+    margin-inline-start: var(--cv-space-4);
+    vertical-align: calc(-1 * var(--cv-arrow-drop));
+    stroke: var(--text-3);
+  }
+
+  .one-line {
+    gap: var(--cv-space-8);
   }
 
   /* Light grey, as the work mode is on Home. */
@@ -464,16 +472,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     }
   }
 
-  /* Full width, without the date column: "Label: text". */
   .skills {
-    display: flex;
-    flex-direction: column;
     gap: var(--cv-space-4);
-    padding: 0;
-    list-style: none;
-  }
-
-  .skill-label {
-    font-weight: var(--weight-medium);
   }
 </style>

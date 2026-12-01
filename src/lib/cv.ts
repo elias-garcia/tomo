@@ -19,7 +19,7 @@ import {
   formatEntryRange,
   formatFileSize,
 } from "./format.ts";
-import { leavesSite, writtenAddress } from "./links.ts";
+import { arrowTail, leavesSite, writtenAddress } from "./links.ts";
 import { routes } from "./routes.ts";
 import { fill } from "./template.ts";
 
@@ -53,6 +53,35 @@ function onCv<Entry extends { data: { cv: boolean } }>(
   entries: readonly Entry[],
 ): Entry[] {
   return entries.filter(({ data }) => data.cv);
+}
+
+// An entry after Experience, which the CV writes on one line: the title (a
+// link when the entry has one) · where. A talk's or a course's description
+// is for Home only.
+function oneLine<Description = undefined>(
+  {
+    data,
+  }: {
+    data: {
+      title: string;
+      subtitle?: string | undefined;
+      link?: string | undefined;
+    };
+  },
+  date: string,
+  description?: Description,
+) {
+  return {
+    date,
+    title: data.title,
+    where: data.subtitle,
+    // A linked title ends in the arrow, kept with its last word.
+    link:
+      data.link === undefined
+        ? undefined
+        : { ...address(data.link), ...arrowTail(data.title) },
+    description,
+  };
 }
 
 // An entry's description: its Markdown, for the Markdown CV, and its body
@@ -111,57 +140,35 @@ export async function getCv() {
     },
     projects: {
       title: copy.projects,
-      entries: projects.map((project) => ({
-        date: formatEntryDate(project.data.date),
-        title: project.data.title,
-        address:
-          project.data.link === undefined
-            ? undefined
-            : address(project.data.link),
-        subtitle: project.data.subtitle,
-        description: description(project),
-      })),
+      entries: projects.map((project) =>
+        oneLine(
+          project,
+          formatEntryDate(project.data.date),
+          description(project),
+        ),
+      ),
     },
     speaking: {
       title: copy.speaking,
-      entries: talks.map((talk) => ({
-        date: formatEntryDate(talk.data.date),
-        title: talk.data.title,
-        address:
-          talk.data.link === undefined ? undefined : address(talk.data.link),
-        subtitle: talk.data.subtitle,
-        // A talk's or a course's description is for Home only. The key is
-        // here because the print page draws projects, talks and courses
-        // with one loop.
-        description: undefined,
-      })),
+      entries: talks.map((talk) =>
+        oneLine(talk, formatEntryDate(talk.data.date)),
+      ),
     },
     teaching: {
       title: copy.teaching,
-      entries: courses.map((course) => ({
-        date: formatEntryDate(course.data.date),
-        title: course.data.title,
-        address:
-          course.data.link === undefined
-            ? undefined
-            : address(course.data.link),
-        subtitle: course.data.subtitle,
-        description: undefined,
-      })),
+      entries: courses.map((course) =>
+        oneLine(course, formatEntryDate(course.data.date)),
+      ),
     },
     education: {
       title: copy.education,
-      degrees: education.map((degree) => ({
-        dates: formatEntryRange(degree.data, copy.present),
-        title:
-          degree.data.subtitle === undefined
-            ? degree.data.title
-            : fill(copy.degree, {
-                title: degree.data.title,
-                school: degree.data.subtitle,
-              }),
-        description: description(degree),
-      })),
+      entries: education.map((degree) =>
+        oneLine(
+          degree,
+          formatEntryRange(degree.data, copy.present),
+          description(degree),
+        ),
+      ),
     },
     skills: { title: copy.skills, groups: profile.skills },
   };
@@ -178,14 +185,24 @@ export async function renderCvMarkdown(): Promise<string> {
     separator = "\n",
   ) =>
     entries.length > 0 ? [`## ${title}\n\n${entries.join(separator)}`] : [];
-  // A title followed by its address, as on the PDF.
-  const titled = (title: string, link: { text: string } | undefined) =>
-    link === undefined ? title : `${title} · ${link.text}`;
-  // A description of several paragraphs is joined into one line.
-  const item = (date: string, title: string, text: string | undefined) =>
-    [`- ${date}: ${title}.`, text?.replace(/\s+/g, " ")]
-      .filter((part) => part !== undefined && part !== "")
-      .join(" ");
+  // An entry's line: the date, then title · where · address, as the PDF's
+  // one line (with the address written out: a reader of text can't click).
+  // A description of several paragraphs follows on the same line.
+  const line = (entry: {
+    date: string;
+    title: string;
+    where: string | undefined;
+    link: { text: string } | undefined;
+    description: { markdown: string } | undefined;
+  }) => {
+    const head = [entry.title, entry.where, entry.link?.text]
+      .filter((part) => part !== undefined)
+      .join(" · ");
+    const text = entry.description?.markdown.replace(/\s+/g, " ") ?? "";
+    return text === ""
+      ? `- ${entry.date}: ${head}`
+      : `- ${entry.date}: ${head}. ${text}`;
+  };
 
   return [
     `# ${cv.name}`,
@@ -207,47 +224,8 @@ export async function renderCvMarkdown(): Promise<string> {
       ),
       "\n\n",
     ),
-    ...section(
-      cv.projects.title,
-      cv.projects.entries.map((project) =>
-        item(
-          project.date,
-          titled(project.title, project.address),
-          [project.subtitle, project.description.markdown]
-            .flatMap((part) =>
-              part === undefined || part === "" ? [] : [part],
-            )
-            // A grey line ending in its own punctuation gets no extra dot.
-            .map((part, index, parts) =>
-              index < parts.length - 1 && !/[.?!]$/.test(part)
-                ? `${part}.`
-                : part,
-            )
-            .join(" "),
-        ),
-      ),
-    ),
-    ...section(
-      cv.speaking.title,
-      cv.speaking.entries.map((talk) =>
-        item(talk.date, titled(talk.title, talk.address), talk.subtitle),
-      ),
-    ),
-    ...section(
-      cv.teaching.title,
-      cv.teaching.entries.map((course) =>
-        item(
-          course.date,
-          titled(course.title, course.address),
-          course.subtitle,
-        ),
-      ),
-    ),
-    ...section(
-      cv.education.title,
-      cv.education.degrees.map((degree) =>
-        item(degree.dates, degree.title, degree.description.markdown),
-      ),
+    ...[cv.projects, cv.speaking, cv.teaching, cv.education].flatMap(
+      ({ title, entries }) => section(title, entries.map(line)),
     ),
     ...section(
       cv.skills.title,
