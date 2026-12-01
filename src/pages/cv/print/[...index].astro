@@ -82,7 +82,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
           </section>
         )}
 
-        {[cv.speaking, cv.teaching].map(
+        {[cv.projects, cv.speaking, cv.teaching].map(
           (section) =>
             section.entries.length > 0 && (
               <section class="section">
@@ -107,6 +107,12 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                         {entry.subtitle !== undefined && (
                           <p class="detail">{entry.subtitle}</p>
                         )}
+                        {entry.description !== undefined &&
+                          entry.description.markdown !== "" && (
+                            <div class="detail description">
+                              <entry.description.Content />
+                            </div>
+                          )}
                       </div>
                     </li>
                   ))}

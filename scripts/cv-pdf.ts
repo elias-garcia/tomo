@@ -27,7 +27,7 @@ async function checkPdf(pdf: Buffer, pageText: string) {
     const parsed = await loading.promise;
     if (parsed.numPages > maximumPages) {
       throw new Error(
-        `The CV is ${String(parsed.numPages)} pages long; it must fit ${String(maximumPages)}.`,
+        `The CV is ${String(parsed.numPages)} pages long; it must fit ${String(maximumPages)}. Shorten an entry, or set \`cv: false\` on one to keep it on the site only.`,
       );
     }
     const runs: string[] = [];

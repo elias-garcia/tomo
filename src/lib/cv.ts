@@ -7,6 +7,7 @@ import {
   getEducation,
   getHomeCopy,
   getProfile,
+  getProjects,
   getTalks,
   getWork,
   withDescriptions,
@@ -67,14 +68,16 @@ function description<Content>(entry: {
 // nothing is written for them. Each download leaves out a section without
 // entries.
 export async function getCv() {
-  const [copy, profile, work, talks, courses, education] = await Promise.all([
-    getHomeCopy(),
-    getProfile(),
-    getWork().then(onCv).then(withDescriptions),
-    getTalks().then(onCv).then(withDescriptions),
-    getCourses().then(onCv).then(withDescriptions),
-    getEducation().then(onCv).then(withDescriptions),
-  ]);
+  const [copy, profile, work, projects, talks, courses, education] =
+    await Promise.all([
+      getHomeCopy(),
+      getProfile(),
+      getWork().then(onCv).then(withDescriptions),
+      getProjects().then(onCv).then(withDescriptions),
+      getTalks().then(onCv).then(withDescriptions),
+      getCourses().then(onCv).then(withDescriptions),
+      getEducation().then(onCv).then(withDescriptions),
+    ]);
   const site = import.meta.env.SITE;
   const isEmail = (href: string) => href.startsWith("mailto:");
 
@@ -106,6 +109,19 @@ export async function getCv() {
         description: description(job),
       })),
     },
+    projects: {
+      title: copy.projects,
+      entries: projects.map((project) => ({
+        date: formatEntryDate(project.data.date),
+        title: project.data.title,
+        address:
+          project.data.link === undefined
+            ? undefined
+            : address(project.data.link),
+        subtitle: project.data.subtitle,
+        description: description(project),
+      })),
+    },
     speaking: {
       title: copy.speaking,
       entries: talks.map((talk) => ({
@@ -114,6 +130,10 @@ export async function getCv() {
         address:
           talk.data.link === undefined ? undefined : address(talk.data.link),
         subtitle: talk.data.subtitle,
+        // A talk's or a course's description is for Home only. The key is
+        // here because the print page draws projects, talks and courses
+        // with one loop.
+        description: undefined,
       })),
     },
     teaching: {
@@ -126,6 +146,7 @@ export async function getCv() {
             ? undefined
             : address(course.data.link),
         subtitle: course.data.subtitle,
+        description: undefined,
       })),
     },
     education: {
@@ -185,6 +206,26 @@ export async function renderCvMarkdown(): Promise<string> {
         ].join("\n"),
       ),
       "\n\n",
+    ),
+    ...section(
+      cv.projects.title,
+      cv.projects.entries.map((project) =>
+        item(
+          project.date,
+          titled(project.title, project.address),
+          [project.subtitle, project.description.markdown]
+            .flatMap((part) =>
+              part === undefined || part === "" ? [] : [part],
+            )
+            // A grey line ending in its own punctuation gets no extra dot.
+            .map((part, index, parts) =>
+              index < parts.length - 1 && !/[.?!]$/.test(part)
+                ? `${part}.`
+                : part,
+            )
+            .join(" "),
+        ),
+      ),
     ),
     ...section(
       cv.speaking.title,
