@@ -241,7 +241,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
 
 <style>
   .home {
-    --dot: 8px; /* the availability dot */
+    --availability-dot: 8px;
 
     /* The availability dot's one ping. */
     --dur-ping: 2.4s;
@@ -318,9 +318,9 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
   .dot {
     position: relative;
     flex: none;
-    margin-block-start: calc((1lh - var(--dot)) / 2);
-    inline-size: var(--dot);
-    block-size: var(--dot);
+    margin-block-start: calc((1lh - var(--availability-dot)) / 2);
+    inline-size: var(--availability-dot);
+    block-size: var(--availability-dot);
     border-radius: 50%;
     background: var(--accent);
 

@@ -4,8 +4,7 @@ import { getViewerCopy } from "../lib/content.ts";
 import Icon from "./Icon.astro";
 import KeyHintGroup from "./KeyHintGroup.astro";
 
-// The image viewer for an entry's photos (EntryPhotos.astro): a card over the
-// page, and on phones a full-screen dark viewer.
+// Opened by the thumbnails in EntryPhotos.astro ([data-viewer-open]).
 const copy = await getViewerCopy();
 ---
 
@@ -109,7 +108,7 @@ const copy = await getViewerCopy();
 <script>
   import { backEntry } from "../lib/back-entry.ts";
   import {
-    backdropFade,
+    backdropOpacity,
     dragToClose,
     followDrag,
     followSwipe,
@@ -170,9 +169,7 @@ const copy = await getViewerCopy();
     let images: HTMLImageElement[] = [];
     let current = 0;
     let entryTitle = "";
-    // Puts a photo moved past the end of the row for a wrap back in its
-    // place, at once.
-    let unwrap: (() => void) | undefined;
+    let pendingWrapFinish: (() => void) | undefined;
 
     // On phones the photos sit in a row that slides; elsewhere, and with
     // reduced motion, they're stacked and crossfade.
@@ -189,15 +186,15 @@ const copy = await getViewerCopy();
     };
 
     const settleWrap = () => {
-      const settle = unwrap;
-      unwrap = undefined;
+      const settle = pendingWrapFinish;
+      pendingWrapFinish = undefined;
       settle?.();
     };
 
     const wrap = (index: number) => wrapIndex(index, photos.length);
 
-    // Swaps the thumbnail for the larger photo once it's ready, once, and
-    // decodes it ahead, so the first slide to it doesn't stall.
+    // Swaps in the larger photo, only once per image, decoded ahead so the
+    // first slide to it doesn't stall.
     const loading = new WeakSet<HTMLImageElement>();
     const load = (index: number) => {
       const photo = photos[index];
@@ -228,9 +225,9 @@ const copy = await getViewerCopy();
         });
     };
 
-    // One slide per photo of the entry. Each shows its thumbnail, already on
-    // the page and the same crop of the same file, until the larger photo
-    // loads; a thumbnail that hasn't loaded yet (it's lazy) shows nothing.
+    // Each slide starts on its thumbnail's file (already loaded, the same
+    // crop) until the larger photo loads; a lazy thumbnail that hasn't loaded
+    // shows nothing.
     const buildSlides = () => {
       clearZooms();
       images = photos.map((photo) => {
@@ -255,15 +252,15 @@ const copy = await getViewerCopy();
       track.replaceChildren(...slides);
     };
 
-    // `at`: where the row stands, if not at the photo (a wrap's last step).
-    const show = (index: number, at?: number) => {
+    // `trackIndex` differs from `index` only mid-wrap.
+    const show = (index: number, trackIndex?: number) => {
       resetZoom(images[current]);
       current = wrap(index);
       for (const [index, slide] of slides.entries()) {
         slide.classList.toggle("current", index === current);
         slide.setAttribute("aria-hidden", String(index !== current));
       }
-      track.style.setProperty("--track-index", String(at ?? current));
+      track.style.setProperty("--track-index", String(trackIndex ?? current));
       // The photo on screen, then its neighbours, ready to move to.
       for (const index of new Set([
         current,
@@ -290,8 +287,7 @@ const copy = await getViewerCopy();
       }
     };
 
-    // On phones the status bar turns as dark as the viewer while it's open,
-    // like a native photo viewer's, and back when it closes.
+    // Like a native photo viewer's (DESIGN.md §2.9).
     const darkenStatusBar = () => {
       if (phone.matches) {
         tintStatusBar(
@@ -307,7 +303,7 @@ const copy = await getViewerCopy();
       }
       delete dialog.dataset.dragging;
       dialog.style.removeProperty("translate");
-      dialog.style.removeProperty("--backdrop-fade");
+      dialog.style.removeProperty("--backdrop-opacity");
       void Promise.allSettled(
         dialog
           .getAnimations()
@@ -439,11 +435,11 @@ const copy = await getViewerCopy();
           track.style.setProperty("--track-index", String(current));
         });
       };
-      unwrap = settle;
+      pendingWrapFinish = settle;
       void Promise.allSettled(
         track.getAnimations().map((animation) => animation.finished),
       ).then(() => {
-        if (unwrap === settle) {
+        if (pendingWrapFinish === settle) {
           settleWrap();
         }
       });
@@ -454,7 +450,7 @@ const copy = await getViewerCopy();
       if (photos.length < 2) {
         return;
       }
-      const midWrap = unwrap !== undefined;
+      const midWrap = pendingWrapFinish !== undefined;
       settleWrap();
       const index = current + step;
       if (key || midWrap) {
@@ -478,8 +474,8 @@ const copy = await getViewerCopy();
       }
       dialog.style.translate = `0 ${String(followDrag(distance))}px`;
       dialog.style.setProperty(
-        "--backdrop-fade",
-        String(backdropFade(distance)),
+        "--backdrop-opacity",
+        String(backdropOpacity(distance)),
       );
     };
 
@@ -496,7 +492,6 @@ const copy = await getViewerCopy();
       track.style.translate = `calc(${String(current * -100)}% + ${String(followed)}px) 0`;
     };
 
-    // The viewer adds a history entry when it opens, so Back closes it.
     const entry = backEntry({
       isOpen: () => dialog.open,
       close: () => {
@@ -532,11 +527,13 @@ const copy = await getViewerCopy();
     });
 
     // A click from Enter or Space has no pointer behind it (`detail` 0).
+    const fromKeyboard = (event: MouseEvent) => event.detail === 0;
+
     for (const button of document.querySelectorAll<HTMLButtonElement>(
       "[data-viewer-open]",
     )) {
       button.addEventListener("click", (event) => {
-        open(button, { key: event.detail === 0 });
+        open(button, { key: fromKeyboard(event) });
       });
     }
 
@@ -544,7 +541,7 @@ const copy = await getViewerCopy();
       if (!(event.target instanceof Element)) {
         return;
       }
-      const key = event.detail === 0;
+      const key = fromKeyboard(event);
       if (event.target.closest("[data-viewer-close]")) {
         close(key ? "key" : "pointer");
       } else if (event.target.closest("[data-viewer-previous]")) {
@@ -719,7 +716,7 @@ const copy = await getViewerCopy();
 <style>
   /* Registered so it doesn't pass down to the viewer's contents: only the
      backdrop reads it. */
-  @property --backdrop-fade {
+  @property --backdrop-opacity {
     syntax: "<number>";
     inherits: false;
     initial-value: 1;
@@ -854,8 +851,6 @@ const copy = await getViewerCopy();
     background: var(--surface);
   }
 
-  /* The photos are stacked and crossfade; on phones they slide (below).
-     Each one fills the 16:9 frame, cropped if it's another shape. */
   .track {
     display: grid;
     block-size: 100%;
@@ -874,6 +869,7 @@ const copy = await getViewerCopy();
       pointer-events: auto;
     }
 
+    /* Cropped, never letterboxed (DESIGN.md, Image viewer). */
     :global(.image) {
       display: block;
       inline-size: 100%;
@@ -1027,11 +1023,11 @@ const copy = await getViewerCopy();
       /* Fading while dragged through its colour, so its opacity stays free
          for opening and closing. */
       &::backdrop {
-        --backdrop-fade: inherit;
+        --backdrop-opacity: inherit;
 
         background: color-mix(
           in srgb,
-          var(--viewer-bg) calc(var(--backdrop-fade) * 100%),
+          var(--viewer-bg) calc(var(--backdrop-opacity) * 100%),
           transparent
         );
         backdrop-filter: none;

@@ -60,7 +60,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                 <li class="row job">
                   <p class="date">{job.dates}</p>
                   <div class="job-body">
-                    <div class="entry">
+                    <div class="title-block">
                       <h3>
                         <span class="company">{job.company}</span>{" "}
                         <span class="separator">·</span>{" "}
@@ -91,14 +91,14 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                   {section.entries.map((entry) => (
                     <li class="row">
                       <p class="date">{entry.date}</p>
-                      <div class="entry">
+                      <div class="title-block">
                         <h3>
                           {entry.title}
                           {entry.address !== undefined && (
                             <>
                               {" "}
                               <span class="separator">·</span>{" "}
-                              <a class="note" href={entry.address.href}>
+                              <a class="address" href={entry.address.href}>
                                 {entry.address.text}
                               </a>
                             </>
@@ -122,7 +122,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
               {cv.education.degrees.map((degree) => (
                 <li class="row">
                   <p class="date">{degree.dates}</p>
-                  <div class="entry">
+                  <div class="title-block">
                     <h3>{degree.title}</h3>
                     {degree.description.markdown !== "" && (
                       <div class="detail description">
@@ -190,7 +190,8 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
 
   /* The CV is only ever a sheet of A4, so its sizes are in pt and mm. 10pt
      here stands for the site's 16px, so its spacing steps are the site's
-     times 0.625 (DESIGN.md, CV PDF, Spacing and line heights). */
+     times 0.625 (DESIGN.md, CV PDF, Spacing and line heights). Each break is
+     bigger than the one inside it. */
   .cv {
     --cv-margin-block: 16mm;
     --cv-margin-inline: 18mm;
@@ -254,13 +255,13 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     }
   }
 
-  /* Each break is bigger than the one inside it. The hairlines are the
-     darker --line-strong, which survives an office printer. */
   .header {
     display: flex;
     flex-direction: column;
   }
 
+  /* The hairlines are the darker --line-strong, which survives an office
+     printer. */
   .identity {
     display: flex;
     align-items: center;
@@ -364,8 +365,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     white-space: nowrap;
   }
 
-  /* A title and its second line. */
-  .entry {
+  .title-block {
     display: flex;
     flex-direction: column;
     gap: var(--cv-space-4);
@@ -387,14 +387,12 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     font-weight: normal;
   }
 
-  /* After a title: its address. */
-  .note {
+  .address {
     color: var(--text-2);
     font-weight: normal;
   }
 
-  /* After a job's company: its work mode, light grey like the dates, as on
-     Home. */
+  /* Light grey, as the work mode is on Home. */
   .place {
     color: var(--text-3);
     font-weight: normal;
@@ -438,8 +436,8 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
       color: var(--text-3);
     }
 
-    /* A job split by project: each project's line, in the description's
-       grey like its bullets, 4 above them and 12 below the last project's. */
+    /* A job split by project: each project's line sits 4 above its bullets
+       and 12 below the previous project's. */
     & :global(p:has(+ ul)) {
       break-after: avoid;
     }
@@ -454,7 +452,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
   .job:has(.description :global(ul + p)) {
     break-inside: auto;
 
-    & > .job-body > .entry {
+    & > .job-body > .title-block {
       break-inside: avoid;
       break-after: avoid;
     }

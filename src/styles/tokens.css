@@ -1,19 +1,14 @@
 /* ==========================================================================
-   Léa Moreau: design tokens
-   The design system's shared values: colours, type, spacing, radii, motion
-   and the sizes more than one component uses. A value only one component
-   uses is a custom property at the top of that component's styles.
-   Colours come from the zinc and indigo palettes, plus one step of our own
-   (zinc-450, the dark --text-3).
-   Light by default; dark follows the visitor's system setting. No toggle.
-   The sans-serif family (--font-sans) comes from Astro's Fonts API.
+   Shared design values (DESIGN.md §2). A value only one component uses lives
+   at the top of that component's styles.
+   --font-sans comes from Astro's Fonts API.
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
   /* ---- Neutrals ---- */
-  --bg: #ffffff; /* page; also text on indigo fills and on the dark skip link · white */
+  --bg: #ffffff; /* page; also text on indigo and --text fills (skip link, play button) · white */
   --surface: #fafafa; /* previews, code blocks, card hover · zinc-50 */
   --control: #f4f4f5; /* buttons, chips, search icon tiles · zinc-100 */
   --control-hover: #e4e4e7; /* button and chip hover · zinc-200 */
@@ -47,13 +42,15 @@
   --viewer-text-2: #9f9fa9; /* zinc-400: caption meta (7.6:1 on black) */
   --viewer-control: rgb(255 255 255 / 0.12); /* round buttons: ×, ‹, › */
   --viewer-dot: rgb(255 255 255 / 0.32); /* inactive position dots */
+
+  /* ---- Logo and photos ---- */
   --logo-shade: #000000; /* folds in the logo mark, drawn at low opacity */
   --photo-brightness: 1; /* photos are dimmed in dark mode */
 
   /* ---- Typography (DESIGN.md §2.2): sizes in rem, from the design's px / 16 ---- */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --text-display: 2rem; /* 32px, 28px on phones: post titles */
+  --text-display: 2rem; /* 32px, 28px on phones: post titles, the 404 label */
   --text-title: 1.5rem; /* 24px: h2 in posts */
   --text-subtitle: 1.25rem; /* 20px: page titles, h3 and the Notes heading in posts */
   --text-body: 1rem; /* 16px: everything you read or navigate with */
@@ -131,7 +128,7 @@
   --bar-h: 64px; /* header and footer (minimum) */
   --hit-area: 44px; /* touch target on coarse pointers */
   --icon-md: 16px;
-  --icon-sm: 12px; /* inline markers only: see-more chevron, external arrow, rating star */
+  --icon-sm: 12px; /* inline markers (chevrons, external arrow, footnote back-link), the link card's play icon side by side, the CV's contact icons */
   --row-basis: 300px; /* text column next to the gutter; wraps below it when narrower */
   --nudge: 2px; /* arrows nudging toward where they lead */
   --hairline: 1px;

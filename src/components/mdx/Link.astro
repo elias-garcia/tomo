@@ -31,7 +31,12 @@ const { footnoteName } = await getPostCopy();
 ---
 
 {reference !== undefined ? (
-  <a class="fn" href={href} id={id} aria-label={fill(footnoteName, { number })}>
+  <a
+    class="footnote-marker"
+    href={href}
+    id={id}
+    aria-label={fill(footnoteName, { number })}
+  >
     {number}
   </a>
 ) : backlink !== undefined ? (
@@ -46,8 +51,7 @@ const { footnoteName } = await getPostCopy();
 )}
 
 <style>
-  /* A footnote marker in the text. */
-  .fn {
+  .footnote-marker {
     /* With the 12px text, these draw a box of about 20×20 around one
        digit. */
     --marker-padding-block: 2.5px;
@@ -142,7 +146,7 @@ const { footnoteName } = await getPostCopy();
 
   /* Touch: the 44px hit area is centred on the small markers. */
   @media (pointer: coarse) {
-    :is(.fn, .backref)::before {
+    :is(.footnote-marker, .backref)::before {
       inset-inline: 50% auto;
       inline-size: var(--hit-area);
       translate: -50% -50%;
@@ -152,7 +156,7 @@ const { footnoteName } = await getPostCopy();
   /* Forced colours drop the marker's fill: it gets an edge, and its number
      stays readable on the accent. */
   @media (forced-colors: active) {
-    .fn {
+    .footnote-marker {
       border: var(--hairline) solid ButtonBorder;
 
       /* Not adjusted, or the browser paints a plate behind the number. */

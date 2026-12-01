@@ -6,9 +6,8 @@ import { chromium, type Page } from "playwright";
 import { routes } from "../src/lib/routes.ts";
 import { site } from "../src/site.config.ts";
 
-// Clicks a post's Copy page button with a clipboard that takes the text or
-// refuses it. The result only shows for 1.5s or 2s, less than a check
-// takes, so every pending timer is cancelled to keep it up.
+// The result shows for less time than a check takes, so every pending timer
+// is cancelled to keep it up.
 async function copyPage(
   page: Page,
   outcome: "copied" | "failed",
@@ -61,7 +60,6 @@ const searchResultStates: readonly State[] = [
   },
 ];
 
-// Search's states on Home, when the site has search (site.config.ts).
 const searchStates: readonly State[] = [
   {
     name: "search open",
@@ -81,12 +79,11 @@ const searchStates: readonly State[] = [
   },
 ];
 
-// A post's states, checked on the first post built, when there is one.
 const postStates: readonly State[] = [
   {
     name: "first footnote marker focused",
-    open: (page) => page.locator("a.fn").first().focus(),
-    requires: "a.fn",
+    open: (page) => page.locator("a.footnote-marker").first().focus(),
+    requires: "a.footnote-marker",
   },
   {
     name: "heading anchor focused",
@@ -109,8 +106,7 @@ const firstPost = pages.find(
     !path.slice(routes.writing.length + 1).includes("/"),
 );
 
-// Interactive states to check on top of each page's initial state.
-const states: Record<string, readonly State[]> = {
+const statesByPage: Record<string, readonly State[]> = {
   ...(firstPost === undefined ? {} : { [firstPost]: postStates }),
   "/": [
     {
@@ -245,7 +241,6 @@ const server = await preview({ logLevel: "warn" });
 const origin = `http://localhost:${String(server.port)}`;
 const browser = await chromium.launch({ channel: "chrome" });
 
-// One page at one width in one theme, through its states.
 async function checkVariant(
   path: string,
   width: number,
@@ -267,7 +262,7 @@ async function checkVariant(
   }
 
   await inStep(where, "initial state", () => check(page, where));
-  for (const state of states[path] ?? []) {
+  for (const state of statesByPage[path] ?? []) {
     if (
       state.requires !== undefined &&
       (await page.locator(state.requires).count()) === 0
@@ -291,7 +286,7 @@ async function checkVariant(
 try {
   // A page that was renamed or is no longer built would take its states
   // with it, without a word.
-  for (const path of Object.keys(states)) {
+  for (const path of Object.keys(statesByPage)) {
     if (!pages.includes(path)) {
       failures.push(
         `${path}: has states to check but isn't a built page; move or remove them`,
@@ -305,8 +300,8 @@ try {
       ),
     ),
   );
-  // Each variant has its own browser context, so several run at once: each
-  // worker takes the next one until none is left.
+  // Each variant has its own browser context, so variants can run in
+  // parallel.
   let next = 0;
   const work = async () => {
     while (next < variants.length) {

@@ -5,9 +5,8 @@ import { photoImage, viewerImage } from "../lib/attachment.ts";
 import { getViewerCopy } from "../lib/content.ts";
 import { fill } from "../lib/template.ts";
 
-// An entry's photos. Each one is a button that opens the image viewer
-// (ImageViewer.astro), which reads the entry's caption and a larger copy of
-// the same file from here.
+// ImageViewer.astro reads each photo's larger copy and the entry's caption
+// from these data-viewer-* attributes.
 type Props = {
   title: string;
   subtitle?: string | undefined;

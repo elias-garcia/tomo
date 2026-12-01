@@ -2,10 +2,8 @@
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
 
-// A quiet link (DESIGN.md §3, Links): grey 14px text that darkens on hover,
-// with a 1px underline fading in under its label. A chevron points where it
-// leads ("All posts ›", "‹ Writing") and nudges that way; an icon goes
-// before the label (Subscribe). Either sits 4px from the label.
+// A quiet link (DESIGN.md §3, Links). A chevron points where it leads
+// ("All posts ›", "‹ Writing"); an icon goes before the label (Subscribe).
 type Props = HTMLAttributes<"a"> & {
   chevron?: "back" | "forward";
   icon?: "rss";

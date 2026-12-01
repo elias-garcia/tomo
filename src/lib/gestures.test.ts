@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  backdropFade,
+  backdropOpacity,
   dragToClose,
   followDrag,
   followSwipe,
@@ -66,10 +66,10 @@ test("photos follow a swipe exactly, and resist past the ends", () => {
 });
 
 test("the backdrop fades as the viewer goes down, to a floor", () => {
-  assert.equal(backdropFade(0), 1);
-  assert.equal(backdropFade(-50), 1);
-  assert.equal(backdropFade(240), 0.5);
-  assert.equal(backdropFade(5000), 0.4);
+  assert.equal(backdropOpacity(0), 1);
+  assert.equal(backdropOpacity(-50), 1);
+  assert.equal(backdropOpacity(240), 0.5);
+  assert.equal(backdropOpacity(5000), 0.4);
 });
 
 test("an index wraps at both ends", () => {

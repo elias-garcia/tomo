@@ -6,7 +6,7 @@ import { routes } from "./routes.ts";
 // one, its pages and every link to it are left out (DESIGN.md §8).
 export const hasWriting = (await getPosts()).length > 0;
 
-// The header's navigation: Home, then Writing under its page's title.
+// The site's sections, in navigation order.
 export async function getSections(): Promise<readonly Section[]> {
   const [layout, writing] = await Promise.all([
     getLayoutCopy(),

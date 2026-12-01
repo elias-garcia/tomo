@@ -13,7 +13,8 @@ const flickDistance = 16;
 // follows less the further the finger goes.
 const edgeFriction = 120;
 const upFriction = 60;
-// How far a drag down goes before the backdrop is at its faintest.
+// The backdrop loses its full opacity over this distance of drag down,
+// stopping at `faintest`.
 const fadeDistance = 480;
 const faintest = 0.4;
 
@@ -21,8 +22,9 @@ function damp(distance: number, friction: number): number {
   return distance / (1 + Math.abs(distance) / friction);
 }
 
-// Which way a gesture goes, once it has gone far enough to tell. It then
-// keeps that direction, so a sideways swipe never moves the viewer down.
+// Which way a gesture goes, once it has gone far enough to tell; undefined
+// until then. The caller keeps the answer for the rest of the gesture, so a
+// sideways swipe never moves the viewer down.
 export function lockDirection(x: number, y: number): "x" | "y" | undefined {
   if (Math.max(Math.abs(x), Math.abs(y)) <= lockAfter) {
     return undefined;
@@ -56,8 +58,7 @@ export function followSwipe(distance: number, pastTheEnd: boolean): number {
   return pastTheEnd ? damp(distance, edgeFriction) : distance;
 }
 
-// The backdrop's opacity as the viewer is dragged down.
-export function backdropFade(distance: number): number {
+export function backdropOpacity(distance: number): number {
   return Math.max(faintest, 1 - Math.max(0, distance) / fadeDistance);
 }
 

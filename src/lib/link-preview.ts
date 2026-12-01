@@ -13,11 +13,9 @@ function clean(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-// Reads a page's share data from its HTML: og:title (or the page's <title>),
-// og:image as an https address, og:site_name and og:type. The parser only
-// splits the markup into tags and text: nothing in the page runs or loads.
-// `openGraph` says whether the page had any Open Graph tag: some sites send
-// a page without them now and then.
+// The parser only splits the markup into tags and text: nothing in the page
+// runs or loads. `openGraph` is false when the page had no Open Graph tag,
+// which some sites send now and then.
 export function readShareData(
   html: string,
   address: string,
@@ -104,13 +102,11 @@ export function imageType(bytes: Uint8Array): string | undefined {
   return undefined;
 }
 
-// The host a card names: without "www.".
 export function previewDomain(href: string): string {
   return new URL(href).hostname.replace(/^www\./, "");
 }
 
-// A card's title when the page gave none: the host and path, without the
-// query or a trailing slash.
+// A card's title when the page gives none.
 export function addressTitle(href: string): string {
   return `${previewDomain(href)}${new URL(href).pathname.replace(/\/$/, "")}`;
 }

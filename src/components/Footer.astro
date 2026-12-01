@@ -111,14 +111,14 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
 
   function update(zone: string): void {
     const now = new Date();
-    const portugal = new Intl.DateTimeFormat("en-GB", {
+    const localTime = new Intl.DateTimeFormat("en-GB", {
       timeZone: zone,
       hour: "2-digit",
       minute: "2-digit",
     }).format(now);
     if (time instanceof HTMLTimeElement) {
-      time.dateTime = portugal;
-      time.textContent = portugal;
+      time.dateTime = localTime;
+      time.textContent = localTime;
     }
     if (offset !== null) {
       offset.textContent = describe(

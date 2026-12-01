@@ -9,7 +9,6 @@ const link = z.object({
   href: z.url(),
 });
 
-// A content template that must hold each of these placeholders.
 const template = (...placeholders: readonly string[]) =>
   z.string().superRefine((text, context) => {
     for (const placeholder of placeholders) {
@@ -307,10 +306,9 @@ const search = defineCollection({
     shortcut: z.string(),
     shortcutOther: z.string(),
     dialog: z.string(),
-    // The second for a site with no posts (DESIGN.md §8), like noResults.
     input: z.object({
       label: z.string(),
-      labelNothing: z.string(),
+      labelWithoutPosts: z.string(),
     }),
     clear: z.string(),
     results: z.string(),
@@ -327,7 +325,7 @@ const search = defineCollection({
     rss: z.object({ title: z.string(), line: z.string() }),
     noResults: z.object({
       title: template("{query}"),
-      titleNothing: template("{query}"),
+      titleWithoutPosts: template("{query}"),
       hint: z.string(),
       hintWithoutPosts: z.string(),
     }),

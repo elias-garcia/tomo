@@ -66,7 +66,6 @@ export async function getEducation() {
   return degrees.sort((a, b) => byStartThenTitle(a.data, b.data));
 }
 
-// Each entry with its body rendered: the description an Entry shows.
 export async function withDescriptions<
   Entry extends CollectionEntry<
     "work" | "projects" | "speaking" | "teaching" | "education"
@@ -80,7 +79,6 @@ export async function withDescriptions<
   );
 }
 
-// Drafts show in `npm run dev`, never in production.
 const showsDrafts = import.meta.env.DEV;
 
 function byNewest(

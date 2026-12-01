@@ -32,9 +32,9 @@ if (email === undefined) {
   throw new Error("The profile has no `mailto:` contact for the search.");
 }
 // Without posts, search names the whole site instead (DESIGN.md §8).
-const inputLabel = hasWriting ? copy.input.label : copy.input.labelNothing;
+const inputLabel = hasWriting ? copy.input.label : copy.input.labelWithoutPosts;
 const noResults = {
-  title: hasWriting ? copy.noResults.title : copy.noResults.titleNothing,
+  title: hasWriting ? copy.noResults.title : copy.noResults.titleWithoutPosts,
   hint: hasWriting ? copy.noResults.hint : copy.noResults.hintWithoutPosts,
 };
 ---
@@ -310,8 +310,7 @@ const noResults = {
     );
   }
 
-  // A run of text, in a <mark> where it matches what was typed.
-  function toNode({ text, marked }: Segment): Node {
+  function segmentNode({ text, marked }: Segment): Node {
     if (!marked) {
       return document.createTextNode(text);
     }
@@ -507,7 +506,7 @@ const noResults = {
           }
           title?.replaceChildren(
             ...(position === match
-              ? markStart(label, term).map(toNode)
+              ? markStart(label, term).map(segmentNode)
               : [label]),
           );
         }
@@ -545,8 +544,8 @@ const noResults = {
           .map((entry) =>
             row(
               "posts",
-              markMatches(entry.title, terms).map(toNode),
-              markMatches(entry.line, terms).map(toNode),
+              markMatches(entry.title, terms).map(segmentNode),
+              markMatches(entry.line, terms).map(segmentNode),
               entry.meta,
               entry.href,
             ),
@@ -723,8 +722,6 @@ const noResults = {
       }
     });
 
-    // Esc closes at once, and inside the Download CV choice goes back
-    // instead.
     dialog.addEventListener("keydown", (event) => {
       // While an input method is composing, Esc cancels it.
       if (event.key !== "Escape" || event.isComposing) {
@@ -801,10 +798,8 @@ const noResults = {
   .search {
     --search-w: 560px;
     --search-input-h: 56px;
-    /* The tallest result list, short of a small window. */
-    --search-list-h: min(440px, 100dvh - 220px);
-    /* The small controls in the input row: Clear and the crumb. */
-    --input-button-h: 28px;
+    --search-list-max-h: min(440px, 100dvh - 220px);
+    --small-control-h: 28px;
 
     inline-size: min(var(--search-w), 100% - 2 * var(--space-4));
     max-block-size: none;
@@ -893,7 +888,7 @@ const noResults = {
 
   .small-control {
     flex: none;
-    min-block-size: var(--input-button-h);
+    min-block-size: var(--small-control-h);
     border: 0;
     background: var(--control);
     color: var(--text-2);
@@ -967,7 +962,7 @@ const noResults = {
   }
 
   .list {
-    max-block-size: var(--search-list-h);
+    max-block-size: var(--search-list-max-h);
     overflow-y: auto;
     overscroll-behavior: contain;
     /* Rows don't narrow when typing makes the list long enough to scroll. */

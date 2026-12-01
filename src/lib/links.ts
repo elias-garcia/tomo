@@ -39,11 +39,9 @@ export function writtenAddress(href: string): string {
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-// The external arrow never starts a line (DESIGN.md, External-link arrow):
-// it's kept with the end of its label, the text after the last space, dot,
-// slash, hyphen or @. When that is empty or longer than 12 characters, the
-// last three characters travel with it instead. Characters as a reader sees
-// them, so an emoji made of several code points is never cut.
+// Keeps the external arrow off the start of a line (DESIGN.md, External-link
+// arrow). Split by grapheme, so an emoji made of several code points is never
+// cut.
 export function arrowTail(label: string): { start: string; end: string } {
   const characters = Array.from(
     graphemes.segment(label),

@@ -1,7 +1,5 @@
 @import "./tokens.css";
 
-/* ---- Reset ---- */
-
 *,
 *::before,
 *::after {
@@ -48,8 +46,6 @@ img:not([src$=".svg"]) {
   filter: brightness(var(--photo-brightness));
 }
 
-/* ---- Base ---- */
-
 html {
   /* Tappable things have their own press states instead, where the browser
      applies :active to touches (on iOS, only text links, DESIGN.md §2.9). */
@@ -72,7 +68,6 @@ html {
   /* Short and long pages keep the same width, so navigating doesn't shift. */
   scrollbar-gutter: stable;
 
-  /* Jumps to a #link (anchors, footnotes, the skip link) scroll smoothly. */
   @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;
   }
@@ -253,7 +248,7 @@ details {
 @media (prefers-reduced-motion: no-preference) {
   :root[data-arrive] {
     --arrive-gap: 100ms; /* between one block and the next */
-    --arrive-rise: 12px; /* how far each block rises */
+    --arrive-rise: 12px;
   }
 
   :root[data-arrive] .enter {

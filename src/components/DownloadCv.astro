@@ -54,10 +54,8 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     button.addEventListener("click", ({ detail }) => {
       noteKeyboard(detail === 0);
     });
-    // Esc closes the menu wherever focus is, the button included, and Tab
-    // closes it by leaving. A press or a wheel closes it with motion; they're
-    // noted whether it's still open or not, since WebKit can close it before
-    // the page sees them.
+    // Esc (the popover's own) and Tab (focusout, below) close it from the
+    // keyboard, so they're noted.
     document.addEventListener("keydown", ({ key }) => {
       if (
         (key === "Escape" || key === "Tab") &&
@@ -66,12 +64,13 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
         noteKeyboard(true);
       }
     });
-    // Where the page is scrolling to, while it brings the menu into view.
-    let arrivingAt: number | undefined;
+    let menuFitScrollTop: number | undefined;
     const notePointer = () => {
       noteKeyboard(false);
-      arrivingAt = undefined;
+      menuFitScrollTop = undefined;
     };
+    // A press or a wheel closes it with motion; they're noted whether it's
+    // still open or not, since WebKit can close it before the page sees them.
     document.addEventListener("pointerdown", notePointer, { capture: true });
     document.addEventListener("touchmove", notePointer, {
       capture: true,
@@ -107,8 +106,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     // scrolls the focused link into view) keeps it open; a mouse wheel
     // always closes it.
     //
-    // A window too short for the menu scrolls until it fits, as it opens: at
-    // once from the keyboard or with reduced motion, smoothly otherwise.
+    // A window too short for the menu scrolls until it fits, as it opens.
     // That scroll doesn't close it, until the visitor takes over (a press, a
     // drag, a wheel). The distance comes from the button, not from the menu:
     // the menu is still growing in, and Safari doesn't scroll a popover into
@@ -129,7 +127,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
       if (top <= window.scrollY) {
         return;
       }
-      arrivingAt = top;
+      menuFitScrollTop = top;
       window.scrollTo({
         top,
         behavior:
@@ -139,9 +137,9 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
       });
     };
     const closeOnScroll = () => {
-      if (arrivingAt !== undefined) {
-        if (Math.abs(window.scrollY - arrivingAt) < 1) {
-          arrivingAt = undefined;
+      if (menuFitScrollTop !== undefined) {
+        if (Math.abs(window.scrollY - menuFitScrollTop) < 1) {
+          menuFitScrollTop = undefined;
         }
         return;
       }
@@ -150,7 +148,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
       }
     };
     const arrived = () => {
-      arrivingAt = undefined;
+      menuFitScrollTop = undefined;
     };
     menu.addEventListener("toggle", (event) => {
       if (event.newState === "open") {
@@ -159,7 +157,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
         addEventListener("wheel", close, { passive: true });
         scrollUntilMenuFits();
       } else {
-        arrivingAt = undefined;
+        menuFitScrollTop = undefined;
         removeEventListener("scroll", closeOnScroll);
         removeEventListener("scrollend", arrived);
         removeEventListener("wheel", close);
@@ -222,8 +220,6 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     background: var(--bg);
     color: var(--text);
 
-    /* It floats under its button where Popover exists; elsewhere it stays a
-       plain list under the button, always there. */
     @supports selector(:popover-open) {
       position: fixed;
       position-anchor: --cv-button;

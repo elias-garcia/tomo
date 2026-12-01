@@ -18,8 +18,8 @@ const fence = /^```[\s\S]*?^```$/gm;
 // Shiki's notation (`// [!code highlight]`) is for the page only.
 const codeNotation = /\s*\[!code [^\]]+\]/;
 
-// The path of a Markdown image: ![alt](path)
-const image = /(?<=!\[[^\]]*\]\()[^)\s]+/g;
+// ![alt](path)
+const imagePath = /(?<=!\[[^\]]*\]\()[^)\s]+/g;
 
 const assets = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/**/*.{avif,gif,jpeg,jpg,png,webp}",
@@ -49,7 +49,7 @@ async function resolveImages(
   site: URL,
 ): Promise<string> {
   const urls = new Map<string, string>();
-  for (const [path] of markdown.matchAll(image)) {
+  for (const [path] of markdown.matchAll(imagePath)) {
     if (URL.canParse(path) || urls.has(path)) {
       continue;
     }
@@ -60,7 +60,7 @@ async function resolveImages(
     const { src } = await getImage({ src: asset.default });
     urls.set(path, new URL(src, site).href);
   }
-  return markdown.replace(image, (path) => urls.get(path) ?? path);
+  return markdown.replace(imagePath, (path) => urls.get(path) ?? path);
 }
 
 export async function renderPostMarkdown(

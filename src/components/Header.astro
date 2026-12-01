@@ -96,6 +96,8 @@ const [copy, sections] = await Promise.all([getLayoutCopy(), getSections()]);
         inset-block-end: calc(-1 * var(--hairline));
         block-size: var(--progress-h);
         background: var(--accent);
+        /* Also the base value: on a page too short to scroll, the timeline is
+           inactive and the bar stays empty. */
         transform: scaleX(0);
         transform-origin: 0 50%;
         /* Longhands: the build's CSS minifier folds animation-timeline into
@@ -109,7 +111,6 @@ const [copy, sections] = await Promise.all([getLayoutCopy(), getSections()]);
     }
   }
 
-  /* Empty until the page scrolls: a page too short to scroll keeps it at 0. */
   @keyframes grow {
     from {
       transform: scaleX(0);

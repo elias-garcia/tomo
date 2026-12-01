@@ -57,8 +57,9 @@ function description<Content>(entry: {
   return { markdown: (entry.body ?? "").trim(), Content: entry.Content };
 }
 
-// What the CV PDF shows, from the collections (DESIGN.md, CV PDF): nothing is
-// written for it. Sections without entries are left out.
+// What both CV downloads show, from the collections (DESIGN.md, CV PDF):
+// nothing is written for them. Each download leaves out a section without
+// entries.
 export async function getCv() {
   const [copy, profile, work, talks, courses, education] = await Promise.all([
     getHomeCopy(),
@@ -79,7 +80,6 @@ export async function getCv() {
       city: profile.city,
       country: formatCountry(profile.country),
     }),
-    // The email, the site, then the profiles.
     contact: [
       ...profile.contact
         .filter(({ href }) => isEmail(href))
@@ -154,8 +154,7 @@ export async function renderCvMarkdown(): Promise<string> {
   // A title followed by its address, as on the PDF.
   const titled = (title: string, link: { text: string } | undefined) =>
     link === undefined ? title : `${title} · ${link.text}`;
-  // One list item: its date, its title, then a line of text, if any. A
-  // description of several paragraphs is joined into that line.
+  // A description of several paragraphs is joined into one line.
   const item = (date: string, title: string, text: string | undefined) =>
     [`- ${date}: ${title}.`, text?.replace(/\s+/g, " ")]
       .filter((part) => part !== undefined && part !== "")

@@ -31,7 +31,6 @@ const { arrivalStep } = Astro.props;
       color: var(--text-3);
     }
 
-    /* Inline code takes the size of where it sits, and a link's colour. */
     & :global(:not(pre) > code) {
       padding-inline: var(--space-1);
       border-radius: var(--r-sm);
@@ -41,6 +40,7 @@ const { arrivalStep } = Astro.props;
       font-size: var(--code-inline);
     }
 
+    /* Inside a link, inline code takes the link's colour. */
     & :global(a code) {
       color: inherit;
     }
@@ -62,7 +62,7 @@ const { arrivalStep } = Astro.props;
 
     /* GFM puts each footnote marker in a <sup>: the marker sets its own size
        and lift. */
-    & :global(sup:has(.fn)) {
+    & :global(sup:has(.footnote-marker)) {
       font-size: inherit;
       vertical-align: baseline;
     }
@@ -216,7 +216,8 @@ const { arrivalStep } = Astro.props;
   .prose :global(ul.contains-task-list) {
     padding-inline-start: 0;
 
-    /* The text flows as one line of text; the box sits in front of it. */
+    /* The box is out of the flow, so wrapped lines line up with the first
+       line's text. */
     & > :global(li) {
       position: relative;
       padding-inline-start: calc(var(--icon-md) + var(--space-3));

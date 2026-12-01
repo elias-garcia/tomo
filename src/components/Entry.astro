@@ -9,11 +9,9 @@ import ExternalLabel from "./ExternalLabel.astro";
 import Icon from "./Icon.astro";
 import VisuallyHidden from "./VisuallyHidden.astro";
 
-// One entry of a Home section (DESIGN.md, Entry): its date, its title (the
-// link, when it has one), the grey line, its description (the default slot:
-// the entry's Markdown body), then its photos or a link card. A collapsible
-// entry (Work) opens to show its description and attachment; one with
-// nothing to show is a plain row.
+// One entry of a Home section (DESIGN.md, Entry). A collapsible entry with
+// neither a description nor an attachment renders as a plain row, not a
+// <details>.
 type Props = ComponentProps<typeof EntryDate> &
   Pick<
     ComponentProps<typeof EntryAttachment>,
@@ -143,10 +141,10 @@ const attachmentProps = {
     padding-block: var(--space-3);
   }
 
-  /* Like a list row: the text beside the date column, until the row is too
-     narrow for it (436px: the column, its gap and the text's basis), when
-     the date goes above. Every nested selector starts with &: Astro leaves
-     one without it unscoped, and a bare .text reached the link card's. */
+  /* Like a list row: the text beside the date column until the row is too
+     narrow for it (436px: the column, its gap and the text's basis), then
+     the date goes above. Nested selectors start with &, which Astro scopes;
+     a bare .text would reach the link card's. */
   .entry:not(.collapsible) > .head {
     display: flex;
     flex-wrap: wrap;
@@ -167,8 +165,6 @@ const attachmentProps = {
     transition: opacity var(--dur-quick) var(--ease);
   }
 
-  /* A job: date, text and the + on one line; on phones the + stays beside
-     the date and the text goes below. */
   .collapsible .head {
     display: grid;
     grid-template-areas: "date text icon";
@@ -248,8 +244,8 @@ const attachmentProps = {
     }
   }
 
-  /* Paragraphs and lists 8 apart. With no grey line the description follows
-     the title directly, as a post's summary does. */
+  /* With no grey line the description follows the title directly, as a
+     post's summary does. */
   .description {
     display: flex;
     flex-direction: column;

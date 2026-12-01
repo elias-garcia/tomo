@@ -1,4 +1,3 @@
-// The site's addresses, built in one place.
 export const routes = {
   home: "/",
   writing: "/writing",

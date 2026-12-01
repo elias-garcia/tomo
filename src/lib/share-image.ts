@@ -78,8 +78,10 @@ async function fonts() {
 
 type Colours = Awaited<ReturnType<typeof lightColours>>;
 
-// Items separated by dots, 16px apart: "Projects · Writing · Speaking".
-function dotted(items: readonly string[], colours: Colours): SatoriElement {
+function dotSeparated(
+  items: readonly string[],
+  colours: Colours,
+): SatoriElement {
   return element(
     "div",
     { display: "flex", alignItems: "center", gap: 16, color: colours.text2 },
@@ -138,12 +140,11 @@ function footer(
       gap: 24,
       fontSize: 28,
     },
-    dotted(details, colours),
+    dotSeparated(details, colours),
     element("span", { color: colours.text3 }, domain),
   );
 }
 
-// The site's image: logo, photo with name and role, sections and domain.
 export async function renderSiteImage(options: {
   name: string;
   role: string;
@@ -188,8 +189,6 @@ export async function renderSiteImage(options: {
   ]);
 }
 
-// A post's image: logo with "name · Writing", the title, and the post's
-// details with the domain.
 export async function renderPostImage(options: {
   name: string;
   section: string;
@@ -202,7 +201,7 @@ export async function renderPostImage(options: {
       "div",
       { display: "flex", alignItems: "center", gap: 24, fontSize: 28 },
       logo,
-      dotted([options.name, options.section], colours),
+      dotSeparated([options.name, options.section], colours),
     ),
     element(
       "div",

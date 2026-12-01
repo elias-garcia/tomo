@@ -22,8 +22,7 @@ const copy = await getSearchCopy();
 
 <style>
   .search-button {
-    /* On phones, icon only. */
-    --search-button-sm: 36px;
+    --search-button-icon-only: 36px;
 
     display: inline-flex;
     align-items: center;
@@ -59,13 +58,12 @@ const copy = await getSearchCopy();
       }
     }
 
-    /* Search needs the script: without it, there's no button. */
     @media (scripting: none) {
       display: none;
     }
 
     @media (width < 40rem) {
-      inline-size: var(--search-button-sm);
+      inline-size: var(--search-button-icon-only);
       padding: 0;
     }
   }

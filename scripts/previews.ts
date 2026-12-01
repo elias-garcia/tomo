@@ -44,8 +44,7 @@ const savedSchema = z.record(
 );
 type Saved = z.infer<typeof savedSchema>;
 
-// Follows redirects by hand, so every step is checked: https only, and at
-// most three of them. Returns the response and the address it came from.
+// Follows redirects by hand, so every step is checked to be https.
 async function request(address: string, signal: AbortSignal) {
   let url = new URL(address);
   for (let redirects = 0; ; redirects += 1) {
@@ -72,10 +71,9 @@ async function request(address: string, signal: AbortSignal) {
   }
 }
 
-// Reads a body up to a size, or only up to `stop` when given. The match is
-// on the bytes as Latin-1, where ASCII tags read the same in any encoding,
-// with the end of the previous chunk kept, so a tag split between two
-// chunks is still found.
+// `stop` is matched on the bytes as Latin-1, where ASCII tags read the same
+// in any encoding, with the end of the previous chunk kept, so a tag split
+// between two chunks is still found.
 async function readBody(response: Response, limit: number, stop?: RegExp) {
   if (response.body === null) {
     throw new Error("an empty response");
@@ -140,9 +138,8 @@ async function fetchShareData(
   }
 }
 
-// Saves the image under a name made from the page's address, and returns
-// the path the saved data points to.
-async function fetchImage(address: string, image: string) {
+// Named after the page's address, so each page keeps one image.
+async function saveImage(address: string, image: string) {
   const { response } = await request(image, AbortSignal.timeout(timeout));
   const bytes = await readBody(response, maximumImageBytes);
   const extension = imageType(bytes);
@@ -158,8 +155,8 @@ function reason(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-// Every attachment's address, from the entries' frontmatter.
-const addresses: string[] = [];
+// Read from the files: this runs before Astro, without astro:content.
+const attachmentAddresses: string[] = [];
 for (const section of entryFolders) {
   const folder = new URL(`${section}/`, content);
   // A section with no entries yet has no folder: git keeps no empty ones.
@@ -176,7 +173,7 @@ for (const section of entryFolders) {
     }
     const { attachment } = entrySchema.parse(parse(frontmatter));
     if (attachment !== undefined) {
-      addresses.push(attachment.href);
+      attachmentAddresses.push(attachment.href);
     }
   }
 }
@@ -184,7 +181,7 @@ const saved = savedSchema.parse(JSON.parse(await readFile(output, "utf8")));
 await mkdir(images, { recursive: true });
 
 const previews: Saved = {};
-for (const address of new Set(addresses)) {
+for (const address of new Set(attachmentAddresses)) {
   const before = saved[address];
   try {
     const { image, ...page } = await fetchShareData(
@@ -200,7 +197,7 @@ for (const address of new Set(addresses)) {
     }
     if (image !== undefined) {
       try {
-        savedImage = await fetchImage(address, image);
+        savedImage = await saveImage(address, image);
       } catch (error) {
         console.warn(
           `Link preview: kept the saved image for ${address}: ${reason(error)}.`,
@@ -239,5 +236,5 @@ if (json !== JSON.stringify(saved, null, 2) + "\n") {
   await writeFile(output, json);
 }
 console.log(
-  `Link previews: ${String(Object.keys(previews).length)} of ${String(new Set(addresses).size)} saved.`,
+  `Link previews: ${String(Object.keys(previews).length)} of ${String(new Set(attachmentAddresses).size)} saved.`,
 );
