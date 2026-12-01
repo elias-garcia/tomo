@@ -5,6 +5,7 @@ import WritingIndex from "../../../components/WritingIndex.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import {
   getPage,
+  getTopicPage,
   getPosts,
   getProfile,
   getTopics,
@@ -24,7 +25,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { topic, posts } = Astro.props;
 const [page, topicPage, profile] = await Promise.all([
   getPage("writing"),
-  getPage("writing-topic"),
+  getTopicPage(),
   getProfile(),
 ]);
 const values = { topic: topic.label, name: profile.name };

@@ -6,6 +6,7 @@ import {
   type CollectionKey,
 } from "astro:content";
 import { z } from "astro/zod";
+import type { entryFolders } from "./entries.ts";
 import { compareText } from "./format.ts";
 import { fill } from "./template.ts";
 
@@ -67,9 +68,7 @@ export async function getEducation() {
 }
 
 export async function withDescriptions<
-  Entry extends CollectionEntry<
-    "work" | "projects" | "speaking" | "teaching" | "education"
-  >,
+  Entry extends CollectionEntry<(typeof entryFolders)[number]>,
 >(entries: readonly Entry[]) {
   return Promise.all(
     entries.map(async (entry) => ({
@@ -85,7 +84,10 @@ function byNewest(
   a: CollectionEntry<"writing">,
   b: CollectionEntry<"writing">,
 ): number {
-  return b.data.date.valueOf() - a.data.date.valueOf();
+  return (
+    b.data.date.valueOf() - a.data.date.valueOf() ||
+    compareText(a.data.title, b.data.title)
+  );
 }
 
 export async function getPosts() {
@@ -99,6 +101,21 @@ export async function getPosts() {
 export async function getPage(id: string) {
   const { data } = await requireEntry("pages", id);
   return data;
+}
+
+// A topic page's title and description name its topic, or every topic page
+// would share them. The pages schema can't tell its entries apart, so the
+// check is here.
+export async function getTopicPage() {
+  const page = await getPage("writing-topic");
+  for (const [field, text] of Object.entries(page)) {
+    if (!text.includes("{topic}")) {
+      throw new Error(
+        `pages.yaml: writing-topic's ${field} is missing the {topic} placeholder.`,
+      );
+    }
+  }
+  return page;
 }
 
 // The interface text of each part of the site: one collection each, with a
@@ -178,6 +195,15 @@ export function getTopics(
   for (const { data } of posts.toSorted(byNewest)) {
     const { slug, label } = data.topic;
     const existing = topics.get(slug);
+    // Only case makes two topics one: "C" and "C#" would share an address.
+    if (
+      existing !== undefined &&
+      existing.label.toLowerCase() !== label.toLowerCase()
+    ) {
+      throw new Error(
+        `The topics "${existing.label}" and "${label}" would share one address (${slug}). Spell them the same, or make them differ in letters or digits.`,
+      );
+    }
     topics.set(slug, {
       slug,
       label: existing?.label ?? label,

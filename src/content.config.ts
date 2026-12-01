@@ -63,10 +63,11 @@ const month = z.coerce
   .string()
   .regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, { error: "Use YYYY or YYYY-MM." });
 
-// A page on this site ("/writing/…") or on another (https://…).
+// A page on this site ("/writing/…") or on another (https://…). Browsers
+// read "//host" and "/\host" as another site that looks like this one's.
 const entryLink = z.union([
   z.url({ protocol: /^https$/ }),
-  z.string().startsWith("/"),
+  z.string().regex(/^\/(?![/\\])/, { error: "Use /… or https://…." }),
 ]);
 
 const shared = (image: SchemaContext["image"]) => ({
@@ -127,7 +128,7 @@ const dated = ({ image }: SchemaContext) =>
     .refine(imagesOrAttachment, notBoth);
 
 // A job's head opens it, so it has no link. Its place is "Remote", or how
-// and where ("On-site, Lyon").
+// and where ("On-site, Berlin").
 const work = section("work", ({ image }) =>
   z
     .object({ ...range, place: z.string().min(1), ...shared(image) })
@@ -171,12 +172,18 @@ const cvFormats = defineCollection({
 });
 
 const writing = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/writing" }),
+  // Flat, like the entry folders: a post's file name is its address.
+  loader: glob({ pattern: "*.mdx", base: "./src/content/writing" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
-    topic: z.string().transform((label) => ({ label, slug: topicSlug(label) })),
+    topic: z
+      .string()
+      .refine((label) => topicSlug(label) !== "", {
+        error: "A topic needs at least one letter or digit.",
+      })
+      .transform((label) => ({ label, slug: topicSlug(label) })),
     draft: z.boolean().default(false),
   }),
 });

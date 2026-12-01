@@ -13,7 +13,7 @@ import {
   withDescriptions,
 } from "./content.ts";
 import {
-  fileName,
+  hyphenated,
   formatCountry,
   formatEntryDate,
   formatEntryRange,
@@ -243,7 +243,7 @@ export async function getCvFormats() {
     getCvFormatCopy("markdown"),
     getProfile(),
   ]);
-  const file = fill(profile.cvFile, { name: fileName(profile.name) });
+  const file = fill(profile.cvFile, { name: hyphenated(profile.name) });
   return [
     {
       ...pdf,

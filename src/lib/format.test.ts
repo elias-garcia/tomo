@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileName, formatEntryDate, formatEntryRange } from "./format.ts";
+import { formatEntryDate, formatEntryRange, hyphenated } from "./format.ts";
 
-test("fileName drops accents and makes each run of other characters a hyphen", () => {
-  assert.equal(fileName("Léa Moreau"), "Lea-Moreau");
-  assert.equal(fileName("  Ana  Núñez Peña "), "Ana-Nunez-Pena");
-  assert.equal(fileName("Seán O'Brien-Smith"), "Sean-O-Brien-Smith");
-  assert.equal(fileName("Ada"), "Ada");
+test("hyphenated drops accents and makes each run of other characters a hyphen", () => {
+  assert.equal(hyphenated("Zoë Müller-Smith"), "Zoe-Muller-Smith");
+  assert.equal(hyphenated("  Ana  Núñez Peña "), "Ana-Nunez-Pena");
+  assert.equal(hyphenated("Seán O'Brien-Smith"), "Sean-O-Brien-Smith");
+  assert.equal(hyphenated("UI/UX"), "UI-UX");
+  assert.equal(hyphenated("Ada"), "Ada");
 });
 
 test("formatEntryDate shows a year alone, and a month with its year", () => {

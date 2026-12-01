@@ -87,10 +87,11 @@ export function formatCount(
   return fill(template, { count: String(count) });
 }
 
-// A name as part of a file name: without accents, and each run of anything
-// but letters and digits one hyphen ("Léa Moreau" → "Lea-Moreau").
-export function fileName(name: string): string {
-  return name
+// Text as one word safe in a file name or an address: without accents, and
+// each run of anything but letters and digits one hyphen ("Zoë Müller-Smith"
+// → "Zoe-Muller-Smith", "UI/UX" → "UI-UX").
+export function hyphenated(text: string): string {
+  return text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, "-")
