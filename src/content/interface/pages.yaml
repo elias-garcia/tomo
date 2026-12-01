@@ -1,0 +1,14 @@
+# Each page's title and intro line. For a section, the title is its label
+# in the navigation, and the intro describes it on the 404 page and in
+# search (but for Writing's search row: see search.yaml).
+home:
+  title: Home
+  intro: About me, work experience, talks and contact
+writing:
+  title: Writing
+  intro: Notes on building products, interfaces for web, and working alongside AI agents.
+# A Writing page filtered by one topic, for its <title> and description;
+# {topic} is the topic's label and {name} the author's name.
+writing-topic:
+  title: "{topic} · Writing"
+  intro: Posts about {topic} by {name}
