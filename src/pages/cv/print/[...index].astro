@@ -64,7 +64,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
                       <h3>
                         <span class="company">{job.company}</span>{" "}
                         <span class="separator">·</span>{" "}
-                        <span class="note">{job.place}</span>
+                        <span class="place">{job.place}</span>
                       </h3>
                       {job.role !== undefined && (
                         <p class="position">{job.role}</p>
@@ -387,9 +387,16 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     font-weight: normal;
   }
 
-  /* After a title: how and where, or an address. */
+  /* After a title: its address. */
   .note {
     color: var(--text-2);
+    font-weight: normal;
+  }
+
+  /* After a job's company: its work mode, light grey like the dates, as on
+     Home. */
+  .place {
+    color: var(--text-3);
     font-weight: normal;
   }
 
