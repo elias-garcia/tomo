@@ -85,10 +85,12 @@ const video = preview?.type?.startsWith("video") === true;
     background: var(--bg);
     transition: border-color var(--dur-quick) var(--ease);
 
-    /* The card keeps its colour: only its title turns the accent. */
+    /* The card keeps its colour: only its title turns the accent. From the
+       keyboard, at once. */
     &:focus-visible {
       border-color: var(--line-strong);
       color: inherit;
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -160,6 +162,7 @@ const video = preview?.type?.startsWith("video") === true;
       border-color: var(--text);
       background: var(--text);
       color: var(--bg);
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -195,6 +198,7 @@ const video = preview?.type?.startsWith("video") === true;
 
     .link-card:focus-visible & {
       color: var(--accent);
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {

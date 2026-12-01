@@ -9,7 +9,7 @@
 
   /* ---- Neutrals ---- */
   --bg: #ffffff; /* page; also text on accent and --text fills (skip link, play button) · white */
-  --surface: #fafafa; /* previews, code blocks, card hover · zinc-50 */
+  --surface: #fafafa; /* previews, code blocks, callouts, table headers · zinc-50 */
   --control: #f4f4f5; /* buttons, chips, search icon tiles · zinc-100 */
   --control-hover: #e4e4e7; /* button and chip hover · zinc-200 */
   --line: #e4e4e7; /* every border and divider · zinc-200 */

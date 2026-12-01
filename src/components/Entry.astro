@@ -137,7 +137,11 @@ const attachmentProps = {
     container: entry / inline-size;
   }
 
+  /* The attachment, when there is one, 16 under the text. */
   .entry:not(.collapsible) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     padding-block: var(--space-3);
   }
 
@@ -333,15 +337,14 @@ const attachmentProps = {
     }
   }
 
-  /* Under the text, 16 below it, starting under the title: an empty date
-     column wraps with the row's and drops away with it. An image has none of
-     the space a line of text carries above and below it, so 8 more under it
-     puts the next entry as far away as it is after text. */
+  /* Under the text, starting under the title: an empty date column wraps
+     with the row's and drops away with it. An image has none of the space a
+     line of text carries above and below it, so 8 more under it puts the
+     next entry as far away as it is after text. */
   .attachment-row {
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--space-6);
-    margin-block-start: var(--space-4);
 
     li:not(:last-child) & {
       margin-block-end: var(--space-2);

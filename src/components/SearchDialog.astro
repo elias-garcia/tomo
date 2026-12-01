@@ -6,7 +6,6 @@ import {
   getProfile,
   getSearchCopy,
 } from "../lib/content.ts";
-import { describeSections } from "../lib/navigation.ts";
 import { routes } from "../lib/routes.ts";
 import { getSearchIndex } from "../lib/search.ts";
 import { getSections, hasWriting } from "../lib/sections.ts";
@@ -26,7 +25,6 @@ const [copy, home, profile, writing, formats, index, navigation] =
     getSearchIndex(),
     getSections(),
   ]);
-const sections = describeSections(navigation, copy.sections, "search.yaml");
 const email = profile.contact.find(({ href }) => href.startsWith("mailto:"));
 if (email === undefined) {
   throw new Error("The profile has no `mailto:` contact for the search.");
@@ -97,8 +95,12 @@ const noResults = {
       <div class="group-label" aria-hidden="true">
         {copy.goTo}
       </div>
-      {sections.map(({ label, href, description }) => (
-        <SearchOption title={label} line={description} href={href}>
+      {navigation.map(({ label, href, intro }) => (
+        <SearchOption
+          title={label}
+          line={href === routes.writing ? copy.writingLine : intro}
+          href={href}
+        >
           <Icon name="arrow-right" />
         </SearchOption>
       ))}

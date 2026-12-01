@@ -64,19 +64,26 @@ const links = [
     border-radius: var(--r-lg);
     transition:
       border-color var(--dur-quick) var(--ease),
-      background var(--dur-quick) var(--ease);
+      color var(--dur-quick) var(--ease);
+
+    /* Only the border darkens, and the title turns the accent through the
+       base link style, as on the link card (DESIGN.md §3). From the
+       keyboard, at once. */
+    &:focus-visible {
+      border-color: var(--line-strong);
+      transition: none;
+    }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
         border-color: var(--line-strong);
-        background: var(--surface);
       }
     }
 
     @media (prefers-reduced-motion: no-preference) {
       transition:
         border-color var(--dur-quick) var(--ease),
-        background var(--dur-quick) var(--ease),
+        color var(--dur-quick) var(--ease),
         scale var(--dur-quick) var(--ease-settle);
 
       &:active {

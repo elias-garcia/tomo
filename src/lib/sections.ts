@@ -1,4 +1,4 @@
-import { getLayoutCopy, getPage, getPosts } from "./content.ts";
+import { getPage, getPosts } from "./content.ts";
 import type { Section } from "./navigation.ts";
 import { routes } from "./routes.ts";
 
@@ -8,12 +8,14 @@ export const hasWriting = (await getPosts()).length > 0;
 
 // The site's sections, in navigation order.
 export async function getSections(): Promise<readonly Section[]> {
-  const [layout, writing] = await Promise.all([
-    getLayoutCopy(),
+  const [home, writing] = await Promise.all([
+    getPage("home"),
     getPage("writing"),
   ]);
   return [
-    { label: layout.homeLabel, href: routes.home },
-    ...(hasWriting ? [{ label: writing.title, href: routes.writing }] : []),
+    { label: home.title, href: routes.home, intro: home.intro },
+    ...(hasWriting
+      ? [{ label: writing.title, href: routes.writing, intro: writing.intro }]
+      : []),
   ];
 }

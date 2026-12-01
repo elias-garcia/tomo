@@ -6,7 +6,6 @@ import Section from "../components/Section.astro";
 import TextLink from "../components/TextLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getNotFoundPage, getProfile } from "../lib/content.ts";
-import { describeSections } from "../lib/navigation.ts";
 import { getSections } from "../lib/sections.ts";
 
 const [page, profile, sections] = await Promise.all([
@@ -19,12 +18,6 @@ const email = profile.contact.find(({ href }) => href.startsWith("mailto:"));
 if (email === undefined) {
   throw new Error("The profile has no `mailto:` contact for broken links.");
 }
-
-const suggestions = describeSections(
-  sections,
-  page.suggestions,
-  "not-found.yaml",
-);
 
 const [beforeLink, afterLink] = page.report.split("{link}");
 ---
@@ -39,12 +32,12 @@ const [beforeLink, afterLink] = page.report.split("{link}");
 
     <Section title={page.suggestionsTitle} arrivalStep={1}>
       <List>
-        {suggestions.map(({ label, href, description }) => (
+        {sections.map(({ label, href, intro }) => (
           <ListRow title={label} href={href} dateOnPhones={false}>
             <span slot="date" aria-hidden="true">
               {href}
             </span>
-            {description}
+            {intro}
           </ListRow>
         ))}
       </List>

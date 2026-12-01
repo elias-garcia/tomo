@@ -86,8 +86,10 @@ const [copy, sections] = await Promise.all([getLayoutCopy(), getSections()]);
     display: none;
   }
 
-  /* Not below 20em, where the header scrolls away with the page. */
-  @media (prefers-reduced-motion: no-preference) and (width >= 20em) {
+  /* Not below 20em, where the header scrolls away with the page. Kept with
+     reduced motion: it follows the scroll like a scrollbar, and nothing
+     moves on its own (DESIGN.md §2.5). */
+  @media (width >= 20em) {
     @supports (animation-timeline: scroll()) {
       .progress {
         display: block;
