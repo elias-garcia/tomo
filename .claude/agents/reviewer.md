@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews the uncommitted changes against this project's rules (CLAUDE.md, DESIGN.md) before a commit. Use before every commit that changes more than documents or `design/`. Reports findings; never modifies files.
+description: Reviews the uncommitted changes against this project's rules (CLAUDE.md, DESIGN.md) before a commit. Use before every commit that changes more than documents. Reports findings; never modifies files.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -10,7 +10,7 @@ You review the uncommitted changes in this repository before they are committed.
 ## What to review
 
 1. Run `git status` and `git diff HEAD` to see the changes, and read new untracked files in full.
-2. Read `CLAUDE.md`. For changes that touch the UI, also read the relevant parts of `design/DESIGN.md` and, when useful, compare with `design/reference/*.html`.
+2. Read `CLAUDE.md`. For changes that touch the UI, also read the relevant parts of `DESIGN.md` and, when useful, compare with the canvas linked in its intro.
 3. Read enough of the surrounding code to judge each change in context.
 
 ## What to look for

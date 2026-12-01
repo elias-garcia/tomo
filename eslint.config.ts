@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url))),
-  globalIgnores(["design/", ".agents/", ".claude/"]),
+  globalIgnores([".agents/", ".claude/"]),
   tseslint.configs.strict,
   eslintPluginAstro.configs.recommended,
   {

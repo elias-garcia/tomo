@@ -4,7 +4,7 @@ Personal site of Léa Moreau at example.com: Home (a CV: about, work, projects, 
 
 ## Sources of truth
 
-- `design/DESIGN.md`: the specification. Read it before any UI work. `design/screenshots/` and `design/reference/*.html` show the expected result; rebuild as components, never paste their markup. `design/` is reference only: the site never imports from it.
+- `DESIGN.md`: the specification. Read it before any UI work. The design canvas (link in its intro) shows the expected result; rebuild as components, never paste its markup.
 - `src/styles/tokens.css`: the shared design values. A value only one component uses lives at the top of that component's styles.
 - `PLAN.md`: build order, notes for the next steps and open items for the redesign. Temporary.
 - The `modern-web-guidance` skill: general web platform practice (HTML, CSS, accessibility, performance). This file does not repeat it.
@@ -12,7 +12,7 @@ Personal site of Léa Moreau at example.com: Home (a CV: about, work, projects, 
 
 When they disagree, `DESIGN.md` wins on design, this file wins on engineering and tooling, and both win over the skill. When anything is ambiguous or missing, ask; never assume.
 
-Markup follows the HTML specification, even where the reference HTML does something else: keep the design's look, not its markup.
+Markup follows the HTML specification, even where the canvas does something else: keep the design's look, not its markup.
 
 **Browser support:** newer web features are fine as progressive enhancement. The site must work without them. No polyfills.
 
@@ -60,7 +60,6 @@ src/
   styles/       # tokens.css, global.css
   content.config.ts
 public/         # files served as-is (icons, manifest; cv.pdf is printed there)
-design/         # design handoff (reference only)
 ```
 
 - Static first, and readable without JavaScript: scripts enhance HTML that already works. Use native elements (`<details>`, `<dialog>`, `popover`) where they can match the design; where they can't, content renders visible and the script collapses it.
@@ -91,8 +90,8 @@ design/         # design handoff (reference only)
 
 - `src/content/` is the single source of content. Never hardcode copy in components or duplicate it in another file. Each post and each Home entry is one file with its metadata in the frontmatter. Interface text lives there too, one file per part of the site, each read through its getter in `src/lib/content.ts`; sentences with a variable part are templates filled with `fill()`.
 - Never store what can be derived, like topic counts or reading time.
-- Never hardcode the profile: the name, role, location and contact links come from the profile in `site.yaml` everywhere (page titles, footer, CV, download file names, the web app manifest, JSON-LD, share images). No `<title>` inside SVG icons. "Léa Moreau" in DESIGN.md shows today's value.
-- The design doesn't specify content (DESIGN.md, Design and content): every name, date, text and count in DESIGN.md, the reference pages and the screenshots is an example. Match structure and styling, never the words; don't check our content against the design or report mismatches. A design change never edits `src/content/`; only a change to the data's shape (a field added, renamed or removed) comes with its migration.
+- Never hardcode the profile: the name, role, location and contact links come from the profile in `site.yaml` everywhere (page titles, footer, CV, download file names, the web app manifest, JSON-LD, share images). No `<title>` inside SVG icons.
+- The design doesn't specify content (DESIGN.md, Design and content): every name, date, text and count in DESIGN.md and on the canvas is an example. Match structure and styling, never the words; don't check our content against the design or report mismatches. A design change never edits `src/content/`; only a change to the data's shape (a field added, renamed or removed) comes with its migration.
 - Topics are not case sensitive (`AI` and `ai` are one topic); the label is the newest post's spelling.
 - Every Home section but Writing is a folder of MDX entries, drawn by one `Entry` component (DESIGN.md, Entry): the frontmatter holds the facts, the body is the description, rendered with `<Content components={{ a: Link, ul: UnorderedList }} />`. A description holds paragraphs, bulleted lists, bold, italic and links only; the build fails on anything else (`src/lib/mdast-entry-description.ts`). Work passes `collapsible`. The schemas are in `content.config.ts` (DESIGN.md §8, Content collections).
 - Site settings live in `src/site.config.ts`, not in the profile: today only `search` (default `true`). The base layout reads it and passes it down. With it off there's no search button, no ⌘K and no search dialog; with no posts too, there's no header at all (DESIGN.md §3, Header; §8, Site settings).
@@ -110,7 +109,7 @@ design/         # design handoff (reference only)
 ## Process
 
 - Committing, pushing and deploying always need an explicit ask. Pushing to `main` deploys to production.
-- Before committing, run the `reviewer` agent (`.claude/agents/reviewer.md`) on the changes, unless the commit only changes documents (this file, `PLAN.md`) or `design/`. Fix every "must fix" finding, or explain why not.
+- Before committing, run the `reviewer` agent (`.claude/agents/reviewer.md`) on the changes, unless the commit only changes documents (this file, `PLAN.md`, `DESIGN.md`). Fix every "must fix" finding, or explain why not.
 - Changes reach `main` through a pull request, so CI has run on them, and CI runs again on `main` before it deploys.
 - Conventional commits, one logical change per commit.
 - New dependencies only when the task needs them. Always install the latest version.

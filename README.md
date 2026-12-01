@@ -46,7 +46,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - The other YAML files: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
 - `src/site.config.ts`: site settings.
-- `design/`: the design specification (`DESIGN.md`), with reference pages and screenshots.
+- `DESIGN.md`: the design specification. The design itself is a canvas in Claude, linked from its intro.
 - `CLAUDE.md`: the project's engineering rules.
 
 ## Editing the profile
