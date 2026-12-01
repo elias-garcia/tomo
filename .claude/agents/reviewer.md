@@ -20,7 +20,7 @@ Check the changes against the rules in `CLAUDE.md`, `.claude/rules/styles.md` an
 - Principles: quality, no speculative design, reuse before creating, no workarounds, functional style, naming and comments.
 - Design: tokens only, one component per job, markup and behaviour as specified, both themes, motion and reduced motion.
 - Architecture: readable without JavaScript, native elements where they fit, nothing time-dependent rendered at build time, explicit sorting, nothing derivable stored in content.
-- Content: copy only from `src/content/`, no invented facts or links, a TODO where something is missing.
+- Content: copy only from `src/content/`, stored as whole phrases with placeholders, never as fragments (symbols, typographic marks such as a quote's dash, and code keywords aren't copy, so don't flag them); no invented facts or links; a TODO where something is missing.
 - Correctness: bugs, broken edge cases, accessibility problems.
 
 Skip what the tools already enforce: formatting (Prettier), lint rules (ESLint), type errors (`astro check`) and the automated accessibility check.

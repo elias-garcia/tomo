@@ -29,6 +29,13 @@ export function formatCountry(code: string): string {
   return name;
 }
 
+const alternatives = new Intl.ListFormat(locale, { type: "disjunction" });
+
+// "PDF or Markdown".
+export function formatAlternatives(items: readonly string[]): string {
+  return alternatives.format(items);
+}
+
 const kilobytes = new Intl.NumberFormat(locale, {
   style: "unit",
   unit: "kilobyte",

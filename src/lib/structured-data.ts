@@ -2,7 +2,7 @@ import type { CollectionEntry } from "astro:content";
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 import { isoDate } from "./format.ts";
 
-type Profile = CollectionEntry<"site">["data"];
+type Profile = CollectionEntry<"profile">["data"];
 
 // Schema.org data for search engines and agents, typed with schema-dts so a
 // misspelt property or a wrong value fails the build.

@@ -10,8 +10,4 @@ viewer:
   labelOne: "Photo: {title}"
   position: "{index} / {count}"
   hints:
-    previous: ←
-    next: →
-    move: to move
-    escape: esc
     close: to close

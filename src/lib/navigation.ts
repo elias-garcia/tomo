@@ -3,7 +3,7 @@ import { routes } from "./routes.ts";
 export type Section = {
   readonly label: string;
   readonly href: string;
-  readonly intro: string;
+  readonly description: string;
 };
 
 // The deployed site's URL (`site` in astro.config.ts), which absolute links

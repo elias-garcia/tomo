@@ -2,7 +2,7 @@ import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import {
   getFeedTitle,
-  getPage,
+  getPages,
   getPosts,
   getTopics,
   topicLabel,
@@ -13,7 +13,7 @@ import { routes } from "../lib/routes.ts";
 export const GET: APIRoute = async ({ site }) => {
   const [title, page, posts] = await Promise.all([
     getFeedTitle(),
-    getPage("writing"),
+    getPages().then(({ writing }) => writing),
     getPosts(),
   ]);
   const siteUrl = requireSite(site, "the RSS feed");

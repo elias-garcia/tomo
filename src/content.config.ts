@@ -21,8 +21,8 @@ const template = (...placeholders: readonly string[]) =>
     }
   });
 
-const site = defineCollection({
-  loader: file("src/content/site.yaml"),
+const profile = defineCollection({
+  loader: file("src/content/profile.yaml"),
   schema: z.object({
     name: z.string(),
     role: z.string(),
@@ -43,12 +43,6 @@ const site = defineCollection({
       )
       .default([]),
     contact: z.array(link.extend({ text: z.string() })),
-    // Every page's browser title but Home's, which is the name alone.
-    pageTitle: template("{page}", "{name}"),
-    feedTitle: template("{name}", "{page}"),
-    cvTitle: template("{name}"),
-    cvFile: template("{name}"),
-    shareAlt: template("{name}", "{role}"),
   }),
 });
 
@@ -162,12 +156,20 @@ const linkPreviews = defineCollection({
     }),
 });
 
-const cvFormats = defineCollection({
-  loader: file("src/content/cv-formats.yaml"),
+const cvFormat = z.object({
+  label: z.string(),
+  keywords: z.array(z.string()).default([]),
+  description: z.string(),
+});
+
+const cv = defineCollection({
+  loader: file("src/content/interface/cv.yaml"),
   schema: z.object({
-    label: z.string(),
-    keywords: z.array(z.string()).default([]),
-    description: z.string(),
+    title: template("{name}"),
+    file: template("{name}"),
+    experience: z.string(),
+    skills: z.string(),
+    formats: z.object({ pdf: cvFormat, markdown: cvFormat }),
   }),
 });
 
@@ -189,15 +191,24 @@ const writing = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: file("src/content/pages.yaml"),
+  loader: file("src/content/interface/pages.yaml"),
   schema: z.object({
-    title: z.string(),
-    intro: z.string(),
+    home: z.object({ title: z.string(), description: z.string() }),
+    writing: z.object({
+      title: z.string(),
+      intro: z.string(),
+      description: z.string(),
+      feedTitle: template("{name}", "{page}"),
+    }),
+    writingTopic: z.object({
+      title: template("{topic}", "{page}"),
+      description: template("{topic}", "{name}"),
+    }),
   }),
 });
 
 const notFound = defineCollection({
-  loader: file("src/content/not-found.yaml"),
+  loader: file("src/content/interface/not-found.yaml"),
   schema: z.object({
     label: z.string(),
     title: z.string(),
@@ -206,13 +217,14 @@ const notFound = defineCollection({
     suggestionsTitle: z.string(),
     report: template("{link}"),
     reportLink: z.string(),
-    reportSubject: z.string(),
+    reportSubject: template("{address}"),
+    reportSubjectPlain: z.string(),
     reportBody: template("{url}", "{referrer}"),
   }),
 });
 
 const post = defineCollection({
-  loader: file("src/content/post.yaml"),
+  loader: file("src/content/interface/post.yaml"),
   schema: z.object({
     readingTime: template("{minutes}"),
     copyPage: z.string(),
@@ -242,8 +254,10 @@ const counts = z.object({
 });
 
 const layout = defineCollection({
-  loader: file("src/content/layout.yaml"),
+  loader: file("src/content/interface/layout.yaml"),
   schema: z.object({
+    pageTitle: template("{page}", "{name}"),
+    shareAlt: template("{name}", "{role}"),
     skip: z.string(),
     navName: z.string(),
     homeName: template("{name}"),
@@ -252,11 +266,13 @@ const layout = defineCollection({
     sameTime: z.string(),
     ahead: template("{amount}"),
     behind: template("{amount}"),
+    credit: template("{name}", "{year}"),
+    hints: z.object({ escape: z.string(), move: z.string() }),
   }),
 });
 
 const home = defineCollection({
-  loader: file("src/content/home.yaml"),
+  loader: file("src/content/interface/home.yaml"),
   schema: z.object({
     role: template("{role}", "{city}", "{country}"),
     about: z.string(),
@@ -270,13 +286,11 @@ const home = defineCollection({
     openToWork: z.string(),
     allPosts: z.string(),
     present: z.string(),
-    experience: z.string(),
-    skills: z.string(),
   }),
 });
 
 const writingIndex = defineCollection({
-  loader: file("src/content/writing-index.yaml"),
+  loader: file("src/content/interface/writing-index.yaml"),
   schema: z.object({
     subscribe: z.string(),
     filterName: z.string(),
@@ -285,7 +299,7 @@ const writingIndex = defineCollection({
 });
 
 const viewer = defineCollection({
-  loader: file("src/content/viewer.yaml"),
+  loader: file("src/content/interface/viewer.yaml"),
   schema: z.object({
     close: z.string(),
     previous: z.string(),
@@ -295,18 +309,12 @@ const viewer = defineCollection({
     label: template("{index}", "{count}", "{title}"),
     labelOne: template("{title}"),
     position: template("{index}", "{count}"),
-    hints: z.object({
-      previous: z.string(),
-      next: z.string(),
-      move: z.string(),
-      escape: z.string(),
-      close: z.string(),
-    }),
+    hints: z.object({ close: z.string() }),
   }),
 });
 
 const search = defineCollection({
-  loader: file("src/content/search.yaml"),
+  loader: file("src/content/interface/search.yaml"),
   schema: z.object({
     button: z.string(),
     shortcut: z.string(),
@@ -319,11 +327,9 @@ const search = defineCollection({
     clear: z.string(),
     results: z.string(),
     goTo: z.string(),
-    writingLine: z.string(),
     actions: z.string(),
     email: z.string(),
     cv: z.object({
-      line: z.string(),
       placeholder: z.string(),
       noMatch: template("{query}"),
       back: z.string(),
@@ -342,19 +348,15 @@ const search = defineCollection({
       line: z.string(),
       subject: template("{query}"),
     }),
-    hints: z.object({
-      escape: z.string(),
-      move: z.string(),
-      open: z.string(),
-      back: z.string(),
-    }),
+    hints: z.object({ open: z.string(), back: z.string() }),
     resultCount: counts,
     postCount: counts,
   }),
 });
 
 export const collections = {
-  site,
+  profile,
+  cv,
   pages,
   notFound,
   layout,
@@ -369,6 +371,5 @@ export const collections = {
   teaching,
   education,
   linkPreviews,
-  cvFormats,
   writing,
 };

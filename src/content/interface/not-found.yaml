@@ -5,9 +5,11 @@ notFound:
   # {address} is the requested path, filled in on the page by a script.
   introWithAddress: There's nothing at {address}. It may have moved, or the address has a typo.
   suggestionsTitle: Try one of these
-  # {link} is the email link. The script adds the requested path to the
-  # subject, and fills in the body's {url} and {referrer}.
+  # {link} is the email link. The script fills in the subject's {address}
+  # and the body's {url} and {referrer}; without the script, the subject is
+  # the plain one.
   report: Followed a link here? {link} and I'll fix it.
   reportLink: Email me
-  reportSubject: Broken link
+  reportSubject: "Broken link: {address}"
+  reportSubjectPlain: Broken link
   reportBody: "I followed a link to {url} from: {referrer}"

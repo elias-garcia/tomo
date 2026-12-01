@@ -1,11 +1,11 @@
 ---
 import { viewerImage } from "../lib/attachment.ts";
-import { getViewerCopy } from "../lib/content.ts";
+import { getLayoutCopy, getViewerCopy } from "../lib/content.ts";
 import Icon from "./Icon.astro";
 import KeyHintGroup from "./KeyHintGroup.astro";
 
 // Opened by the thumbnails in EntryPhotos.astro ([data-viewer-open]).
-const copy = await getViewerCopy();
+const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
 ---
 
 <dialog
@@ -97,11 +97,11 @@ const copy = await getViewerCopy();
 
   <div class="footer">
     <KeyHintGroup
-      keys={[copy.hints.previous, copy.hints.next]}
-      label={copy.hints.move}
+      keys={["←", "→"]}
+      label={layout.hints.move}
       data-viewer-several
     />
-    <KeyHintGroup keys={[copy.hints.escape]} label={copy.hints.close} />
+    <KeyHintGroup keys={[layout.hints.escape]} label={copy.hints.close} />
   </div>
 </dialog>
 

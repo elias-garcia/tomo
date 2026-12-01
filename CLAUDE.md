@@ -51,8 +51,9 @@ Newer web features are fine as progressive enhancement. The site must work witho
 
 ## Content
 
-- `src/content/` is the single source of content, the interface's text included. Never hardcode copy in a component or duplicate it in another file.
-- Never hardcode the profile: the name, role, location and contact links come from `site.yaml` everywhere.
+- `src/content/` is the single source of content, the interface's text included (in `src/content/interface/`). Never hardcode copy in a component or duplicate it in another file.
+- Copy is stored as whole phrases with placeholders, never as fragments. Symbols, typographic marks and code keywords aren't copy.
+- Never hardcode the profile: the name, role, location and contact links come from `profile.yaml` everywhere.
 - Never store what can be derived, like topic counts or reading time.
 - The design doesn't specify content: every name, date, text and count on the canvas is an example. Match structure and styling, never the words. A design change never edits `src/content/`.
 - Never edit the link previews' saved data by hand; commit what a build changes in it.

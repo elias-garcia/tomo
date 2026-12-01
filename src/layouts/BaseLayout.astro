@@ -5,7 +5,7 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SkipLink from "../components/SkipLink.astro";
-import { getFeedTitle, getProfile } from "../lib/content.ts";
+import { getFeedTitle, getLayoutCopy, getProfile } from "../lib/content.ts";
 import { formatCountry } from "../lib/format.ts";
 import { requireSite, toPath } from "../lib/navigation.ts";
 import { routes } from "../lib/routes.ts";
@@ -36,7 +36,11 @@ const {
   article,
   lastArrivalStep,
 } = Astro.props;
-const [profile, feedTitle] = await Promise.all([getProfile(), getFeedTitle()]);
+const [profile, layout, feedTitle] = await Promise.all([
+  getProfile(),
+  getLayoutCopy(),
+  getFeedTitle(),
+]);
 // The header holds the navigation (with Writing) and the search button.
 // Without either it would hold only a logo linking to the page you're on, so
 // there's none (DESIGN.md §3, Header). The site settings are read here only.
@@ -50,13 +54,13 @@ const canonical = new URL(path, siteUrl);
 const documentTitle =
   path === routes.home
     ? title
-    : fill(profile.pageTitle, { page: title, name: profile.name });
+    : fill(layout.pageTitle, { page: title, name: profile.name });
 // Its script only exists on Vercel deployments (previews included):
 // elsewhere (astro dev, astro preview, Lighthouse) it would be a missing file.
 const onVercel = process.env.VERCEL === "1";
 const shareImage = pageShareImage ?? {
   path: routes.shareImage,
-  alt: fill(profile.shareAlt, { name: profile.name, role: profile.role }),
+  alt: fill(layout.shareAlt, { name: profile.name, role: profile.role }),
 };
 ---
 

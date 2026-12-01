@@ -32,12 +32,12 @@ const [beforeLink, afterLink] = page.report.split("{link}");
 
     <Section title={page.suggestionsTitle} arrivalStep={1}>
       <List>
-        {sections.map(({ label, href, intro }) => (
+        {sections.map(({ label, href, description }) => (
           <ListRow title={label} href={href} dateOnPhones={false}>
             <span slot="date" aria-hidden="true">
               {href}
             </span>
-            {intro}
+            {description}
           </ListRow>
         ))}
       </List>
@@ -46,7 +46,7 @@ const [beforeLink, afterLink] = page.report.split("{link}");
     <p class="report enter" style="--i: 1">
       {beforeLink}
       <TextLink
-        href={`${email.href}?subject=${encodeURIComponent(page.reportSubject)}`}
+        href={`${email.href}?subject=${encodeURIComponent(page.reportSubjectPlain)}`}
         data-report-subject={page.reportSubject}
         data-report-body={page.reportBody}
       >
@@ -58,6 +58,8 @@ const [beforeLink, afterLink] = page.report.split("{link}");
 </BaseLayout>
 
 <script>
+  import { fill } from "../lib/template.ts";
+
   // Name the missing address in the intro and in the report email. Without
   // the script, both stay generic.
   const path = (() => {
@@ -93,7 +95,9 @@ const [beforeLink, afterLink] = page.report.split("{link}");
   );
   if (report !== null) {
     const url = new URL(report.href);
-    const subject = `${report.dataset.reportSubject ?? ""}: ${path}`;
+    const subject = fill(report.dataset.reportSubject ?? "", {
+      address: path,
+    });
     // Split on the placeholders, so neither value is searched for the
     // other's placeholder and a "$" in the address isn't read as a pattern.
     const values = new Map([

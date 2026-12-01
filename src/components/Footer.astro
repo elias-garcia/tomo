@@ -11,8 +11,10 @@ type Props = {
 
 const { arrivalStep, name, country, timezone } = Astro.props;
 const copy = await getLayoutCopy();
-// The clock's sentence in pieces: the country always shows; the time and the
-// words around it only once the script has filled the time in.
+// The credit and the clock's sentence in pieces: the name and the country
+// always show; the year, the time and the words around them only once the
+// script has filled them in.
+const credit = copy.credit.split(/(\{name\}|\{year\})/).filter(Boolean);
 const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
 ---
 
@@ -21,10 +23,15 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
     <p class="owner">
       <Logo size="sm" />
       <span>
-        {name}
-        <span data-footer-enhanced hidden>
-          , <span data-footer-year></span>
-        </span>
+        {credit.map((part) =>
+          part === "{name}" ? (
+            name
+          ) : (
+            <span data-footer-enhanced hidden>
+              {part === "{year}" ? <span data-footer-year /> : part}
+            </span>
+          ),
+        )}
       </span>
     </p>
     <p

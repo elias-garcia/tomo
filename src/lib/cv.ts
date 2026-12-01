@@ -3,7 +3,7 @@ import { stat } from "node:fs/promises";
 import type Icon from "../components/Icon.astro";
 import {
   getCourses,
-  getCvFormatCopy,
+  getCvCopy,
   getEducation,
   getHomeCopy,
   getProfile,
@@ -97,9 +97,10 @@ function description<Content>(entry: {
 // nothing is written for them. Each download leaves out a section without
 // entries.
 export async function getCv() {
-  const [copy, profile, work, projects, talks, courses, education] =
+  const [copy, cvCopy, profile, work, projects, talks, courses, education] =
     await Promise.all([
       getHomeCopy(),
+      getCvCopy(),
       getProfile(),
       getWork().then(onCv).then(withDescriptions),
       getProjects().then(onCv).then(withDescriptions),
@@ -111,7 +112,7 @@ export async function getCv() {
   const isEmail = (href: string) => href.startsWith("mailto:");
 
   return {
-    title: fill(profile.cvTitle, { name: profile.name }),
+    title: fill(cvCopy.title, { name: profile.name }),
     name: profile.name,
     role: fill(copy.role, {
       role: profile.role,
@@ -129,7 +130,7 @@ export async function getCv() {
     ],
     about: { title: copy.about, paragraphs: profile.about },
     experience: {
-      title: copy.experience,
+      title: cvCopy.experience,
       jobs: work.map((job) => ({
         dates: formatEntryRange(job.data, copy.present),
         company: job.data.title,
@@ -170,7 +171,7 @@ export async function getCv() {
         ),
       ),
     },
-    skills: { title: copy.skills, groups: profile.skills },
+    skills: { title: cvCopy.skills, groups: profile.skills },
   };
 }
 
@@ -237,13 +238,13 @@ export async function renderCvMarkdown(): Promise<string> {
 }
 
 export async function getCvFormats() {
-  const [sizes, pdf, markdown, profile] = await Promise.all([
+  const [sizes, copy, profile] = await Promise.all([
     getCvSizes(),
-    getCvFormatCopy("pdf"),
-    getCvFormatCopy("markdown"),
+    getCvCopy(),
     getProfile(),
   ]);
-  const file = fill(profile.cvFile, { name: hyphenated(profile.name) });
+  const { pdf, markdown } = copy.formats;
+  const file = fill(copy.file, { name: hyphenated(profile.name) });
   return [
     {
       ...pdf,

@@ -12,7 +12,7 @@ import QuietLink from "../../components/QuietLink.astro";
 import StructuredData from "../../components/StructuredData.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
-  getPage,
+  getPages,
   getPostCopy,
   getPosts,
   getProfile,
@@ -49,7 +49,7 @@ const [{ Content }, readingTime, profile, writing, copy] = await Promise.all([
   render(post),
   getReadingTime(post),
   getProfile(),
-  getPage("writing"),
+  getPages().then(({ writing }) => writing),
   getPostCopy(),
 ]);
 const label = topicLabel(topics, topic);

@@ -22,7 +22,7 @@ async function requireEntry<Collection extends CollectionKey>(
 }
 
 export async function getProfile() {
-  const { data } = await requireEntry("site", "profile");
+  const { data } = await requireEntry("profile", "profile");
   return data;
 }
 
@@ -98,28 +98,13 @@ export async function getPosts() {
   return posts.sort(byNewest);
 }
 
-export async function getPage(id: string) {
-  const { data } = await requireEntry("pages", id);
+// The interface text of each part of the site (src/content/interface/): one
+// collection each, with a single entry.
+export async function getPages() {
+  const { data } = await requireEntry("pages", "pages");
   return data;
 }
 
-// A topic page's title and description name its topic, or every topic page
-// would share them. The pages schema can't tell its entries apart, so the
-// check is here.
-export async function getTopicPage() {
-  const page = await getPage("writing-topic");
-  for (const [field, text] of Object.entries(page)) {
-    if (!text.includes("{topic}")) {
-      throw new Error(
-        `pages.yaml: writing-topic's ${field} is missing the {topic} placeholder.`,
-      );
-    }
-  }
-  return page;
-}
-
-// The interface text of each part of the site: one collection each, with a
-// single entry.
 export async function getHomeCopy() {
   const { data } = await requireEntry("home", "home");
   return data;
@@ -155,14 +140,14 @@ export async function getWritingIndexCopy() {
   return data;
 }
 
-export async function getCvFormatCopy(format: "pdf" | "markdown") {
-  const { data } = await requireEntry("cvFormats", format);
+export async function getCvCopy() {
+  const { data } = await requireEntry("cv", "cv");
   return data;
 }
 
 export async function getFeedTitle(): Promise<string> {
-  const [profile, page] = await Promise.all([getProfile(), getPage("writing")]);
-  return fill(profile.feedTitle, { name: profile.name, page: page.title });
+  const [profile, { writing }] = await Promise.all([getProfile(), getPages()]);
+  return fill(writing.feedTitle, { name: profile.name, page: writing.title });
 }
 
 const readingTime = z.object({ minutesRead: z.number() });

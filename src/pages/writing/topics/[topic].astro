@@ -4,8 +4,7 @@ import WritingInPlace from "../../../components/WritingInPlace.astro";
 import WritingIndex from "../../../components/WritingIndex.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import {
-  getPage,
-  getTopicPage,
+  getPages,
   getPosts,
   getProfile,
   getTopics,
@@ -23,17 +22,15 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { topic, posts } = Astro.props;
-const [page, topicPage, profile] = await Promise.all([
-  getPage("writing"),
-  getTopicPage(),
-  getProfile(),
-]);
-const values = { topic: topic.label, name: profile.name };
+const [{ writing: page, writingTopic: topicPage }, profile] = await Promise.all(
+  [getPages(), getProfile()],
+);
+const values = { topic: topic.label, page: page.title, name: profile.name };
 ---
 
 <BaseLayout
   title={fill(topicPage.title, values)}
-  description={fill(topicPage.intro, values)}
+  description={fill(topicPage.description, values)}
   lastArrivalStep={3}
 >
   <WritingInPlace slot="head" />

@@ -41,10 +41,10 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
 ## Where things live
 
 - `src/content/`: all content.
-  - `site.yaml`: the profile.
+  - `profile.yaml`: the profile.
   - `work/`, `projects/`, `speaking/`, `teaching/`, `education/`: Home's sections, one MDX file per entry.
   - `writing/`: the blog's posts.
-  - The other YAML files: the interface's text, one file per part of the site.
+  - `interface/`: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
 - `src/site.config.ts`: site settings.
 - `DESIGN.md`: the design's rules. The design itself is a canvas, linked at the top of that file.
@@ -52,14 +52,13 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
 
 ## Editing the profile
 
-Everything about you on the site comes from `site.yaml`:
+Everything about you on the site comes from `profile.yaml`:
 
 - `name`, `role`, `city`, `country` (a two-letter code, like `PT`) and `timezone`.
 - `openToWork`: shows "Open to work" on Home.
 - `about`: About's paragraphs, on Home and in the CV.
 - `skills`: groups of skills, each a `label` and one line of `text`. Only the CV shows them.
 - `contact`: the links on Home and in the CV. Search uses the email one, so keep a `mailto:` link.
-- Templates like `pageTitle` and `cvFile` fill in `{name}` themselves: change their wording, not the name.
 
 Use straight apostrophes (`'`) here and in Home's entries: the CV prints them, and the build fails if a curly one reaches the PDF, where it reads as a different character.
 

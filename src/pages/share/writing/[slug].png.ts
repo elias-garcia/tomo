@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from "astro";
 import {
-  getPage,
+  getPages,
   getPosts,
   getProfile,
   getReadingTime,
@@ -27,7 +27,7 @@ export const GET: APIRoute<Props> = async ({ props, site }) => {
   const { post, topic } = props;
   const [profile, writing, readingTime] = await Promise.all([
     getProfile(),
-    getPage("writing"),
+    getPages().then(({ writing }) => writing),
     getReadingTime(post),
   ]);
   const png = await renderPostImage({

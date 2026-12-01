@@ -21,7 +21,7 @@ import QuietLink from "./QuietLink.astro";
 import Section from "./Section.astro";
 
 type Props = {
-  page: CollectionEntry<"pages">["data"];
+  page: CollectionEntry<"pages">["data"]["writing"];
   posts: readonly CollectionEntry<"writing">[];
   topic?: Topic;
 };

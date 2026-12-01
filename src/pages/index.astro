@@ -18,7 +18,7 @@ import {
   getCourses,
   getEducation,
   getHomeCopy,
-  getPage,
+  getPages,
   getPosts,
   getProfile,
   getProjects,
@@ -46,7 +46,7 @@ const [
   education,
 ] = await Promise.all([
   getHomeCopy(),
-  getPage("writing"),
+  getPages().then(({ writing }) => writing),
   getProfile(),
   getPosts(),
   getWork().then(withDescriptions),

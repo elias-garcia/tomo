@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import {
   getHomeCopy,
-  getPage,
+  getPages,
   getProfile,
   getProjects,
   getTalks,
@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ site }) => {
     getProfile(),
     getProjects(),
     getTalks(),
-    getPage("writing"),
+    getPages().then(({ writing }) => writing),
     getHomeCopy(),
   ]);
   const png = await renderSiteImage({

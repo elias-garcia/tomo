@@ -11,13 +11,9 @@ search:
   clear: Clear
   results: Results
   goTo: Go to
-  # Writing's row says where it leads, not what it holds, unlike its
-  # intro, which the other rows use.
-  writingLine: All posts
   actions: Actions
   email: Send me an email
   cv:
-    line: PDF or Markdown
     placeholder: Choose a format
     # When what's typed starts no format's name; {query} is what was typed.
     noMatch: No format matches "{query}". Backspace to go back.
@@ -40,8 +36,6 @@ search:
     line: Opens your email app
     subject: "Post idea: {query}"
   hints:
-    escape: esc
-    move: to move
     open: to open
     back: to go back
   # Counts by plural category ("one", "other"); {count} is the number.

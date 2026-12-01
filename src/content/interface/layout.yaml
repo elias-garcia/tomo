@@ -1,4 +1,8 @@
 layout:
+  # Every page's browser title but Home's, which is the name alone.
+  pageTitle: "{page} · {name}"
+  # The site's share image, described.
+  shareAlt: "{name}, {role}"
   skip: Skip to content
   # The header's navigation, for screen readers.
   navName: Main
@@ -14,3 +18,9 @@ layout:
   sameTime: same time as you
   ahead: "{amount} ahead of you"
   behind: "{amount} behind you"
+  # The footer's name and year; the year is filled in by a script.
+  credit: "{name}, {year}"
+  # Key hints both dialogs share; each adds its own.
+  hints:
+    escape: esc
+    move: to move
