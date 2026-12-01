@@ -48,6 +48,12 @@ function address(href: string) {
   return { href: url, text: writtenAddress(url) };
 }
 
+function onCv<Entry extends { data: { cv: boolean } }>(
+  entries: readonly Entry[],
+): Entry[] {
+  return entries.filter(({ data }) => data.cv);
+}
+
 // An entry's description: its Markdown, for the Markdown CV, and its body
 // rendered, for the PDF.
 function description<Content>(entry: {
@@ -64,10 +70,10 @@ export async function getCv() {
   const [copy, profile, work, talks, courses, education] = await Promise.all([
     getHomeCopy(),
     getProfile(),
-    getWork().then(withDescriptions),
-    getTalks().then(withDescriptions),
-    getCourses().then(withDescriptions),
-    getEducation().then(withDescriptions),
+    getWork().then(onCv).then(withDescriptions),
+    getTalks().then(onCv).then(withDescriptions),
+    getCourses().then(onCv).then(withDescriptions),
+    getEducation().then(onCv).then(withDescriptions),
   ]);
   const site = import.meta.env.SITE;
   const isEmail = (href: string) => href.startsWith("mailto:");

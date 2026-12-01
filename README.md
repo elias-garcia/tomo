@@ -83,6 +83,7 @@ The description: paragraphs, bulleted lists, **bold**, _italic_ and links.
 - Work entries also need `place` ("Remote", "On-site, Lyon") and take no `link`.
 - A description with anything else (a heading, a numbered list, code) fails the build.
 - A link card is `attachment: { href: https://… }`; run `npm run previews` to fetch its title and image.
+- `cv: false` keeps an entry on the site but out of the CV.
 - A section with no entries isn't shown.
 
 ## Writing a post

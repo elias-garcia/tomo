@@ -71,6 +71,8 @@ const entryLink = z.union([
 
 const shared = (image: SchemaContext["image"]) => ({
   title: z.string().min(1),
+  // false: on the site only, left out of the CV PDF and /cv.md.
+  cv: z.boolean().default(true),
   // The grey line: a job title, a venue, a course's provider, a school.
   subtitle: z.string().optional(),
   images: z
