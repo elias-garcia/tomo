@@ -43,7 +43,7 @@ CI runs all of these on every pull request, with the two checks that only run th
 - Reuse before creating. Search for an existing component, layout, utility or style before writing a new one.
 - No workarounds. Never use type assertions (`as X`; `as const` is fine), `!`, `any`, `@ts-ignore`, `@ts-expect-error` or `eslint-disable`, and never relax `tsconfig.json` or the ESLint config to make code pass. If blocked, stop and report.
 - Functional only: no classes, no `this`. Use `type`, never `interface`, except in `src/env.d.ts` to extend Astro's HTML attribute types.
-- No comments unless explaining a non-obvious why. Descriptive names, no abbreviations, no `_` prefixes.
+- Code says what; comments say why. Try a clearer name or a smaller function first; comment only what the code can't show (a browser quirk, a DESIGN.md rule), and keep comments true. Descriptive names, no abbreviations, no `_` prefixes.
 - No `.js`, `.cjs` or `.mjs` files. TypeScript where supported, otherwise JSON or YAML.
 - Everything in English: code, UI text, commits, docs.
 
