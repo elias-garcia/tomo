@@ -85,8 +85,10 @@ const video = preview?.type?.startsWith("video") === true;
     background: var(--bg);
     transition: border-color var(--dur-quick) var(--ease);
 
+    /* The card keeps its colour: only its title turns the accent. */
     &:focus-visible {
       border-color: var(--line-strong);
+      color: inherit;
     }
 
     @media (hover: hover) and (pointer: fine) {

@@ -18,7 +18,7 @@ type Props = ComponentProps<typeof EntryDate> &
     "title" | "subtitle" | "images" | "attachment"
   > & {
     link?: string | undefined;
-    // A job's place, after its title: "Remote", "On-site, Lyon".
+    // A job's place, after its title: "Remote", "On-site, Berlin".
     place?: string | undefined;
     collapsible?: boolean;
   };
@@ -76,7 +76,7 @@ const attachmentProps = {
           {link === undefined ? (
             <span class="title">{title}</span>
           ) : (
-            <a class="title title-link" href={link} {...linkTarget(link)}>
+            <a class="title" href={link} {...linkTarget(link)}>
               {leavesSite(link) ? (
                 <ExternalLabel href={link} label={title} />
               ) : (
@@ -163,6 +163,19 @@ const attachmentProps = {
   /* It fades with the list's dimming. */
   .collapsible {
     transition: opacity var(--dur-quick) var(--ease);
+  }
+
+  /* Pressed on a touch screen, a job's row dims at once and comes back over
+     150ms, as a list row does (DESIGN.md §2.9). */
+  @media (hover: none), (pointer: coarse) {
+    .row-interactive {
+      transition: opacity var(--dur-quick) var(--ease-settle);
+    }
+
+    .row-interactive:has(> .head:active) {
+      opacity: var(--dim-press);
+      transition: none;
+    }
   }
 
   .collapsible .head {

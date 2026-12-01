@@ -284,14 +284,18 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--r-md);
 
+    /* A format is a row, not a title: the tint marks it, and its name keeps
+       its colour, as a search row's does. */
     &:focus-visible {
       background: var(--tint);
+      color: inherit;
       outline-offset: 0;
     }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
         background: var(--tint);
+        color: inherit;
       }
     }
 

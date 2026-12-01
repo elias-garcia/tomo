@@ -88,11 +88,18 @@ const { chevron, icon, ...attributes } = Astro.props;
       transition: opacity var(--dur-quick) var(--ease-settle);
     }
 
-    .quiet:hover {
-      & > .label::after {
-        opacity: 1;
-      }
+    .quiet:hover > .label::after {
+      opacity: 1;
+    }
+  }
 
+  /* The nudge is movement, so it goes with reduced motion. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .chevron {
+      transition: translate var(--dur-quick) var(--ease-settle);
+    }
+
+    .quiet:hover {
       & > .forward {
         translate: var(--nudge) 0;
       }
@@ -100,12 +107,6 @@ const { chevron, icon, ...attributes } = Astro.props;
       & > .back {
         translate: calc(-1 * var(--nudge)) 0;
       }
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .chevron {
-      transition: translate var(--dur-quick) var(--ease-settle);
     }
   }
 

@@ -69,6 +69,14 @@ const copy = await getPostCopy();
     &:focus-visible {
       opacity: 1;
     }
+
+    /* Without hover it never shows, so a tap near a heading can't land on
+       it and jump the page. */
+    @media (hover: none), (pointer: coarse) {
+      &:not(:focus-visible) {
+        pointer-events: none;
+      }
+    }
   }
 
   .notes-label {
