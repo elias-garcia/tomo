@@ -10,12 +10,12 @@ You review the uncommitted changes in this repository before they are committed.
 ## What to review
 
 1. Run `git status` and `git diff HEAD` to see the changes, and read new untracked files in full.
-2. Read `CLAUDE.md`. For changes that touch the UI, also read the relevant parts of `DESIGN.md` and, when useful, compare with the canvas linked in its intro.
+2. Read `CLAUDE.md`. For changes that touch the UI, also read `.claude/rules/styles.md`, the relevant parts of `DESIGN.md` and, when useful, compare with the canvas linked in its intro.
 3. Read enough of the surrounding code to judge each change in context.
 
 ## What to look for
 
-Check the changes against the rules in `CLAUDE.md` and `DESIGN.md`. In particular:
+Check the changes against the rules in `CLAUDE.md`, `.claude/rules/styles.md` and `DESIGN.md`. In particular:
 
 - Principles: quality, no speculative design, reuse before creating, no workarounds, functional style, naming and comments.
 - Design: tokens only, one component per job, markup and behaviour as specified, both themes, motion and reduced motion.

@@ -2,9 +2,8 @@ import type { APIRoute } from "astro";
 import { requireSite } from "../lib/navigation.ts";
 import { routes } from "../lib/routes.ts";
 
-// Every crawler is welcome, AI crawlers included (CLAUDE.md, URLs and
-// metadata). They're also named one by one, so it's clear they're allowed on
-// purpose.
+// Every crawler is welcome, AI crawlers included. They're also named one by
+// one, so it's clear they're allowed on purpose.
 const aiCrawlers = [
   "GPTBot",
   "OAI-SearchBot",

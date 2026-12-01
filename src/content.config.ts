@@ -53,9 +53,9 @@ const site = defineCollection({
 });
 
 // Every Home section but Writing is a folder of MDX files, one per entry:
-// the frontmatter holds the facts, the body is the description (CLAUDE.md,
-// Content), which holds paragraphs, lists, bold, italic and links only
-// (src/lib/mdast-entry-description.ts).
+// the frontmatter holds the facts, the body is the description, which holds
+// paragraphs, lists, bold, italic and links only (checked by
+// src/lib/mdast-entry-description.ts).
 
 // "2024" or "2024-01". YAML reads a bare 2024 as a number, so it's read as
 // text first.

@@ -4,9 +4,8 @@ import { isoDate } from "./format.ts";
 
 type Profile = CollectionEntry<"site">["data"];
 
-// Schema.org data for search engines and agents (CLAUDE.md, URLs and
-// metadata), typed with schema-dts so a misspelt property or a wrong value
-// fails the build.
+// Schema.org data for search engines and agents, typed with schema-dts so a
+// misspelt property or a wrong value fails the build.
 
 // The site itself, so search results can name it.
 export function website(profile: Profile, site: URL): WithContext<WebSite> {

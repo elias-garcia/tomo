@@ -47,8 +47,8 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - The other YAML files: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
 - `src/site.config.ts`: site settings.
-- `DESIGN.md`: the design specification. The design itself is a canvas in Claude, linked from its intro.
-- `CLAUDE.md`: the project's engineering rules.
+- `DESIGN.md`: the design's rules. The design itself is a canvas, linked at the top of that file.
+- `CLAUDE.md`: the engineering rules, with the styling rules in `.claude/rules/styles.md`.
 
 ## Editing the profile
 
@@ -120,4 +120,4 @@ In `src/site.config.ts`:
 
 ## Deploying
 
-GitHub Actions runs every check on each pull request and on `main`, then deploys to Vercel: a preview for a pull request, production for `main`.
+GitHub Actions runs every check on each pull request and on `main`, then deploys to Vercel: a preview for a pull request, production for `main`. Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
