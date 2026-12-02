@@ -1,10 +1,12 @@
-# example.com
+# [example.com](https://example.com)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/home-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-  <img src=".github/readme/home-light.png" alt="The home page of the site: a photo, a name, a short About and a list of jobs, in one column." width="840">
-</picture>
+<a href="https://example.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/home-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
+    <img src=".github/readme/home-light.png" alt="The home page of the site: a photo, a name, a short About and a list of jobs, in one column." width="840">
+  </picture>
+</a>
 
 The personal site of Léa Moreau: a CV on the home page and a blog. Built with [Astro](https://astro.build) as a static site, with TypeScript, MDX and plain CSS.
 
