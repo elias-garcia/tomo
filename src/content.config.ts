@@ -73,8 +73,8 @@ const shared = (image: SchemaContext["image"]) => ({
     .min(1)
     .max(3)
     .optional(),
-  // Title, image and site come from the page (`npm run previews`); set them
-  // only to replace the page's own.
+  // Title, image and site come from the page, fetched by
+  // `npm run generate:link-previews`; set them only to replace the page's own.
   attachment: z
     .object({
       href: z.url({ protocol: /^https$/ }),
@@ -138,7 +138,7 @@ const projects = section("projects", dated);
 const speaking = section("speaking", dated);
 const teaching = section("teaching", dated);
 
-// Keyed by address. Written by `npm run previews`, never by hand.
+// Keyed by address. Written by `npm run generate:link-previews`, never by hand.
 const linkPreviews = defineCollection({
   loader: file("src/assets/link-previews/previews.json"),
   // The saved image path, resolved as an image of the build.

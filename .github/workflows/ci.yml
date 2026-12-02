@@ -31,7 +31,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: npm run html
+      - run: npm run check:html
       # Internal links and their anchors, without the network. Links to pages
       # have no extension and their files in dist do (a post is
       # writing/<slug>.html).
@@ -44,8 +44,8 @@ jobs:
             --fallback-extensions html
             --no-progress
             'dist/**/*.html'
-      - run: npm run a11y
-      - run: npm run lighthouse
+      - run: npm run check:a11y
+      - run: npm run check:lighthouse
 
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
   # which prints the CV (vercel.json turns them off). Its project and token are
