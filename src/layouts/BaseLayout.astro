@@ -100,7 +100,7 @@ const shareImage = pageShareImage ?? {
       <meta property="article:published_time" content={article.published} />
     )}
     <meta property="og:site_name" content={profile.name} />
-    {/* Social cards show the site's name on their own. */}
+    {/* Social cards show the site's name on their own, so they get the page's title alone. */}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

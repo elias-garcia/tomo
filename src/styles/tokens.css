@@ -4,12 +4,12 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #ffffff; /* white */
+  --bg: #ffffff; /* white; also text on accent and --text fills */
   --surface: #fafafa; /* zinc-50 */
   --control: #f4f4f5; /* zinc-100 */
   --control-hover: #e4e4e7; /* zinc-200 */
   --line: #e4e4e7; /* zinc-200 */
-  --line-strong: #d4d4d8; /* zinc-300: the CV's hairlines */
+  --line-strong: #d4d4d8; /* zinc-300 */
   --text: #18181b; /* zinc-900 */
   --text-2: #52525c; /* zinc-600 */
   --text-3: #71717b; /* zinc-500: only on bg/surface, never on control */

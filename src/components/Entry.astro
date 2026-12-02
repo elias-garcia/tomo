@@ -234,8 +234,8 @@ const attachmentProps = {
   .subtitle {
     color: var(--text-2);
 
-    /* With no grey line the description follows the title directly, as a
-       post's summary does. */
+    /* Under a grey line, 8 more; with none, the description follows the
+       title directly, as a post's summary does. */
     & + .description {
       margin-block-start: var(--space-2);
     }
@@ -301,8 +301,8 @@ const attachmentProps = {
     }
   }
 
-  /* An open job's body, in the text's column; its top margin undoes the
-     head's padding. */
+  /* An open job's body, in the text's column: its top margin leaves the
+     description 8 under the job title (the head's 12, pulled up 4). */
   .body {
     display: flex;
     flex-direction: column;

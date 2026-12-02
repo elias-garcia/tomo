@@ -109,7 +109,9 @@ const video = preview?.type?.startsWith("video") === true;
   }
 
   /* A photo slot's width (a third of the column, less gaps, plus the card's
-     border), so it lines up with photos. */
+     border), so it lines up with photos; without an image the link icon
+     sits in the same frame. The image is out of the flow, so it fills a
+     stretched frame and never stretches it. */
   .thumbnail {
     position: relative;
     display: grid;

@@ -2,8 +2,9 @@
 import { linkTarget } from "../lib/links.ts";
 
 // Without `href`, the row is an action the dialog's script handles. In a
-// <template>, `href=""` renders a link with no address yet; the script fills
-// it and the `data-` parts.
+// <template>, `href=""` renders a link with no address yet (an empty `href`
+// isn't valid, so none is rendered); the script fills it and the `data-`
+// parts.
 type Props = {
   title?: string;
   line?: string;

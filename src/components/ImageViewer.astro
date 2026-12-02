@@ -776,7 +776,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     }
   }
 
-  /* Without `overlay`, src/lib/top-layer.ts fades it (`data-closing`).
+  /* Where CSS can't hold the closing dialog, src/lib/top-layer.ts fades it
+     (`data-closing`).
      `[open]` outranks the phone viewer's opening timing; dragged down, it
      keeps its own. */
   .viewer[open][data-closing],

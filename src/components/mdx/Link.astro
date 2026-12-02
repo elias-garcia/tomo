@@ -28,6 +28,10 @@ const {
 const number =
   reference === undefined ? "" : await Astro.slots.render("default");
 const { footnoteName, footnoteBack } = await getPostCopy();
+// astro.config.ts names every back link by its reference alone.
+if (backlink !== undefined && label === undefined) {
+  throw new Error("A footnote back link has no reference to name it by.");
+}
 ---
 
 {reference !== undefined ? (

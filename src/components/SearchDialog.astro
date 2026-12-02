@@ -810,8 +810,8 @@ const noResults = {
     }
   }
 
-  /* With reduced motion, search closes at once. Without `overlay`,
-     src/lib/top-layer.ts runs the fade (`data-closing`). */
+  /* With reduced motion, search closes at once. Where CSS can't hold the
+     closing dialog, src/lib/top-layer.ts runs the fade (`data-closing`). */
   @media (prefers-reduced-motion: no-preference) {
     @supports (overlay: auto) {
       .search,
