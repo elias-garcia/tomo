@@ -1,5 +1,4 @@
-// The logo mark, drawn by the Logo component, the favicon, the app icons and
-// the share images.
+// The logo mark, drawn by the Logo component, the favicon and the app icons.
 
 export const logoBox = { width: 35.44, height: 60 } as const;
 

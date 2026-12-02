@@ -1,5 +1,5 @@
 post:
-  # A post's reading time: in its header, on Writing and on its share image.
+  # A post's reading time: in its header and on Writing.
   readingTime: "{minutes} min read"
   # The copy buttons: Copy page at the top of a post, Copy on each code block.
   # The label stays; `copied` and `copyFailed` are what screen readers hear.
