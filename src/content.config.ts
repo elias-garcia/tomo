@@ -247,6 +247,7 @@ const layout = defineCollection({
   schema: z.object({
     pageTitle: template("{page}", "{name}"),
     shareAlt: template("{name}", "{role}"),
+    postShareAlt: template("{title}", "{description}"),
     skip: z.string(),
     navName: z.string(),
     homeName: template("{name}"),

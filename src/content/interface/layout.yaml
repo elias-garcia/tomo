@@ -1,8 +1,9 @@
 layout:
   # Every page's browser title but Home's, which is the name alone.
   pageTitle: "{page} · {name}"
-  # The site's share image, described.
+  # The share images, described: the text each one shows.
   shareAlt: "{name}, {role}"
+  postShareAlt: "{title}: {description}"
   skip: Skip to content
   # The header's navigation, for screen readers.
   navName: Main
