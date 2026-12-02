@@ -17,11 +17,11 @@ Newer web features are fine as progressive enhancement. The site must work witho
 
 ## Verify before finishing
 
-`npm run format && npm run lint && npm test && npm run build && npm run html`
+`npm run format && npm run lint && npm test && npm run build && npm run check:html`
 
-- Also run `npm run a11y` when a change touches what a visitor sees.
+- Also run `npm run check:a11y` when a change touches what a visitor sees.
 - The build needs Google Chrome, which prints the CV.
-- Lighthouse and the link checks run in CI only. Run Lighthouse here only to look into a failure there.
+- Lighthouse and the link checks run in CI only. Run Lighthouse here (`npm run check:lighthouse`, after a build) only to look into a failure there.
 
 ## Principles
 
@@ -47,7 +47,7 @@ Newer web features are fine as progressive enhancement. The site must work witho
 - No trailing slash. Build the addresses of pages and generated files with `routes` (`src/lib/routes.ts`), never by hand.
 - Every page sets its `<title>`, description, canonical address and share data through the base layout.
 - Styles: tokens only, in each component's scoped `<style>`. The rules are in `.claude/rules/styles.md`.
-- The accent's five tokens in `tokens.css` are written by `npm run accent` from the `accent` setting, and the favicon and app icons are drawn from them: change the setting, never those values.
+- The accent's five tokens in `tokens.css` are written by `npm run generate:accent` from the `accent` setting, and the favicon and app icons are drawn from them: change the setting, never those values.
 
 ## Content
 

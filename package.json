@@ -7,19 +7,19 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run accent && npm run previews && astro check && npm run cv && astro build",
-    "accent": "node scripts/accent.ts",
-    "cv": "node scripts/cv-pdf.ts",
-    "previews": "node scripts/previews.ts",
+    "build": "npm run generate:accent && npm run generate:link-previews && astro check && npm run generate:cv && astro build",
+    "generate:accent": "node scripts/accent.ts",
+    "generate:cv": "node scripts/cv-pdf.ts",
+    "generate:link-previews": "node scripts/link-previews.ts",
     "preview": "astro preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "node --test \"src/lib/*.test.ts\"",
-    "html": "html-validate dist",
-    "a11y": "node scripts/a11y.ts",
-    "lighthouse": "lhci autorun",
-    "lighthouse:open": "lhci open"
+    "check:html": "html-validate dist",
+    "check:a11y": "node scripts/a11y.ts",
+    "check:lighthouse": "lhci autorun",
+    "check:lighthouse:open": "lhci open"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
