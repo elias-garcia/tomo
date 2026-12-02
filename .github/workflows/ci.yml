@@ -78,7 +78,7 @@ jobs:
       - run: npm ci
       # The build prints the CV with Google Chrome.
       - run: npx playwright install chrome
-      - run: npm install --global vercel@66.6.0
+      - run: npm install --global vercel@68.2.0
       # The Vercel token can deploy to production, so only the two steps that
       # talk to Vercel get it: never the build, which runs every package's
       # code. The dependencies are already installed (vercel.json's empty
