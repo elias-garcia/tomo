@@ -27,7 +27,7 @@ const {
 } = Astro.props;
 const number =
   reference === undefined ? "" : await Astro.slots.render("default");
-const { footnoteName } = await getPostCopy();
+const { footnoteName, footnoteBack } = await getPostCopy();
 ---
 
 {reference !== undefined ? (
@@ -40,7 +40,11 @@ const { footnoteName } = await getPostCopy();
     {number}
   </a>
 ) : backlink !== undefined ? (
-  <a class="backref" href={href} aria-label={label}>
+  <a
+    class="backref"
+    href={href}
+    aria-label={fill(footnoteBack, { number: label ?? "" })}
+  >
     <Icon name="corner-down-left" size="sm" />
   </a>
 ) : (
@@ -84,6 +88,7 @@ const { footnoteName } = await getPostCopy();
     &:focus-visible {
       background: var(--accent);
       color: var(--bg);
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -134,6 +139,7 @@ const { footnoteName } = await getPostCopy();
     &:focus-visible {
       background: var(--control);
       color: var(--accent);
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {

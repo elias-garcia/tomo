@@ -96,7 +96,7 @@
   --r-sm: 4px; /* key hints, footnote markers, focus ring on text links */
   --r-md: 8px; /* icon tiles, menu and search rows */
   --r-lg: 12px; /* cards, previews, code blocks, menus, search panel */
-  --r-full: 999px; /* buttons, chips */
+  --r-full: 999px; /* pills and circles */
 
   /* ---- Motion: anything that opens or moves takes 250ms; anything that
      closes or leaves takes 150ms, the same as feedback ---- */

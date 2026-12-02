@@ -2,6 +2,7 @@ import { defineCollection, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { entryFolders } from "./lib/entries.ts";
+import { shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
 
 const link = z.object({
@@ -147,13 +148,8 @@ const teaching = section("teaching", dated);
 // address. Written by `npm run previews` (scripts/previews.ts), never by hand.
 const linkPreviews = defineCollection({
   loader: file("src/assets/link-previews/previews.json"),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string().optional(),
-      image: image().optional(),
-      siteName: z.string().optional(),
-      type: z.string().optional(),
-    }),
+  // The saved image path, resolved as an image of the build.
+  schema: ({ image }) => shareDataSchema.extend({ image: image().optional() }),
 });
 
 const cvFormat = z.object({
@@ -240,6 +236,7 @@ const post = defineCollection({
     next: z.string(),
     footnotes: z.string(),
     footnoteName: template("{number}"),
+    footnoteBack: template("{number}"),
     sectionLink: z.string(),
     tableName: z.string(),
     callout: z.string(),

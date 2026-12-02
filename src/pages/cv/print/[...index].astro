@@ -135,6 +135,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
               {cv.skills.groups.map(({ label, text }) => (
                 <li class="row">
                   <p class="date">{label}</p>
+                  {/* A list of keywords, so no full stop (DESIGN.md, CV PDF); /cv.md keeps the line as written. */}
                   <p>{text.replace(/\.$/, "")}</p>
                 </li>
               ))}

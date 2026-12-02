@@ -19,6 +19,9 @@ export default defineConfig({
       // Straight quotes, as typed (DESIGN.md §5).
       features: {
         smartPunctuation: { quotes: false, dashes: true, ellipses: true },
+        // A note's back link is named by its reference alone ("1", "1-2"):
+        // the post copy words it (footnoteBack in post.yaml).
+        gfm: { footnotes: { backLabel: "{reference}" } },
       },
     }),
     shikiConfig: {

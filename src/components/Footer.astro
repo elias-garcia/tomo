@@ -86,19 +86,26 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
     return (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes));
   }
 
-  // "5h", "1h 30m": through Intl where durations exist there.
+  // "5h", "1h 30m". Where Intl has no durations yet, each unit is
+  // formatted on its own.
   function formatOffset(hours: number, minutes: number): string {
+    const language = document.documentElement.lang;
     if ("DurationFormat" in Intl) {
-      return new Intl.DurationFormat(document.documentElement.lang, {
-        style: "narrow",
-      }).format({ hours, minutes });
+      return new Intl.DurationFormat(language, { style: "narrow" }).format({
+        hours,
+        minutes,
+      });
     }
+    const amount = (value: number, unit: "hour" | "minute") =>
+      new Intl.NumberFormat(language, {
+        style: "unit",
+        unit,
+        unitDisplay: "narrow",
+      }).format(value);
     return [
-      hours > 0 && `${String(hours)}h`,
-      minutes > 0 && `${String(minutes)}m`,
-    ]
-      .filter(Boolean)
-      .join(" ");
+      ...(hours > 0 ? [amount(hours, "hour")] : []),
+      ...(minutes > 0 ? [amount(minutes, "minute")] : []),
+    ].join(" ");
   }
 
   function describe(minutes: number): string {

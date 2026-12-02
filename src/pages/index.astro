@@ -71,12 +71,13 @@ const built = {
 };
 // Arriving (DESIGN.md §2.5): the name block, About, the first section and
 // the second one after another, then everything below as one last step.
-// Without About, the sections move up a step, so nothing waits on it.
-const [firstSection, secondSection] = Object.entries(built)
+// Each step only exists for what's built, so nothing waits on a gap.
+const builtSections = Object.entries(built)
   .filter(([, isBuilt]) => isBuilt)
   .map(([section]) => section);
+const [firstSection, secondSection] = builtSections;
 const firstSectionStep = profile.about.length > 0 ? 2 : 1;
-const lastArrivalStep = firstSectionStep + 2;
+const lastArrivalStep = firstSectionStep + Math.min(builtSections.length, 2);
 const sectionStep = (section: keyof typeof built) =>
   section === firstSection
     ? firstSectionStep
@@ -282,7 +283,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
     flex: none;
     inline-size: var(--avatar);
     block-size: var(--avatar);
-    border-radius: 50%;
+    border-radius: var(--r-full);
     background: var(--control);
     object-fit: cover;
 
@@ -328,7 +329,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
     margin-block-start: calc((1lh - var(--availability-dot)) / 2);
     inline-size: var(--availability-dot);
     block-size: var(--availability-dot);
-    border-radius: 50%;
+    border-radius: var(--r-full);
     background: var(--accent);
 
     @media (prefers-reduced-motion: no-preference) {
@@ -336,7 +337,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
         content: "";
         position: absolute;
         inset: 0;
-        border-radius: 50%;
+        border-radius: var(--r-full);
         background: var(--accent);
         animation: ping var(--dur-ping) var(--ease-ping) both;
       }

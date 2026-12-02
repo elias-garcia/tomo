@@ -119,6 +119,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
   } from "../lib/gestures.ts";
   import { hasStrings } from "../lib/guards.ts";
   import { closeOnPressOutside } from "../lib/press-outside.ts";
+  import { isKeyboardClick } from "../lib/keyboard-click.ts";
+  import { withoutTransitions } from "../lib/without-transitions.ts";
   import {
     clearZooms,
     isZoomedIn,
@@ -175,16 +177,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     // On phones the photos sit in a row that slides; elsewhere, and with
     // reduced motion, they're stacked and crossfade.
     const sliding = () => phone.matches && !reducedMotion.matches;
-
-    // Nothing done from the keyboard animates (DESIGN.md §2.5). With the
-    // viewer's transitions off, the change is made and laid out before they
-    // come back, so none of them starts.
-    const instantly = (change: () => void) => {
-      dialog.dataset.instant = "";
-      change();
-      dialog.getBoundingClientRect();
-      delete dialog.dataset.instant;
-    };
 
     const settleWrap = () => {
       const settle = pendingWrapFinish;
@@ -343,7 +335,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         dialog.close();
       };
       if (how === "key") {
-        instantly(shut);
+        withoutTransitions(dialog, shut);
         return;
       }
       if (how === "drag") {
@@ -403,7 +395,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         zoomable(images[current]);
       };
       if (key) {
-        instantly(reveal);
+        withoutTransitions(dialog, reveal);
       } else {
         reveal();
       }
@@ -431,7 +423,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       slide.style.translate = `${String((past - target) * 100)}% 0`;
       show(target, past);
       const settle = () => {
-        instantly(() => {
+        withoutTransitions(dialog, () => {
           slide.style.removeProperty("translate");
           track.style.setProperty("--track-index", String(current));
         });
@@ -455,7 +447,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       settleWrap();
       const index = current + step;
       if (key || midWrap) {
-        instantly(() => {
+        withoutTransitions(dialog, () => {
           show(index);
         });
       } else if (sliding() && wrap(index) !== index) {
@@ -527,14 +519,11 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       photo?.focus({ preventScroll: true, focusVisible: closedByKey });
     });
 
-    // A click from Enter or Space has no pointer behind it (`detail` 0).
-    const fromKeyboard = (event: MouseEvent) => event.detail === 0;
-
     for (const button of document.querySelectorAll<HTMLButtonElement>(
       "[data-viewer-open]",
     )) {
       button.addEventListener("click", (event) => {
-        open(button, { key: fromKeyboard(event) });
+        open(button, { key: isKeyboardClick(event) });
       });
     }
 
@@ -542,7 +531,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       if (!(event.target instanceof Element)) {
         return;
       }
-      const key = fromKeyboard(event);
+      const key = isKeyboardClick(event);
       if (event.target.closest("[data-viewer-close]")) {
         close(key ? "key" : "pointer");
       } else if (event.target.closest("[data-viewer-previous]")) {
@@ -1199,7 +1188,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
   .viewer[data-instant],
   .viewer[data-instant]::backdrop,
   .viewer[data-instant] .track,
-  .viewer[data-instant] .track :global(.slide) {
+  .viewer[data-instant] .track :global(.slide),
+  .viewer[data-instant] .dots :global(.position-dot) {
     transition: none;
   }
 

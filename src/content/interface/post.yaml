@@ -23,6 +23,9 @@ post:
   # The footnotes' heading, and a marker's name; {number} is its number.
   footnotes: Notes
   footnoteName: "Note {number}"
+  # A note's link back to where it's cited; {number} is that reference's
+  # ("1", then "1-2", "1-3" for each later place the note is cited).
+  footnoteBack: "Back to reference {number}"
   # Read before a section heading's name, on its # link.
   sectionLink: "Link to section:"
   # A scrollable table's name, and a callout's label.

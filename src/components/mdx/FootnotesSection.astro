@@ -20,6 +20,8 @@ const { "data-footnotes": footnotes, ...attributes } = Astro.props;
 <style>
   .notes {
     --rule-short: 64px;
+    /* Room for the notes' numbers. */
+    --number-indent: 20px;
 
     position: relative;
     display: flex;
@@ -43,7 +45,7 @@ const { "data-footnotes": footnotes, ...attributes } = Astro.props;
       flex-direction: column;
       gap: var(--space-1);
       list-style: decimal;
-      padding-inline-start: var(--space-5);
+      padding-inline-start: var(--number-indent);
       color: var(--text-2);
       font-size: var(--text-small);
       line-height: var(--leading-normal);

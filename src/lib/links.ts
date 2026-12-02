@@ -25,6 +25,11 @@ export function linkTarget(href: string | undefined) {
     : {};
 }
 
+// An address's site, without "www." ("youtube.com").
+export function domain(href: string): string {
+  return new URL(href).hostname.replace(/^www\./, "");
+}
+
 // An address as a CV writes it out, for reading on paper:
 // "github.com/someone" for https://www.github.com/someone/, and the
 // address alone for an email.
@@ -34,7 +39,7 @@ export function writtenAddress(href: string): string {
     return url.pathname;
   }
   const path = url.pathname.replace(/\/$/, "");
-  return `${url.hostname.replace(/^www\./, "")}${path}${url.search}${url.hash}`;
+  return `${domain(href)}${path}${url.search}${url.hash}`;
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });

@@ -38,6 +38,7 @@ const { chevron, icon, ...attributes } = Astro.props;
 
     &:focus-visible {
       color: var(--text);
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -66,6 +67,7 @@ const { chevron, icon, ...attributes } = Astro.props;
 
     .quiet:focus-visible &::after {
       opacity: 1;
+      transition: none;
     }
   }
 

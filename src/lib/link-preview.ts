@@ -1,13 +1,17 @@
+import { z } from "astro/zod";
 import { Parser } from "htmlparser2";
+import { domain } from "./links.ts";
 
 // What a page says about itself when it's shared (Open Graph), read for a
-// link attachment's card (DESIGN.md, Link attachment).
-export type ShareData = {
-  title?: string;
-  image?: string;
-  siteName?: string;
-  type?: string;
-};
+// link attachment's card (DESIGN.md, Link attachment), and saved as it is.
+export const shareDataSchema = z.object({
+  title: z.string().optional(),
+  image: z.string().optional(),
+  siteName: z.string().optional(),
+  type: z.string().optional(),
+});
+
+export type ShareData = z.infer<typeof shareDataSchema>;
 
 function clean(text: string): string {
   return text.replace(/\s+/g, " ").trim();
@@ -102,13 +106,9 @@ export function imageType(bytes: Uint8Array): string | undefined {
   return undefined;
 }
 
-export function previewDomain(href: string): string {
-  return new URL(href).hostname.replace(/^www\./, "");
-}
-
 // A card's title when the page gives none.
 export function addressTitle(href: string): string {
-  return `${previewDomain(href)}${new URL(href).pathname.replace(/\/$/, "")}`;
+  return `${domain(href)}${new URL(href).pathname.replace(/\/$/, "")}`;
 }
 
 // A site name worth showing beside the domain: none when it only repeats
@@ -121,5 +121,5 @@ export function namedSite(
     return undefined;
   }
   const name = site.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  return previewDomain(href).split(".").includes(name) ? undefined : site;
+  return domain(href).split(".").includes(name) ? undefined : site;
 }

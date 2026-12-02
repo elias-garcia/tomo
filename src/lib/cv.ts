@@ -19,7 +19,7 @@ import {
   formatEntryRange,
   formatFileSize,
 } from "./format.ts";
-import { arrowTail, leavesSite, writtenAddress } from "./links.ts";
+import { arrowTail, domain, leavesSite, writtenAddress } from "./links.ts";
 import { routes } from "./routes.ts";
 import { fill } from "./template.ts";
 
@@ -33,7 +33,7 @@ const profileIcons: Record<string, IconName> = {
 };
 
 function profileIcon(href: string): IconName {
-  const icon = profileIcons[new URL(href).hostname.replace(/^www\./, "")];
+  const icon = profileIcons[domain(href)];
   if (icon === undefined) {
     throw new Error(`The CV has no icon for ${href}: add one to profileIcons.`);
   }

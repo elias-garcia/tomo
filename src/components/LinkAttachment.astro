@@ -3,8 +3,8 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import { getEntry } from "astro:content";
 import { photoImage } from "../lib/attachment.ts";
-import { addressTitle, namedSite, previewDomain } from "../lib/link-preview.ts";
-import { linkTarget, opensNewTab } from "../lib/links.ts";
+import { addressTitle, namedSite } from "../lib/link-preview.ts";
+import { domain, linkTarget, opensNewTab } from "../lib/links.ts";
 import ExternalArrow from "./ExternalArrow.astro";
 import Icon from "./Icon.astro";
 import NewTabNote from "./NewTabNote.astro";
@@ -63,7 +63,7 @@ const video = preview?.type?.startsWith("video") === true;
             <VisuallyHidden>, </VisuallyHidden>
           </>
         )}
-        {previewDomain(href)}
+        {domain(href)}
       </span>
       <ExternalArrow />
     </span>
@@ -149,7 +149,7 @@ const video = preview?.type?.startsWith("video") === true;
     block-size: var(--play);
     margin: auto;
     border: var(--hairline) solid var(--line);
-    border-radius: 50%;
+    border-radius: var(--r-full);
     background: var(--glass);
     color: var(--text);
     backdrop-filter: var(--photo-control-backdrop);

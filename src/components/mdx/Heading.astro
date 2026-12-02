@@ -37,6 +37,8 @@ const copy = await getPostCopy();
 
 <style>
   .heading {
+    --anchor-size: 20px;
+
     position: relative;
 
     & > h2 {
@@ -58,7 +60,7 @@ const copy = await getPostCopy();
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: calc(-1 * var(--space-6));
-    inline-size: var(--space-5);
+    inline-size: var(--anchor-size);
     color: var(--text-3);
     font-size: var(--text-title);
     font-weight: var(--weight-medium);
@@ -68,6 +70,7 @@ const copy = await getPostCopy();
 
     &:focus-visible {
       opacity: 1;
+      transition: none;
     }
 
     /* Without hover it never shows, so a tap near a heading can't land on

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrowTail, writtenAddress } from "./links.ts";
+import { arrowTail, domain, writtenAddress } from "./links.ts";
+
+test("domain drops www", () => {
+  assert.equal(domain("https://www.youtube.com/watch?v=one"), "youtube.com");
+  assert.equal(domain("https://blog.example.com/a"), "blog.example.com");
+});
 
 test("writtenAddress drops the scheme, www and a trailing slash", () => {
   assert.equal(

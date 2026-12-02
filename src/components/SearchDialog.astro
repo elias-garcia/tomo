@@ -262,6 +262,8 @@ const noResults = {
 <script>
   import { hasStrings, isRecord } from "../lib/guards.ts";
   import { closeOnPressOutside } from "../lib/press-outside.ts";
+  import { isKeyboardClick } from "../lib/keyboard-click.ts";
+  import { withoutTransitions } from "../lib/without-transitions.ts";
   import type { SearchEntry, SearchIndex, SearchTopic } from "../lib/search.ts";
   import {
     fold,
@@ -627,17 +629,6 @@ const noResults = {
       input.focus();
     };
 
-    // Nothing done from the keyboard animates: with a pointer, search fades
-    // in and out, from the keyboard it opens and closes at once (DESIGN.md
-    // §2.5). With the transitions off, the change is made and laid out
-    // before they come back, so none of them starts.
-    const instantly = (change: () => void) => {
-      dialog.dataset.instant = "";
-      change();
-      dialog.getBoundingClientRect();
-      delete dialog.dataset.instant;
-    };
-
     const shut = () => {
       dialog.close();
     };
@@ -647,7 +638,7 @@ const noResults = {
         return;
       }
       if (key) {
-        instantly(shut);
+        withoutTransitions(dialog, shut);
         return;
       }
       void closeTopLayer(dialog, shut);
@@ -661,7 +652,7 @@ const noResults = {
       showView("home");
       render();
       if (key) {
-        instantly(() => {
+        withoutTransitions(dialog, () => {
           dialog.showModal();
         });
         return;
@@ -680,12 +671,11 @@ const noResults = {
       }
     });
 
-    // A click from Enter or Space has no pointer behind it (`detail` 0).
     for (const button of document.querySelectorAll<HTMLElement>(
       "[data-search-open]",
     )) {
       button.addEventListener("click", (event) => {
-        open({ key: event.detail === 0 });
+        open({ key: isKeyboardClick(event) });
       });
     }
 
@@ -762,7 +752,7 @@ const noResults = {
       if (option instanceof HTMLAnchorElement) {
         // The link does its own thing; the dialog steps out of the way, as
         // a download or a new tab leaves the visitor here.
-        close({ key: event.detail === 0 });
+        close({ key: isKeyboardClick(event) });
         return;
       }
       activate(option);

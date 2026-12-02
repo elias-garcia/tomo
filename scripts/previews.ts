@@ -4,12 +4,14 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { entryFolders } from "../src/lib/entries.ts";
+import { compareText } from "../src/lib/format.ts";
 import {
   imageType,
-  previewDomain,
   readShareData,
+  shareDataSchema,
   type ShareData,
 } from "../src/lib/link-preview.ts";
+import { domain } from "../src/lib/links.ts";
 
 // Fetches what each link attachment's page says about itself when shared
 // into src/assets/link-previews/: previews.json, beside the images it
@@ -34,15 +36,7 @@ const attempts = 3;
 const entrySchema = z.object({
   attachment: z.object({ href: z.url() }).optional(),
 });
-const savedSchema = z.record(
-  z.string(),
-  z.object({
-    title: z.string().optional(),
-    image: z.string().optional(),
-    siteName: z.string().optional(),
-    type: z.string().optional(),
-  }),
-);
+const savedSchema = z.record(z.string(), shareDataSchema);
 type Saved = z.infer<typeof savedSchema>;
 
 // Follows redirects by hand, so every step is checked to be https.
@@ -102,7 +96,7 @@ async function fetchPage(address: string) {
   const { response, url } = await request(address, signal);
   // A page that sends us to another site (a consent or sign-in page) isn't
   // the page linked: its title would replace the card's.
-  if (previewDomain(url.href) !== previewDomain(address)) {
+  if (domain(url.href) !== domain(address)) {
     await response.body?.cancel();
     throw new Error(`it sent us to ${url.host}`);
   }
@@ -181,8 +175,12 @@ for (const section of entryFolders) {
 const savedText = await readFile(output, "utf8");
 const saved = savedSchema.parse(JSON.parse(savedText));
 
+// Sorted: the folders list their files in a different order on each system,
+// and the saved file keeps this order.
+const addresses = [...new Set(attachmentAddresses)].sort(compareText);
+
 const previews: Saved = {};
-for (const address of new Set(attachmentAddresses)) {
+for (const address of addresses) {
   const before = saved[address];
   try {
     const { image, ...page } = await fetchShareData(
@@ -238,5 +236,5 @@ if (json !== savedText) {
   await writeFile(output, json);
 }
 console.log(
-  `Link previews: ${String(Object.keys(previews).length)} of ${String(new Set(attachmentAddresses).size)} saved.`,
+  `Link previews: ${String(Object.keys(previews).length)} of ${String(addresses.length)} saved.`,
 );

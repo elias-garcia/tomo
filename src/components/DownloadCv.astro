@@ -37,6 +37,8 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
 </div>
 
 <script>
+  import { isKeyboardClick } from "../lib/keyboard-click.ts";
+
   const menu = document.querySelector<HTMLElement>("[data-cv-formats]");
   const button = document.querySelector<HTMLElement>("[data-cv-button]");
 
@@ -47,12 +49,12 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     };
 
     // Opened or closed from the keyboard, the menu and its chevron change at
-    // once (DESIGN.md §2.5). A click from Enter or Space has no detail.
+    // once (DESIGN.md §2.5).
     const noteKeyboard = (fromKeyboard: boolean) => {
       menu.toggleAttribute("data-keyboard", fromKeyboard);
     };
-    button.addEventListener("click", ({ detail }) => {
-      noteKeyboard(detail === 0);
+    button.addEventListener("click", (event) => {
+      noteKeyboard(isKeyboardClick(event));
     });
     // Esc (the popover's own) and Tab (focusout, below) close it from the
     // keyboard, so they're noted.
@@ -82,9 +84,10 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     });
 
     // A download doesn't leave the page, so choosing a format closes the menu.
-    menu.addEventListener("click", ({ target, detail }) => {
+    menu.addEventListener("click", (event) => {
+      const { target } = event;
       if (target instanceof Element && target.closest("a") !== null) {
-        noteKeyboard(detail === 0);
+        noteKeyboard(isKeyboardClick(event));
         close();
       }
     });
@@ -226,7 +229,6 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
       inset: auto;
       box-shadow: var(--shadow-overlay);
       position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-inline;
       transform-origin: top left;
       /* Room under it when a short window scrolls to fit it: the script
          reads this. */

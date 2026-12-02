@@ -20,6 +20,7 @@ import Icon from "./Icon.astro";
 
     :global(a:focus-visible) & {
       stroke: currentColor;
+      transition: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -35,6 +36,12 @@ import Icon from "./Icon.astro";
 
       :global(a:hover) & {
         translate: var(--nudge-sm) calc(-1 * var(--nudge-sm));
+      }
+
+      /* Focused from the keyboard, the colour changes at once; hovered
+         afterwards, the arrow still nudges. */
+      :global(a:focus-visible) & {
+        transition: translate var(--dur-quick) var(--ease-settle);
       }
     }
   }

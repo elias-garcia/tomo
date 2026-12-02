@@ -4,7 +4,6 @@ import {
   addressTitle,
   imageType,
   namedSite,
-  previewDomain,
   readShareData,
 } from "./link-preview.ts";
 
@@ -112,14 +111,6 @@ test("imageType refuses SVG and anything else", () => {
   );
   assert.equal(imageType(bytes("<!doctype html>")), undefined);
   assert.equal(imageType(new Uint8Array()), undefined);
-});
-
-test("previewDomain drops www", () => {
-  assert.equal(
-    previewDomain("https://www.youtube.com/watch?v=one"),
-    "youtube.com",
-  );
-  assert.equal(previewDomain("https://blog.example.com/a"), "blog.example.com");
 });
 
 test("addressTitle keeps the host and path only", () => {
