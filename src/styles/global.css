@@ -48,7 +48,7 @@ img:not([src$=".svg"]) {
 
 html {
   /* Tappable things have their own press states instead, where the browser
-     applies :active to touches (on iOS, only text links, DESIGN.md §2.9). */
+     applies :active to touches (on iOS, only text links). */
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -101,8 +101,8 @@ a {
   text-decoration: none;
   transition: color var(--dur-quick) var(--ease);
 
-  /* A title link turns the accent (DESIGN.md §3, Links), at once from the
-     keyboard; a link with its own shape sets its own ring radius. */
+  /* A title link turns the accent, at once from the keyboard; a link with its
+     own shape sets its own ring radius. */
   &:focus-visible {
     border-radius: var(--r-sm);
     color: var(--accent);
@@ -176,7 +176,7 @@ html:has(dialog:modal) {
 }
 
 /* A <details> opens at the moving pace and closes at the quick one: a
-   transition takes the timing of the state it goes to (DESIGN.md §2.5). */
+   transition takes the timing of the state it goes to. */
 details {
   --details-duration: var(--dur-quick);
 
@@ -185,8 +185,8 @@ details {
   }
 }
 
-/* Every link and control gets a 44px touch target on coarse pointers,
-   without changing how it looks (DESIGN.md §2.8). */
+/* Every link and control gets a 44px touch target on coarse pointers, without
+   changing how it looks. */
 @media (pointer: coarse) {
   :where(a, button, summary) {
     position: relative;

@@ -1,7 +1,7 @@
 // An entry's description holds paragraphs, bulleted lists, bold, italic and
-// links, nothing else (DESIGN.md, Entry): no headings, code, images, quotes, HTML or
-// components. Checked on the parsed Markdown, so it can't be got around by
-// writing the same thing another way.
+// links, nothing else: no headings, code, images, quotes, HTML or components.
+// Checked on the parsed Markdown, so it can't be got around by writing the same
+// thing another way.
 const allowed = new Set([
   "root",
   "paragraph",

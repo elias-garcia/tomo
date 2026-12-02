@@ -6,10 +6,9 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium } from "playwright";
 import { routes } from "../src/lib/routes.ts";
 
-// Prints the CV page to public/cv.pdf (DESIGN.md, CV PDF), then checks the
-// PDF as a parser reads it. The page is only built in the `cv` mode, so this
-// builds the site in it first, into a folder of its own: dist/ keeps the
-// site's build.
+// Prints the CV page to public/cv.pdf, then checks the PDF as a parser reads
+// it. The page is only built in the `cv` mode, so this builds the site in it
+// first, into a folder of its own: dist/ keeps the site's build.
 const output = new URL("../public/cv.pdf", import.meta.url);
 const maximumPages = 2;
 
@@ -20,7 +19,7 @@ function compact(text: string): string {
 
 // The PDF must read back as the page's whole text, in order: a parser reads
 // a glyph without a character code of its own (one of Inter's alternates)
-// as nothing, which drops digits, dots and dashes (DESIGN.md, CV PDF, Fonts).
+// as nothing, which drops digits, dots and dashes.
 async function checkPdf(pdf: Buffer, pageText: string) {
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {

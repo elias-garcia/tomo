@@ -2,8 +2,8 @@ import { z } from "astro/zod";
 import { Parser } from "htmlparser2";
 import { domain } from "./links.ts";
 
-// What a page says about itself when it's shared (Open Graph), read for a
-// link attachment's card (DESIGN.md, Link attachment), and saved as it is.
+// What a page says about itself when it's shared (Open Graph), read for a link
+// attachment's card, and saved as it is.
 export const shareDataSchema = z.object({
   title: z.string().optional(),
   image: z.string().optional(),

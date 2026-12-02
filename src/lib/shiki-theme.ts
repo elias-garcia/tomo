@@ -1,10 +1,10 @@
 import type { ThemeRegistration } from "shiki";
 
-// The minimal accent syntax theme (DESIGN.md §3, Syntax theme). Colours are
-// the site's tokens, so code follows light and dark mode with the rest of the
-// site. Anything not matched below is --text-2. The muted colour of comments
-// and punctuation is --code-muted when a code block sets it (CodeBlock, on a
-// highlighted line), --text-3 otherwise.
+// The minimal accent syntax theme. Colours are the site's tokens, so code
+// follows light and dark mode with the rest of the site. Anything not matched
+// below is --text-2. The muted colour of comments and punctuation is
+// --code-muted when a code block sets it (CodeBlock, on a highlighted line),
+// --text-3 otherwise.
 export const accentMinimal: ThemeRegistration = {
   name: "accent-minimal",
   type: "light",

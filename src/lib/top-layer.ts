@@ -1,8 +1,7 @@
-// A dialog that fades out when it closes (DESIGN.md §2.5). Where a closing
-// element can stay in the top layer until its fade is done (`overlay` and a
-// `display` transition), CSS does it alone. Elsewhere (Safari, Firefox) the
-// element fades out while it's still open (`data-closing`), and closes
-// afterwards.
+// A dialog that fades out when it closes. Where a closing element can stay in
+// the top layer until its fade is done (`overlay` and a `display` transition),
+// CSS does it alone. Elsewhere (Safari, Firefox) the element fades out while
+// it's still open (`data-closing`), and closes afterwards.
 
 let cssFadesOut: boolean | undefined;
 

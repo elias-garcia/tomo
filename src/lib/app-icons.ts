@@ -4,8 +4,8 @@ import { iconSvg, logoSvg } from "./logo.ts";
 import { readTokenColours } from "./tokens.ts";
 
 // The favicon and the app icons, drawn at build time from the logo in the
-// accent's tokens (DESIGN.md §2.1). The app icons have no dark version: the
-// mark in the light accent on the light page's background.
+// accent's tokens. The app icons have no dark version: the mark in the light
+// accent on the light page's background.
 
 // The mark's height is a share of the icon's side; the maskable icon's
 // stays inside the safe zone launchers crop to.

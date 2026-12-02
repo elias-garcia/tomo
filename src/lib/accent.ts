@@ -1,8 +1,8 @@
 import colors from "tailwindcss/colors";
 
-// The accent palette and the five tokens drawn from it (DESIGN.md §2.1).
-// The values come from Tailwind's colour table, which is in oklch(); the
-// site writes sRGB hex, as tokens.css does and satori needs.
+// The accent palette and the five tokens drawn from it. The values come from
+// Tailwind's colour table, which is in oklch(); the site writes sRGB hex, as
+// tokens.css does and satori needs.
 
 const neutrals = [
   "slate",

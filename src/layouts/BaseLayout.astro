@@ -23,8 +23,7 @@ type Props = {
   shareImage?: { path: string; alt: string };
   // ISO 8601.
   article?: { published: string };
-  // The page's last step in the arrival cascade (DESIGN.md §2.5): the
-  // footer arrives with it.
+  // The page's last step in the arrival cascade: the footer arrives with it.
   lastArrivalStep: number;
 };
 
@@ -43,7 +42,7 @@ const [profile, layout, feedTitle, colour] = await Promise.all([
   readTokenColours(),
 ]);
 // Without Writing or search, the header would hold only a logo linking
-// here, so there's none (DESIGN.md §3, Header).
+// here, so there's none.
 const hasHeader = hasWriting || site.search;
 const path = toPath(Astro.url.pathname);
 const siteUrl = requireSite(Astro.site, "canonical and share image URLs");
@@ -67,19 +66,18 @@ const shareImage = pageShareImage ?? {
   <head>
     <meta charset="utf-8" />
     <!-- viewport-fit: the page and the phone image viewer paint under a notch
-         and pad back out (DESIGN.md §2.9). interactive-widget: on Android the
-         keyboard resizes the search panel instead of covering it. Zoom is
-         never disabled. -->
+         and pad back out. interactive-widget: on Android the keyboard resizes
+         the search panel instead of covering it. -->
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="light dark" />
-    <!-- Text follows the reader's system text size (DESIGN.md §8). -->
+    <!-- Text follows the reader's system text size. -->
     <meta name="text-scale" content="scale" />
     <!-- The page transition's opt-in is inline, ahead of the stylesheets:
-         Chrome looks for it on the new page before a linked stylesheet
-         applies, and skips the transition when it isn't there yet. -->
+         Chrome looks for it on the new page before a linked stylesheet applies,
+         and skips the transition when it isn't there yet. -->
     <style is:inline>
       @media (prefers-reduced-motion: no-preference) {
         @view-transition {
@@ -120,7 +118,7 @@ const shareImage = pageShareImage ?? {
     <link rel="sitemap" href={routes.sitemap} />
     {
       /* The feed stays without posts, for anyone already subscribed, but
-         isn't offered (DESIGN.md §8). */
+         isn't offered. */
       hasWriting && (
         <link
           rel="alternate"
@@ -154,8 +152,8 @@ const shareImage = pageShareImage ?? {
     <script is:inline>
       // Arriving at the site (from another site, typed, or reloaded), the
       // page's blocks settle in one after another; coming from one of its
-      // pages, it arrives as one piece (DESIGN.md §2.5). Set before the
-      // first render, so nothing shows before its turn.
+      // pages, it arrives as one piece. Set before the first render, so nothing
+      // shows before its turn.
       {
         const activation = window.navigation?.activation;
         const [timing] = performance.getEntriesByType("navigation");

@@ -9,7 +9,6 @@ import ExternalLabel from "./ExternalLabel.astro";
 import Icon from "./Icon.astro";
 import VisuallyHidden from "./VisuallyHidden.astro";
 
-// DESIGN.md, Entry.
 type Props = ComponentProps<typeof EntryDate> &
   Pick<
     ComponentProps<typeof EntryAttachment>,
@@ -165,7 +164,7 @@ const attachmentProps = {
   }
 
   /* Pressed on a touch screen, a job's row dims at once and fades back, as a
-     list row does (DESIGN.md §2.9). */
+     list row does. */
   @media (hover: none), (pointer: coarse) {
     .row-interactive {
       transition: opacity var(--dur-quick) var(--ease-settle);

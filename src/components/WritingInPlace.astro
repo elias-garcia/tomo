@@ -1,8 +1,8 @@
 ---
 // Moving between Writing pages only changes the list, so the entrance doesn't
-// replay (DESIGN.md §2.5). Inline in <head> to run before the first render; an
-// arrival (data-arrive, set first by the base layout) plays instead. The
-// pattern matches writing/[...index].astro and writing/topics/[topic].astro.
+// replay. Inline in <head> to run before the first render; an arrival
+// (data-arrive, set first by the base layout) plays instead. The pattern
+// matches writing/[...index].astro and writing/topics/[topic].astro.
 ---
 
 <script is:inline>

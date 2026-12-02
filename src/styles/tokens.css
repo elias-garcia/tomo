@@ -1,5 +1,4 @@
-/* Shared design values (DESIGN.md §2). --font-sans comes from Astro's Fonts
-   API. */
+/* Shared design values. --font-sans comes from Astro's Fonts API. */
 
 :root {
   color-scheme: light dark;
@@ -81,7 +80,7 @@
   --space-page: var(--space-16); /* top of main, under the header */
   --space-section: var(--space-20); /* between Home sections */
   --space-footer: var(--space-24); /* above the footer */
-  /* The page's sides, clear of a notch in landscape (DESIGN.md §2.9). */
+  /* The page's sides, clear of a notch in landscape. */
   --page-start: max(var(--space-6), env(safe-area-inset-left, 0px));
   --page-end: max(var(--space-6), env(safe-area-inset-right, 0px));
 
@@ -143,8 +142,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  /* The CV's print page is always light (DESIGN.md, CV PDF). :where() keeps
-     the weight of :root, so the forced colours below still win. */
+  /* The CV's print page is always light. :where() keeps the weight of :root, so
+     the forced colours below still win. */
   :root:where(:not([data-palette="light"])) {
     --bg: #09090b; /* zinc-950 */
     --surface: #18181b; /* zinc-900 */
