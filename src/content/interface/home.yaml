@@ -1,8 +1,7 @@
 home:
   # Under the name; {role}, {city} and {country} come from the profile.
   role: "{role} in {city}, {country}"
-  # Section titles. Writing takes its page's title. The site's share image
-  # lists them too.
+  # Section titles. Writing takes its page's title.
   about: About
   work: Work experience
   projects: Projects

@@ -13,6 +13,7 @@ import StructuredData from "../../components/StructuredData.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
   getPages,
+  getLayoutCopy,
   getPostCopy,
   getPosts,
   getProfile,
@@ -45,13 +46,15 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { post, topics, previous, next } = Astro.props;
 const { title, description, date, topic } = post.data;
-const [{ Content }, readingTime, profile, writing, copy] = await Promise.all([
-  render(post),
-  getReadingTime(post),
-  getProfile(),
-  getPages().then(({ writing }) => writing),
-  getPostCopy(),
-]);
+const [{ Content }, readingTime, profile, writing, copy, layout] =
+  await Promise.all([
+    render(post),
+    getReadingTime(post),
+    getProfile(),
+    getPages().then(({ writing }) => writing),
+    getPostCopy(),
+    getLayoutCopy(),
+  ]);
 const label = topicLabel(topics, topic);
 const markdown = routes.postMarkdown(post.id);
 const shareImage = routes.postShareImage(post.id);
@@ -70,7 +73,10 @@ const structuredData = blogPosting(
   title={title}
   description={description}
   readingProgress
-  shareImage={{ path: shareImage, alt: title }}
+  shareImage={{
+    path: shareImage,
+    alt: fill(layout.postShareAlt, { title, description }),
+  }}
   article={{ published: isoDate(date) }}
   lastArrivalStep={1}
 >
