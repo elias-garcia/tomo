@@ -174,8 +174,9 @@ export async function renderSiteImage(options: {
     .jpeg()
     .toBuffer();
   return render(async (fontData, colour) => {
-    // The photo is as tall as the text beside it: 160 beside a one-line
-    // name, 217 beside two lines (DESIGN.md rounds it to 216).
+    // The photo is as tall as the text beside it (DESIGN.md, Share images).
+    // The long size's width leaves room for the tallest photo, beside two
+    // lines.
     const twoLinePhoto =
       2 * headingSize.long * headingLineHeight +
       nameToRole +
