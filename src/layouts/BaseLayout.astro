@@ -20,9 +20,8 @@ type Props = {
   title: string;
   description: string;
   readingProgress?: boolean;
-  // The page's own share image; by default, the site's.
   shareImage?: { path: string; alt: string };
-  // A post: shared as an article, with its date (ISO 8601).
+  // ISO 8601.
   article?: { published: string };
   // The page's last step in the arrival cascade (DESIGN.md §2.5): the
   // footer arrives with it.
@@ -43,16 +42,13 @@ const [profile, layout, feedTitle, colour] = await Promise.all([
   getFeedTitle(),
   readTokenColours(),
 ]);
-// The header holds the navigation (with Writing) and the search button.
-// Without either it would hold only a logo linking to the page you're on, so
-// there's none (DESIGN.md §3, Header). The site settings are read here only.
+// Without Writing or search, the header would hold only a logo linking
+// here, so there's none (DESIGN.md §3, Header).
 const hasHeader = hasWriting || site.search;
 const path = toPath(Astro.url.pathname);
 const siteUrl = requireSite(Astro.site, "canonical and share image URLs");
 const canonical = new URL(path, siteUrl);
-// The page first, then the site; Home is the site, so its title stands
-// alone. Social cards show the site's name on their own, so they get the
-// page alone.
+// Home is the site, so its title stands alone.
 const documentTitle =
   path === routes.home
     ? title
@@ -104,6 +100,7 @@ const shareImage = pageShareImage ?? {
       <meta property="article:published_time" content={article.published} />
     )}
     <meta property="og:site_name" content={profile.name} />
+    {/* Social cards show the site's name on their own. */}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

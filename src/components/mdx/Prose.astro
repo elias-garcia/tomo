@@ -15,7 +15,6 @@ const { arrivalStep } = Astro.props;
 
 <style>
   .prose {
-    /* Inline code, relative to the text around it. */
     --code-inline: 0.875em;
 
     & :global(p) {
@@ -40,7 +39,6 @@ const { arrivalStep } = Astro.props;
       font-size: var(--code-inline);
     }
 
-    /* Inside a link, inline code takes the link's colour. */
     & :global(a code) {
       color: inherit;
     }
@@ -81,10 +79,9 @@ const { arrivalStep } = Astro.props;
     }
   }
 
-  /* ---- Rhythm (DESIGN.md §3 Prose). The article is in block flow, so a
-     heading's space below wins over the next block's space above, where
-     the two margins collapse. :where() keeps the blocks' rule below the
-     headings'. ---- */
+  /* The article is in block flow, so a heading's space below wins over the
+     next block's space above, where the two margins collapse. :where() keeps
+     the blocks' rule below the headings'. */
 
   .prose > :global(*) {
     margin-block: 0;
@@ -120,7 +117,6 @@ const { arrivalStep } = Astro.props;
     margin-block-start: var(--space-6);
   }
 
-  /* The Notes sit apart from the article. */
   .prose > :global(.notes) {
     margin-block-start: var(--space-16);
   }
@@ -147,9 +143,6 @@ const { arrivalStep } = Astro.props;
     margin-block-end: 0;
   }
 
-  /* ---- Lists, wherever they sit in a post: the article, quotes, details
-     and notes. The Notes list at the end keeps its own style. ---- */
-
   /* :where() keeps this easy to override (task lists drop the indent). */
   .prose :global(:where(ul, ol):not(:where(.notes > ol))) {
     display: flex;
@@ -169,9 +162,8 @@ const { arrivalStep } = Astro.props;
     margin-block-start: var(--space-2);
   }
 
-  /* In a loose list (blank lines between items), each item's paragraph takes
-     the list's text style, not the article's, and paragraphs are 8px apart,
-     as in quotes. */
+  /* In a loose list, paragraphs take the list's text style, not the
+     article's. */
   .prose :global(li > p) {
     color: inherit;
     line-height: inherit;
@@ -260,8 +252,6 @@ const { arrivalStep } = Astro.props;
     }
   }
 
-  /* ---- Quotes, breaks, figures, tables and details ---- */
-
   /* Paragraphs in every quote are 8px apart; a quote with a source has its
      rule on the Quote figure instead. */
   .prose :global(blockquote) {
@@ -341,7 +331,6 @@ const { arrivalStep } = Astro.props;
       rotate: 90deg;
     }
 
-    /* Content is indented to the summary text. */
     & > :global(:not(summary)) {
       margin-inline: calc(var(--space-4) + var(--icon-md) + var(--space-2))
         var(--space-4);

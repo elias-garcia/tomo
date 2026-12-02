@@ -32,10 +32,9 @@ const profile = defineCollection({
     // the time "in {country}", where the timezone is.
     country: z.string().regex(/^[A-Z]{2}$/),
     timezone: z.string(),
-    // Shows "Open to work" on Home.
     openToWork: z.boolean(),
     about: z.array(z.string()),
-    // Groups of skills, each a label and one line: on the CV only.
+    // On the CV only.
     skills: z
       .array(
         z
@@ -47,10 +46,8 @@ const profile = defineCollection({
   }),
 });
 
-// Every Home section but Writing is a folder of MDX files, one per entry:
-// the frontmatter holds the facts, the body is the description, which holds
-// paragraphs, lists, bold, italic and links only (checked by
-// src/lib/mdast-entry-description.ts).
+// Home's entries. Their MDX bodies are checked by
+// src/lib/mdast-entry-description.ts.
 
 // "2024" or "2024-01". YAML reads a bare 2024 as a number, so it's read as
 // text first.
@@ -76,9 +73,8 @@ const shared = (image: SchemaContext["image"]) => ({
     .min(1)
     .max(3)
     .optional(),
-  // A card linking to another page (DESIGN.md, Link attachment). Its title,
-  // image and site name come from that page, saved by `npm run previews`;
-  // set them here only to replace the page's own.
+  // Title, image and site come from the page (`npm run previews`); set them
+  // only to replace the page's own.
   attachment: z
     .object({
       href: z.url({ protocol: /^https$/ }),
@@ -115,15 +111,13 @@ const section = <Schema extends z.ZodType>(
     schema,
   });
 
-// Projects, talks and courses: one date and an optional link.
 const dated = ({ image }: SchemaContext) =>
   z
     .object({ date: month, link: entryLink.optional(), ...shared(image) })
     .strict()
     .refine(imagesOrAttachment, notBoth);
 
-// A job's head opens it, so it has no link. Its place is "Remote", or how
-// and where ("On-site, Berlin").
+// A job's head opens it, so it has no link.
 const work = section("work", ({ image }) =>
   z
     .object({ ...range, place: z.string().min(1), ...shared(image) })
@@ -144,8 +138,7 @@ const projects = section("projects", dated);
 const speaking = section("speaking", dated);
 const teaching = section("teaching", dated);
 
-// What each attachment's page says about itself when shared, keyed by its
-// address. Written by `npm run previews` (scripts/previews.ts), never by hand.
+// Keyed by address. Written by `npm run previews`, never by hand.
 const linkPreviews = defineCollection({
   loader: file("src/assets/link-previews/previews.json"),
   // The saved image path, resolved as an image of the build.
@@ -169,7 +162,7 @@ const cv = defineCollection({
 });
 
 const writing = defineCollection({
-  // Flat, like the entry folders: a post's file name is its address.
+  // Flat: a post's file name is its address.
   loader: glob({ pattern: "*.mdx", base: "./src/content/writing" }),
   schema: z.object({
     title: z.string(),

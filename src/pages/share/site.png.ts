@@ -10,8 +10,7 @@ import { requireSite } from "../../lib/navigation.ts";
 import { hasWriting } from "../../lib/sections.ts";
 import { renderSiteImage } from "../../lib/share-image.ts";
 
-// The share image for every page but posts. Along its bottom: what the site
-// holds, under the titles Home and Writing use.
+// The share image for every page but posts.
 export const GET: APIRoute = async ({ site }) => {
   const [profile, projects, talks, writing, home] = await Promise.all([
     getProfile(),

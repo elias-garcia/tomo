@@ -14,13 +14,13 @@ post:
   copied: Copied
   # When the browser refuses the copy.
   copyFailed: Couldn't copy
-  # A post's topic link, for screen readers; {topic} is the topic.
+  # A post's topic link, for screen readers.
   topicName: "More posts about {topic}"
   # The links to the other posts, at the end of one.
   more: More posts
   previous: Previous post
   next: Next post
-  # The footnotes' heading, and a marker's name; {number} is its number.
+  # The footnotes' heading, and a marker's name.
   footnotes: Notes
   footnoteName: "Note {number}"
   # A note's link back to where it's cited; {number} is that reference's

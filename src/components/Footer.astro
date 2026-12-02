@@ -11,9 +11,8 @@ type Props = {
 
 const { arrivalStep, name, country, timezone } = Astro.props;
 const copy = await getLayoutCopy();
-// The credit and the clock's sentence in pieces: the name and the country
-// always show; the year, the time and the words around them only once the
-// script has filled them in.
+// Split so the name and the country render without the script; the rest
+// shows once the script fills it in.
 const credit = copy.credit.split(/(\{name\}|\{year\})/).filter(Boolean);
 const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
 ---

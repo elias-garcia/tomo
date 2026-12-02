@@ -32,7 +32,6 @@ const email = profile.contact.find(({ href }) => href.startsWith("mailto:"));
 if (email === undefined) {
   throw new Error("The profile has no `mailto:` contact for the search.");
 }
-// Without posts, search names the whole site instead (DESIGN.md §8).
 const inputLabel = hasWriting ? copy.input.label : copy.input.labelWithoutPosts;
 const noResults = {
   title: hasWriting ? copy.noResults.title : copy.noResults.titleWithoutPosts,
@@ -687,7 +686,6 @@ const noResults = {
     });
 
     input.addEventListener("keydown", (event) => {
-      // While an input method is composing, the keys are its own.
       if (event.isComposing) {
         return;
       }
@@ -750,8 +748,7 @@ const noResults = {
         return;
       }
       if (option instanceof HTMLAnchorElement) {
-        // The link does its own thing; the dialog steps out of the way, as
-        // a download or a new tab leaves the visitor here.
+        // A download or a new tab leaves the visitor here.
         close({ key: isKeyboardClick(event) });
         return;
       }
@@ -796,8 +793,7 @@ const noResults = {
     margin: var(--space-24) auto auto;
   }
 
-  /* With a pointer, the panel and the backdrop fade in where they are,
-     opacity only (DESIGN.md, Search dialog). */
+  /* Opacity only (DESIGN.md, Search dialog). */
   .search[open] {
     transition: opacity var(--dur-move) var(--ease-settle);
 
@@ -814,10 +810,8 @@ const noResults = {
     }
   }
 
-  /* Closing, they fade out faster; with reduced motion, search closes at
-     once. Where a closing dialog can stay in the top layer until it's done
-     (`overlay`), CSS fades it out by itself; elsewhere src/lib/top-layer.ts
-     fades it out while it's still open, then closes it. */
+  /* With reduced motion, search closes at once. Without `overlay`,
+     src/lib/top-layer.ts runs the fade (`data-closing`). */
   @media (prefers-reduced-motion: no-preference) {
     @supports (overlay: auto) {
       .search,

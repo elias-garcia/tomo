@@ -2,8 +2,6 @@
 import { getHomeCopy } from "../lib/content.ts";
 import { formatEntryDate } from "../lib/format.ts";
 
-// An entry's date column: one date, or a range whose open end ("now") reads
-// as the interface's word for it.
 type Props = { date: string } | { start: string; end: string };
 
 const { present } = await getHomeCopy();

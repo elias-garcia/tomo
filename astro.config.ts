@@ -38,11 +38,8 @@ export default defineConfig({
   // Hovering or focusing a link to another page of the site loads it ahead
   // of the click. Downloads and links that open in a new tab opt out.
   prefetch: { prefetchAll: true },
-  // Only this site's own scripts and styles run: Astro adds the hashes of
-  // the ones it processes to a <meta> policy at the end of each page's
-  // <head>. `is:inline` code isn't hashed, so it only runs from <head>,
-  // ahead of that <meta>. Headers that a <meta> can't carry are in
-  // vercel.json.
+  // `is:inline` scripts aren't hashed, so they only run from <head>, ahead of
+  // the policy's <meta>. Headers a <meta> can't carry are in vercel.json.
   security: {
     csp: {
       directives: [

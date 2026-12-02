@@ -18,8 +18,6 @@ export const appIcons = [
 
 export type AppIcon = (typeof appIcons)[number];
 
-// favicon.ico: the sizes a browser picks from, on a tile with rounded
-// corners, transparent outside it.
 const icoSizes = [16, 32, 48];
 const icoTile = { markHeight: 0.79, radius: 0.125 };
 

@@ -11,7 +11,6 @@ import { formatLongDate } from "../../../lib/format.ts";
 import { requireSite } from "../../../lib/navigation.ts";
 import { renderPostImage } from "../../../lib/share-image.ts";
 
-// A post's share image, with the details its header shows.
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
   const topics = getTopics(posts);

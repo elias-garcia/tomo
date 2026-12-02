@@ -10,7 +10,6 @@ import SearchButton from "./SearchButton.astro";
 type Props = {
   name: string;
   readingProgress: boolean;
-  // The search button (site.config.ts, read by the layout).
   search: boolean;
 };
 
@@ -81,7 +80,6 @@ const [copy, sections] = await Promise.all([getLayoutCopy(), getSections()]);
     view-transition-name: site-header;
   }
 
-  /* Grows with the page's scroll, where scroll-driven animations exist. */
   .progress {
     display: none;
   }

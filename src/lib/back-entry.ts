@@ -7,7 +7,6 @@ function isViewerEntry(state: unknown): boolean {
   return isRecord(state) && state.viewer === true;
 }
 
-// The viewer calls `opened` and `closed` as it opens and closes.
 export function backEntry(viewer: {
   isOpen: () => boolean;
   close: () => void;

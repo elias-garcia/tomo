@@ -1,6 +1,5 @@
-// The logo mark: one shape in the accent, with folds drawn over it in black
-// at low opacity. The Logo component, the favicon,
-// the app icons and the share images all draw it from here.
+// The logo mark, drawn by the Logo component, the favicon, the app icons and
+// the share images.
 
 export const logoBox = { width: 35.44, height: 60 } as const;
 
@@ -38,8 +37,7 @@ function shapes({ mark, fold }: LogoColours): string {
   ].join("");
 }
 
-// The logo as a file: the favicon, and the share images' top left. With a
-// dark colour, the mark changes with the visitor's colour scheme.
+// With a dark mark, it follows the visitor's colour scheme.
 export function logoSvg(light: LogoColours, darkMark?: string): string {
   const scheme =
     darkMark === undefined
@@ -48,9 +46,7 @@ export function logoSvg(light: LogoColours, darkMark?: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(logoBox.width)} ${String(logoBox.height)}">${scheme}${shapes(light)}</svg>`;
 }
 
-// An app icon: the mark centred on a square background, its height a share
-// of the side. A radius rounds the background's corners, leaving the rest
-// transparent.
+// `markHeight` and `radius` are shares of the side.
 export function iconSvg(
   colours: LogoColours & { background: string },
   {

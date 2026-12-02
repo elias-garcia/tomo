@@ -25,7 +25,6 @@ import { fill } from "./template.ts";
 
 type IconName = ComponentProps<typeof Icon>["name"];
 
-// The icon in front of each profile in the CV's contact band, by its domain.
 const profileIcons: Record<string, IconName> = {
   "github.com": "brand-github",
   "linkedin.com": "brand-linkedin",
@@ -40,8 +39,7 @@ function profileIcon(href: string): IconName {
   return icon;
 }
 
-// An address written out on the CV, as a link. One on this site is
-// written in full.
+// An address on this site is written in full.
 function address(href: string) {
   const url = leavesSite(href)
     ? href
@@ -179,7 +177,6 @@ export async function getCv() {
 // same order, so the two downloads never disagree.
 export async function renderCvMarkdown(): Promise<string> {
   const cv = await getCv();
-  // A section without entries is left out, as on the PDF.
   const section = (
     title: string,
     entries: readonly string[],

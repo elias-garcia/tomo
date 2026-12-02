@@ -20,7 +20,6 @@ const regions = new Intl.DisplayNames(locale, {
   fallback: "none",
 });
 
-// The country's name in English, from its ISO 3166 code.
 export function formatCountry(code: string): string {
   const name = regions.of(code);
   if (name === undefined) {

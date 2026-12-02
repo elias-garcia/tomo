@@ -186,8 +186,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
 
     const wrap = (index: number) => wrapIndex(index, photos.length);
 
-    // Swaps in the larger photo, only once per image, decoded ahead so the
-    // first slide to it doesn't stall.
+    // Decoded ahead, so the first slide to it doesn't stall.
     const loading = new WeakSet<HTMLImageElement>();
     const load = (index: number) => {
       const photo = photos[index];
@@ -254,7 +253,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         slide.setAttribute("aria-hidden", String(index !== current));
       }
       track.style.setProperty("--track-index", String(trackIndex ?? current));
-      // The photo on screen, then its neighbours, ready to move to.
       for (const index of new Set([
         current,
         wrap(current + 1),
@@ -323,8 +321,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     // by itself (a Back it won't let the page hold) counts as a pointer's.
     let closedByKey = false;
 
-    // From the keyboard it closes at once. Dragged down, it carries on down
-    // as it fades. Otherwise it fades out where it is.
     const close = (how: "key" | "drag" | "pointer") => {
       if (!dialog.open || isClosing(dialog)) {
         return;
@@ -391,7 +387,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         // without a ring appearing on a button they don't use (DESIGN.md §3).
         dialog.focus({ preventScroll: true });
         darkenStatusBar();
-        // The photo opened on can zoom straight away, if Panzoom is in.
         zoomable(images[current]);
       };
       if (key) {
@@ -400,8 +395,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         reveal();
       }
       entry.opened();
-      // Zoom loads on the first open: the photo on screen can zoom once it
-      // has, if the viewer is still open.
+      // `zoomable` does nothing until zoom has loaded, so it's called again
+      // once it has.
       void loadZoom().then(() => {
         if (dialog.open) {
           zoomable(images[current]);
@@ -457,10 +452,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       }
     };
 
-    // Followed straight on the viewer: a variable on it would restyle every
-    // element inside on each touch move. The backdrop's fade is a property
-    // only the backdrop reads (it doesn't pass down to the viewer's
-    // contents).
+    // On the viewer itself: a variable that inherits would restyle
+    // everything inside on each touch move.
     const setDrag = (distance: number) => {
       if (dialog.dataset.dragging === undefined) {
         dialog.dataset.dragging = "";
@@ -501,12 +494,10 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       restoreStatusBar();
       resetZoom(images[current]);
       entry.closed();
-      // Back to the thumbnail of the photo on screen, which may not be the
-      // one that opened the viewer. Safari doesn't focus a button on click,
-      // so the browser can't do it. Scrolled out of its strip (on phones),
-      // the strip slides to it; the page stays where it was, even with the
-      // photo under the sticky header. Browsers otherwise guess whether to
-      // show the ring, and iOS shows it after a tap on ×.
+      // Safari doesn't focus a button on click, so the browser can't restore
+      // focus. Only the strip scrolls to the thumbnail, not the page. The
+      // ring shows only after a keyboard close: browsers otherwise guess,
+      // and iOS shows it after a tap on ×.
       const photo = photos[current];
       const strip = photo?.closest("[data-viewer-entry]");
       if (photo !== undefined && strip !== null && strip !== undefined) {
@@ -675,7 +666,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         close(phone.matches ? "drag" : "pointer");
         return;
       }
-      // Settles on the next photo, or springs back.
       endDrag();
       endSwipe();
       if (
@@ -705,7 +695,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
      same size for every photo. */
   .viewer {
     --viewer-scale: 0.98;
-    /* The buttons, above the photo. */
     --z-viewer-controls: 1;
     --dot-sm: 6px;
     /* At most: wider, the talk photos would look soft. */
@@ -772,9 +761,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     }
   }
 
-  /* Closing, both fade out, faster than they came in. Where a closing
-     dialog can stay in the top layer until it's done (`overlay`), CSS fades
-     it out by itself... */
   @supports (overlay: auto) {
     .viewer,
     .viewer::backdrop {
@@ -790,9 +776,9 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     }
   }
 
-  /* ...elsewhere, src/lib/top-layer.ts fades it out while it's still open,
-     then closes it. `[open]` outranks the phone viewer's opening timing;
-     dragged down, it keeps its own timing on the way out. */
+  /* Without `overlay`, src/lib/top-layer.ts fades it (`data-closing`).
+     `[open]` outranks the phone viewer's opening timing; dragged down, it
+     keeps its own. */
   .viewer[open][data-closing],
   .viewer[open][data-closing]::backdrop {
     opacity: 0;
@@ -892,7 +878,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Above the controls' own display. */
+  /* Outranks the controls' `display`, which would undo [hidden]. */
   .viewer [hidden] {
     display: none;
   }

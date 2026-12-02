@@ -231,7 +231,6 @@ for (const name of await readdir(images)) {
 }
 
 const json = `${JSON.stringify(previews, null, 2)}\n`;
-// Compared with the file as written: parsing reorders the saved keys.
 if (json !== savedText) {
   await writeFile(output, json);
 }

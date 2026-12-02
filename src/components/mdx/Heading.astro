@@ -9,7 +9,7 @@ const { id, class: className } = Astro.props;
 const footnotes = id === "footnote-label" && className === "sr-only";
 // The anchor's name is a label followed by the heading, so each reads
 // differently.
-const label = `${String(id)}-anchor`;
+const anchorLabelId = `${String(id)}-anchor`;
 const copy = await getPostCopy();
 ---
 
@@ -25,11 +25,11 @@ const copy = await getPostCopy();
     <a
       class="anchor"
       href={`#${String(id)}`}
-      aria-labelledby={`${label} ${String(id)}`}
+      aria-labelledby={`${anchorLabelId} ${String(id)}`}
     >
       #
     </a>
-    <span id={label} hidden>
+    <span id={anchorLabelId} hidden>
       {copy.sectionLink}
     </span>
   </div>

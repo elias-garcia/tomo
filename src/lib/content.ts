@@ -98,8 +98,6 @@ export async function getPosts() {
   return posts.sort(byNewest);
 }
 
-// The interface text of each part of the site (src/content/interface/): one
-// collection each, with a single entry.
 export async function getPages() {
   const { data } = await requireEntry("pages", "pages");
   return data;
@@ -152,8 +150,7 @@ export async function getFeedTitle(): Promise<string> {
 
 const readingTime = z.object({ minutesRead: z.number() });
 
-// "4 min read": a post's reading time, as its header, Writing and its share
-// image show it.
+// "4 min read".
 export async function getReadingTime(
   post: CollectionEntry<"writing">,
 ): Promise<string> {

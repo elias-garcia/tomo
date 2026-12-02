@@ -2,8 +2,6 @@
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
 
-// A quiet link (DESIGN.md §3, Links). A chevron points where it leads
-// ("All posts ›", "‹ Writing"); an icon goes before the label (Subscribe).
 type Props = HTMLAttributes<"a"> & {
   chevron?: "back" | "forward";
   icon?: "rss";
@@ -71,9 +69,8 @@ const { chevron, icon, ...attributes } = Astro.props;
     }
   }
 
-  /* Except on touch, which keeps its 44px (global.css), a click anywhere in
-     a button's height counts, as the header's links take the bar's; hover
-     follows it. How it looks doesn't change. */
+  /* With a mouse, the whole control height is clickable, as in the header;
+     touch keeps its 44px (global.css). */
   @media not (pointer: coarse) {
     .quiet::before {
       content: "";
@@ -95,7 +92,6 @@ const { chevron, icon, ...attributes } = Astro.props;
     }
   }
 
-  /* The nudge is movement, so it goes with reduced motion. */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .chevron {
       transition: translate var(--dur-quick) var(--ease-settle);

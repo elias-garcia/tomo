@@ -60,9 +60,7 @@ const { footnoteName, footnoteBack } = await getPostCopy();
        digit. */
     --marker-padding-block: 2.5px;
     --marker-padding-inline: 6px;
-    /* Markers sit just above the baseline. */
     --marker-lift: 2px;
-    /* A marker you return to lands a third of the way down. */
     --marker-scroll: 30vh;
 
     /* A plain inline, never an inline box: a line can break before one of
@@ -78,8 +76,7 @@ const { footnoteName, footnoteBack } = await getPostCopy();
     font-variant-numeric: tabular-nums;
     line-height: var(--leading-none);
     vertical-align: var(--marker-lift);
-    /* Returning from a note, the marker lands with the sentence before it in
-       view, and lights up in its hover colours. */
+    /* Returning from a note, the sentence before the marker stays in view. */
     scroll-margin-block-start: var(--marker-scroll);
     transition:
       background var(--dur-quick) var(--ease),

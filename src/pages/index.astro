@@ -60,7 +60,6 @@ const siteUrl = requireSite(Astro.site, "structured data");
 const portrait = await getImage({ src: avatar, width: 400 });
 const websiteData = website(profile, siteUrl);
 const personData = person(profile, siteUrl, new URL(portrait.src, siteUrl));
-// A section with no entries isn't built (DESIGN.md §8).
 const built = {
   work: work.length > 0,
   projects: projects.length > 0,
@@ -131,18 +130,15 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
           </div>
         </div>
       </div>
-      {
-        /* Like any section, About isn't built without paragraphs. */
-        profile.about.length > 0 && (
-          <Section title={copy.about} arrivalStep={1}>
-            <div class="about">
-              {profile.about.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-            </div>
-          </Section>
-        )
-      }
+      {profile.about.length > 0 && (
+        <Section title={copy.about} arrivalStep={1}>
+          <div class="about">
+            {profile.about.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </Section>
+      )}
     </header>
 
     {built.work && (
@@ -251,7 +247,6 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
   .home {
     --availability-dot: 8px;
 
-    /* The availability dot's one ping. */
     --dur-ping: 2.4s;
     --ease-ping: cubic-bezier(0, 0, 0.2, 1);
     --avatar: 104px;
@@ -384,7 +379,6 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
     & > dd {
       flex: 1 1 var(--row-basis);
       margin: 0;
-      /* A long address breaks instead of running off a narrow screen. */
       overflow-wrap: anywhere;
     }
   }

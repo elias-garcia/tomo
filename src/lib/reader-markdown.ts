@@ -4,7 +4,6 @@
 
 export type Part = { readonly code: boolean; readonly text: string };
 
-// Fenced code blocks.
 const fence = /(^```[\s\S]*?^```$)/m;
 
 // Inline code: one or two backticks, and never across lines.

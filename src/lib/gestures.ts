@@ -1,5 +1,3 @@
-// The image viewer's touch gestures, as numbers. No DOM here.
-
 // How far a finger goes, in CSS pixels, before its direction is known.
 const lockAfter = 8;
 // How far a swipe or a drag down must go to count.
@@ -32,8 +30,7 @@ export function lockDirection(x: number, y: number): "x" | "y" | undefined {
   return Math.abs(y) > Math.abs(x) ? "y" : "x";
 }
 
-// A gesture is meant when it went far enough, or was a flick. `elapsed` is
-// in milliseconds.
+// `elapsed` is in milliseconds.
 export function isDeliberate(
   distance: number,
   elapsed: number,
@@ -46,14 +43,10 @@ export function isDeliberate(
   );
 }
 
-// How far the viewer follows a vertical drag: all the way down, less and
-// less upwards.
 export function followDrag(distance: number): number {
   return distance >= 0 ? distance : damp(distance, upFriction);
 }
 
-// How far the photos follow a sideways swipe: all the way, or less and less
-// past the first or last photo.
 export function followSwipe(distance: number, pastTheEnd: boolean): number {
   return pastTheEnd ? damp(distance, edgeFriction) : distance;
 }
@@ -62,7 +55,6 @@ export function backdropOpacity(distance: number): number {
   return Math.max(faintest, 1 - Math.max(0, distance) / fadeDistance);
 }
 
-// An index kept inside a list of `length` items, wrapping at both ends.
 export function wrapIndex(index: number, length: number): number {
   return (index + length) % length;
 }

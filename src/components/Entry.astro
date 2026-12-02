@@ -9,9 +9,7 @@ import ExternalLabel from "./ExternalLabel.astro";
 import Icon from "./Icon.astro";
 import VisuallyHidden from "./VisuallyHidden.astro";
 
-// One entry of a Home section (DESIGN.md, Entry). A collapsible entry with
-// neither a description nor an attachment renders as a plain row, not a
-// <details>.
+// DESIGN.md, Entry.
 type Props = ComponentProps<typeof EntryDate> &
   Pick<
     ComponentProps<typeof EntryAttachment>,
@@ -137,7 +135,6 @@ const attachmentProps = {
     container: entry / inline-size;
   }
 
-  /* The attachment, when there is one, 16 under the text. */
   .entry:not(.collapsible) {
     display: flex;
     flex-direction: column;
@@ -145,10 +142,8 @@ const attachmentProps = {
     padding-block: var(--space-3);
   }
 
-  /* Like a list row: the text beside the date column until the row is too
-     narrow for it (436px: the column, its gap and the text's basis), then
-     the date goes above. Nested selectors start with &, which Astro scopes;
-     a bare .text would reach the link card's. */
+  /* Like a list row: the date goes above once the row is narrower than
+     436px (gutter, gap and the text's basis). */
   .entry:not(.collapsible) > .head {
     display: flex;
     flex-wrap: wrap;
@@ -169,8 +164,8 @@ const attachmentProps = {
     transition: opacity var(--dur-quick) var(--ease);
   }
 
-  /* Pressed on a touch screen, a job's row dims at once and comes back over
-     150ms, as a list row does (DESIGN.md §2.9). */
+  /* Pressed on a touch screen, a job's row dims at once and fades back, as a
+     list row does (DESIGN.md §2.9). */
   @media (hover: none), (pointer: coarse) {
     .row-interactive {
       transition: opacity var(--dur-quick) var(--ease-settle);
@@ -239,6 +234,8 @@ const attachmentProps = {
   .subtitle {
     color: var(--text-2);
 
+    /* With no grey line the description follows the title directly, as a
+       post's summary does. */
     & + .description {
       margin-block-start: var(--space-2);
     }
@@ -264,8 +261,6 @@ const attachmentProps = {
     }
   }
 
-  /* With no grey line the description follows the title directly, as a
-     post's summary does. */
   .description {
     display: flex;
     flex-direction: column;
@@ -281,9 +276,9 @@ const attachmentProps = {
       gap: var(--space-2);
     }
 
-    /* A job split by project: each project's line, 8 to its bullets and 16
-       to the next project's line. It keeps the grey of its bullets: the
-       space, the colon and the missing marker make the group. */
+    /* A job split by project: 16 above each project's line, 8 to its
+       bullets. The line keeps the bullets' grey: the space, the colon and
+       the missing marker make the group. */
     :global(ul + p) {
       margin-block-start: calc(var(--space-4) - var(--space-2));
     }
@@ -306,9 +301,8 @@ const attachmentProps = {
     }
   }
 
-  /* An open job: in the text's column, the description 8 under the job
-     title (the head's 12 of padding, pulled up 4), the attachment 16 under
-     the description, and 12 after the last of them. */
+  /* An open job's body, in the text's column; its top margin undoes the
+     head's padding. */
   .body {
     display: flex;
     flex-direction: column;

@@ -1,32 +1,28 @@
-/* ==========================================================================
-   Shared design values (DESIGN.md §2). A value only one component uses lives
-   at the top of that component's styles.
-   --font-sans comes from Astro's Fonts API.
-   ========================================================================== */
+/* Shared design values (DESIGN.md §2). --font-sans comes from Astro's Fonts
+   API. */
 
 :root {
   color-scheme: light dark;
 
-  /* ---- Neutrals ---- */
-  --bg: #ffffff; /* page; also text on accent and --text fills (skip link, play button) · white */
-  --surface: #fafafa; /* previews, code blocks, callouts, table headers · zinc-50 */
-  --control: #f4f4f5; /* buttons, chips, search icon tiles · zinc-100 */
-  --control-hover: #e4e4e7; /* button and chip hover · zinc-200 */
-  --line: #e4e4e7; /* every border and divider · zinc-200 */
-  --line-strong: #d4d4d8; /* hover borders; quote rules, entry bullets, task boxes, figure placeholder; the CV's hairlines · zinc-300 */
-  --text: #18181b; /* titles, names, primary text · zinc-900 */
-  --text-2: #52525c; /* body copy, descriptions, button labels · zinc-600 */
-  --text-3: #71717b; /* dates, metadata, captions; only on bg/surface, never on control · zinc-500 */
+  --bg: #ffffff; /* white */
+  --surface: #fafafa; /* zinc-50 */
+  --control: #f4f4f5; /* zinc-100 */
+  --control-hover: #e4e4e7; /* zinc-200 */
+  --line: #e4e4e7; /* zinc-200 */
+  --line-strong: #d4d4d8; /* zinc-300: the CV's hairlines */
+  --text: #18181b; /* zinc-900 */
+  --text-2: #52525c; /* zinc-600 */
+  --text-3: #71717b; /* zinc-500: only on bg/surface, never on control */
 
-  /* ---- Accent: only for state (current page, selected chip, links in prose) ---- */
+  /* Accent: only for state. */
   --accent: #4f39f6; /* indigo-600 */
-  --tint: #eef2ff; /* indigo-50: selected chip, active search row */
-  --tint-strong: #e0e7ff; /* indigo-100: text selection */
-  --accent-line: #a3b3ff; /* indigo-300: underline under text links */
+  --tint: #eef2ff; /* indigo-50 */
+  --tint-strong: #e0e7ff; /* indigo-100 */
+  --accent-line: #a3b3ff; /* indigo-300 */
 
-  /* ---- Code: minimal accent syntax theme (every colour ≥4.5:1 on --surface).
-     It reuses the colours above; strings and numbers are its own. ---- */
-  --code-literal: #372aac; /* indigo-800: strings, numbers */
+  /* Syntax colours reuse the palette (each ≥4.5:1 on --surface); only
+     literals have their own. */
+  --code-literal: #372aac; /* indigo-800 */
 
   /* Behind the search dialog and the image viewer card. */
   --scrim: rgb(9 9 11 / 0.18);
@@ -36,18 +32,16 @@
   --glass: color-mix(in oklab, var(--bg) 80%, transparent);
   --photo-control-backdrop: blur(4px);
 
-  /* ---- Image viewer on phones: dark in both themes, so never redefined ---- */
+  /* Image viewer on phones: dark in both themes, so never redefined. */
   --viewer-bg: #000000; /* full-screen backdrop */
-  --viewer-text: #f4f4f5; /* zinc-100: caption title, icons, active dot */
-  --viewer-text-2: #9f9fa9; /* zinc-400: caption meta (7.6:1 on black) */
+  --viewer-text: #f4f4f5; /* zinc-100 */
+  --viewer-text-2: #9f9fa9; /* zinc-400 (7.6:1 on black) */
   --viewer-control: rgb(255 255 255 / 0.12); /* round buttons: ×, ‹, › */
   --viewer-dot: rgb(255 255 255 / 0.32); /* inactive position dots */
 
-  /* ---- Logo and photos ---- */
   --logo-shade: #000000; /* folds in the logo mark, drawn at low opacity */
   --photo-brightness: 1; /* photos are dimmed in dark mode */
 
-  /* ---- Typography (DESIGN.md §2.2): sizes in rem, from the design's px / 16 ---- */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --text-display: 2rem; /* 32px, 28px on phones: post titles, the 404 label */
@@ -71,7 +65,6 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* ---- Spacing (DESIGN.md §2.3): eleven steps on the 4px grid ---- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -92,16 +85,15 @@
   --page-start: max(var(--space-6), env(safe-area-inset-left, 0px));
   --page-end: max(var(--space-6), env(safe-area-inset-right, 0px));
 
-  /* ---- Radius ---- */
   --r-sm: 4px; /* key hints, footnote markers, focus ring on text links */
   --r-md: 8px; /* icon tiles, menu and search rows */
   --r-lg: 12px; /* cards, previews, code blocks, menus, search panel */
   --r-full: 999px; /* pills and circles */
 
-  /* ---- Motion: anything that opens or moves takes 250ms; anything that
-     closes or leaves takes 150ms, the same as feedback ---- */
-  --dur-quick: 150ms; /* feedback and leaving: press, hover, colour/opacity, underlines, skip link; old page fading out; viewer and search closing; a row collapsing; a dragged-away photo leaving */
-  --dur-move: 250ms; /* opening and moving: Download CV menu, viewer and search opening, a row expanding, photo slides, the copy buttons' icon swap, page entrance between pages */
+  /* Opening or moving takes --dur-move; closing, leaving and feedback take
+     --dur-quick. */
+  --dur-quick: 150ms;
+  --dur-move: 250ms;
   --ease: ease-out; /* hover and colour changes only */
   /* Everything that enters, leaves or moves. */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -114,21 +106,19 @@
   --dur-arrive: 400ms; /* each block */
   --dur-flash: 2s; /* a footnote marker or a note you arrive at lights up, then fades; a deliberate exception */
 
-  /* ---- Elevation and layers ---- */
   /* Things that float: search dialog, image viewer card, Download CV menu. */
   --shadow-overlay:
     0 1px 2px rgb(9 9 11 / 0.04), 0 16px 48px -12px rgb(9 9 11 / 0.24);
   --z-header: 10;
   --z-skip: 100;
 
-  /* ---- Fixed sizes ---- */
   --column: 688px; /* content column: 640px of text + 24px each side */
   --gutter: 112px; /* date/label column in list rows */
   --control-h: 32px; /* buttons and chips (minimum) */
   --bar-h: 64px; /* header and footer (minimum) */
   --hit-area: 44px; /* touch target on coarse pointers */
   --icon-md: 16px;
-  --icon-sm: 12px; /* inline markers (chevrons, external arrow, footnote back-link), the link card's play icon side by side, the CV's contact icons */
+  --icon-sm: 12px; /* inline markers */
   --row-basis: 300px; /* text column next to the gutter; wraps below it when narrower */
   --nudge: 2px; /* arrows nudging toward where they lead */
   --hairline: 1px;
@@ -164,7 +154,7 @@
     --line-strong: #3f3f46; /* zinc-700 */
     --text: #f4f4f5; /* zinc-100 */
     --text-2: #9f9fa9; /* zinc-400: 7.6:1 on the page, as light's 7.7; zinc-300 read as white beside the titles */
-    --text-3: #85858f; /* zinc-450, our step between zinc-400 and zinc-500: zinc-500 fails on a dark page (4.1:1); this is 5.5:1 on bg, 4.9:1 on surface */
+    --text-3: #85858f; /* zinc-450, our own step: zinc-500 is 4.1:1 on a dark page */
     --accent: #7c86ff; /* indigo-400 */
     --tint: #1e1a4d; /* indigo-950 */
     --tint-strong: #312c85; /* indigo-900 */

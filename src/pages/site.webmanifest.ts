@@ -3,8 +3,6 @@ import { getProfile } from "../lib/content.ts";
 import { routes } from "../lib/routes.ts";
 import { readTokenColours } from "../lib/tokens.ts";
 
-// The web app manifest: the name an installed shortcut shows comes from the
-// profile, like every other place the name appears.
 export const GET: APIRoute = async () => {
   const [{ name }, colour] = await Promise.all([
     getProfile(),

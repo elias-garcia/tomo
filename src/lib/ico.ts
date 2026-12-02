@@ -24,7 +24,6 @@ function entry(size: number, byteLength: number, offset: number): Uint8Array {
   return new Uint8Array(view.buffer);
 }
 
-// Each item with where it starts: after the items before it.
 function withStarts<Item>(
   items: readonly Item[],
   length: (item: Item) => number,

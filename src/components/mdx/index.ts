@@ -12,8 +12,6 @@ import Summary from "./Summary.astro";
 import Table from "./Table.astro";
 import UnorderedList from "./UnorderedList.astro";
 
-// Markdown elements mapped to components, and the components posts can use,
-// for <Content components={mdxComponents} />.
 export const mdxComponents = {
   a: Link,
   h2: Heading,

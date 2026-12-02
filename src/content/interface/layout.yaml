@@ -6,7 +6,7 @@ layout:
   skip: Skip to content
   # The header's navigation, for screen readers.
   navName: Main
-  # The header's logo link; {name} is the profile's name.
+  # The header's logo link, for screen readers.
   homeName: "{name}, home"
   # Read after a link that opens in a new tab, for screen readers.
   newTab: (opens in a new tab)

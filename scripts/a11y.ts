@@ -184,12 +184,9 @@ async function listPages(): Promise<string[]> {
 }
 
 async function check(page: Page, where: string): Promise<void> {
-  // Contrast is only meaningful once animations have finished.
-  // Looping animations never finish, scroll-driven ones (the reading
-  // progress) only at the end of the page, and paused ones (a drawing waiting
-  // to be scrolled into view) only once they're played, so only wait for
-  // timed ones that are running and end; allSettled because a cancelled
-  // animation rejects instead of finishing.
+  // Contrast is only meaningful once animations finish. Wait only for
+  // running, finite, time-based ones: looping, scroll-driven and paused ones
+  // may never finish, and a cancelled one rejects.
   await page.evaluate(() =>
     Promise.allSettled(
       document

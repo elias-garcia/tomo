@@ -7,15 +7,14 @@ import VisuallyHidden from "./VisuallyHidden.astro";
 type Props = {
   label: string;
   name: string;
-  // The icon before the label, until copying swaps it for a check or an ×.
-  icon: "markdown" | "copy";
+  idleIcon: "markdown" | "copy";
   onSurface?: boolean;
   // Copies this URL's text; without it, the text of the [data-copy-text]
   // element inside the closest [data-copy-scope].
   url?: string;
 };
 
-const { label, name, icon, url, onSurface = false } = Astro.props;
+const { label, name, idleIcon, url, onSurface = false } = Astro.props;
 const { copied, copyFailed } = await getPostCopy();
 ---
 
@@ -29,7 +28,7 @@ const { copied, copyFailed } = await getPostCopy();
     data-copy-failed={copyFailed}
   >
     <span class="icons" aria-hidden="true">
-      <Icon name={icon} class="idle" />
+      <Icon name={idleIcon} class="idle" />
       <Icon name="check" class="done" />
       <Icon name="x" class="failed" />
     </span>
@@ -124,10 +123,10 @@ const { copied, copyFailed } = await getPostCopy();
     }
   }
 
-  /* One cell for the three icons, so the button never changes width. They
-     swap with a short crossfade, as transitions so a second click mid-swap
-     reverses smoothly; with reduced motion only the opacity changes.
-     :where() keeps the hidden default below the rules that show an icon. */
+  /* One cell, so the button never changes width. Transitions, so a second
+     click mid-swap reverses smoothly; with reduced motion only the opacity
+     changes. :where() keeps the hidden default below the rules that show an
+     icon. */
   .icons {
     display: inline-grid;
     place-items: center;

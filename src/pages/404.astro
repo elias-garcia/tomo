@@ -80,7 +80,6 @@ const [beforeLink, afterLink] = page.report.split("{link}");
     path !== ""
   ) {
     const address = document.createElement("strong");
-    // A long address may break after any slash.
     for (const [index, part] of path.split("/").entries()) {
       if (index > 0) {
         address.append("/", document.createElement("wbr"));

@@ -101,10 +101,8 @@ a {
   text-decoration: none;
   transition: color var(--dur-quick) var(--ease);
 
-  /* A title that leads somewhere turns the accent on hover and focus
-     (DESIGN.md §3, Links); the other link styles set their own colours. From
-     the keyboard it turns at once. The focus ring follows the radius; a link
-     with its own shape (a button, a card) sets its own. */
+  /* A title link turns the accent (DESIGN.md §3, Links), at once from the
+     keyboard; a link with its own shape sets its own ring radius. */
   &:focus-visible {
     border-radius: var(--r-sm);
     color: var(--accent);
@@ -117,8 +115,6 @@ a {
     }
   }
 }
-
-/* ---- Dialogs: the search and the image viewer (DESIGN.md §2.6) ---- */
 
 dialog {
   max-inline-size: none;
@@ -141,8 +137,6 @@ html:has(dialog:modal) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-
-/* ---- Touch (DESIGN.md §2.9) ---- */
 
 /* Links and controls don't wait for a possible double-tap zoom. */
 :where(a, button, summary, label, [role="button"]) {
@@ -209,8 +203,6 @@ details {
   }
 }
 
-/* ---- Page transitions (DESIGN.md §2.5) ---- */
-
 /* The opt-in is inline in the base layout's <head>, so Chrome finds it before
    this file applies. */
 
@@ -251,7 +243,7 @@ details {
    only fades in, as one piece. */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-arrive] {
-    --arrive-gap: 100ms; /* between one block and the next */
+    --arrive-gap: 100ms;
     --arrive-rise: 12px;
   }
 

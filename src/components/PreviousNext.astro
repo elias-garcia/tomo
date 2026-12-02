@@ -47,7 +47,7 @@ const links = [
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
 
-    /* Side by side from 640px; a card on its own takes the full width. */
+    /* A card on its own takes the full width. */
     @media (width >= 40rem) {
       grid-template-columns: none;
       grid-auto-columns: minmax(0, 1fr);
@@ -92,7 +92,6 @@ const links = [
     }
   }
 
-  /* The chevron sits on the side the card leads to. */
   .next {
     align-items: end;
     text-align: end;
@@ -110,7 +109,6 @@ const links = [
     font-weight: var(--weight-medium);
   }
 
-  /* The nudge is movement, so it goes with reduced motion. */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .chevron {
       transition: translate var(--dur-quick) var(--ease-settle);

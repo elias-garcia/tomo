@@ -36,7 +36,6 @@ function isAccent(name: string): name is Accent {
   return name in colors && !notAccents.has(name);
 }
 
-// Every palette the setting accepts, in the table's order.
 export const accents: readonly Accent[] = Object.keys(colors).filter(isAccent);
 
 type Step = keyof (typeof colors)[Accent];

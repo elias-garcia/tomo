@@ -15,5 +15,5 @@ home:
   # Beside it, when the profile is open to work.
   openToWork: Open to work
   allPosts: All posts
-  # The end of a range of years that hasn't ended.
+  # The end of a date range that hasn't ended.
   present: Now

@@ -8,10 +8,7 @@
     flex-direction: column;
   }
 
-  /* Hovering a row that links or opens quiets every other .row in the list,
-     plain ones included. Entries outside Work (not collapsible) aren't .row,
-     so they and their attachments never fade; an open job's body is part of
-     its row and fades with it. */
+  /* Entries outside Work aren't .row, so they never fade. */
   @media (hover: hover) and (pointer: fine) {
     .list:has(:global(.row-interactive:hover)) :global(.row:not(:hover)) {
       opacity: var(--dim-rest);

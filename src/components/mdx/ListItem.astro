@@ -8,11 +8,9 @@ const task = String(className ?? "")
   .split(" ")
   .includes("task-list-item");
 const content = task ? await Astro.slots.render("default") : "";
-// A task's own text names its checkbox, through a label. A label may only
-// hold inline content, so a task with paragraphs or a nested list names its
-// checkbox in an aria-label instead: the text before its first block, or its
-// first paragraph in a loose list. The rendered HTML is already escaped, so
-// that text can go in an attribute.
+// A label may only hold inline content, so a task with blocks names its
+// checkbox with aria-label (its lead text or first paragraph). Rendered HTML
+// is already escaped, so it can go in an attribute.
 const block =
   /<(?:p|ul|ol|div|pre|blockquote|figure|table|details|h[1-6])[\s>]/;
 const inline = task && !block.test(content);

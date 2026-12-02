@@ -1,17 +1,14 @@
 ---
 import { linkTarget } from "../lib/links.ts";
 
-// A row in the search list. A link goes somewhere; without `href` the row is
-// an action the dialog's script handles (`action`). The icon is the slot.
-// Rows in a <template> start empty: a link row with an empty `href` renders
-// a link without one (an empty `href` isn't a valid one), and the script
-// fills the `data-` parts and the `href`.
+// Without `href`, the row is an action the dialog's script handles. In a
+// <template>, `href=""` renders a link with no address yet; the script fills
+// it and the `data-` parts.
 type Props = {
   title?: string;
   line?: string;
   meta?: string;
   href?: string;
-  // A download's file name.
   download?: string;
   action?: string;
   keywords?: readonly string[];
@@ -69,9 +66,8 @@ const Row = href === undefined ? "div" : "a";
 <style>
   .option {
     --search-row-h: 48px;
-    /* The title and summary lines: the icon, the meta and the hint are
-       centred on them, so a row that wraps further keeps all of them on the
-       title's level. In rem, so it grows with the text. */
+    /* The title and summary's height: the icon, meta and hint centre on it,
+       so they stay level with the title when a row wraps. */
     --search-two-lines: calc(
       (var(--text-body) + var(--text-small)) * var(--leading-tight)
     );
@@ -170,8 +166,6 @@ const Row = href === undefined ? "div" : "a";
     white-space: nowrap;
   }
 
-  /* One line as tall as the title and summary, so each sits centred on
-     them, like the icon. */
   .meta,
   .hint {
     align-self: start;

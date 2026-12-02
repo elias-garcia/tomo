@@ -1,8 +1,5 @@
 name: CI
 
-# Every pull request is checked and, once the checks pass, deployed as a
-# preview. Every push to main (a merged pull request) is checked again and
-# deployed to production.
 on:
   pull_request:
   push:
@@ -58,13 +55,10 @@ jobs:
     # Pull requests from forks can't read the secrets.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    # GitHub records each run as a deployment to this environment, with the
-    # address it deployed to: a pull request shows it with a "View
-    # deployment" button, kept up to date on every push. A preview is the pull
-    # request merged into main, as the checks built it. Pull requests share
-    # `preview`, so a newer one's deploy marks an older one's inactive (the
-    # older preview still works). The name repeats ENVIRONMENT's expression:
-    # this key can't read `env`.
+    # Shows a "View deployment" button on the pull request. Pull requests
+    # share `preview`: a newer deploy marks an older one inactive (it still
+    # works). The name repeats ENVIRONMENT's expression: this key can't read
+    # `env`.
     environment:
       name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
       url: ${{ steps.deploy.outputs.url }}
@@ -92,7 +86,6 @@ jobs:
       - run: vercel pull --yes --environment="$ENVIRONMENT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      # Production builds and deploys with --prod; previews with nothing.
       - run: vercel build ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }}
       - id: deploy
         env:

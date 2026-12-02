@@ -10,10 +10,7 @@ import Icon from "./Icon.astro";
 import NewTabNote from "./NewTabNote.astro";
 import VisuallyHidden from "./VisuallyHidden.astro";
 
-// A card linking to another page, drawn from what that page says about
-// itself when shared (DESIGN.md, Link attachment). An address that was never
-// fetched shows no image and the address as its title. The entry can replace
-// the page's title, image or site name with its own.
+// DESIGN.md, Link attachment.
 type Props = {
   attachment: {
     href: string;
@@ -111,11 +108,8 @@ const video = preview?.type?.startsWith("video") === true;
     }
   }
 
-  /* The size of a photo slot: a third of the text column, less the gaps
-     between slots. The card's own border is added back, so the thumbnail
-     lines up with the photos above it. Without an image, the link icon sits
-     in the same frame, so every card has the same frame. The image is out of
-     the flow, so it fills a stretched frame and never stretches it. */
+  /* A photo slot's width (a third of the column, less gaps, plus the card's
+     border), so it lines up with photos. */
   .thumbnail {
     position: relative;
     display: grid;
@@ -174,7 +168,6 @@ const video = preview?.type?.startsWith("video") === true;
     }
   }
 
-  /* 16 on every side, as in every bordered card. */
   .text {
     display: flex;
     flex-direction: column;
@@ -184,7 +177,6 @@ const video = preview?.type?.startsWith("video") === true;
     padding: var(--space-4);
   }
 
-  /* At most two lines, and an address in it may break anywhere. */
   .title {
     display: -webkit-box;
     overflow: hidden;

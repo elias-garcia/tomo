@@ -235,7 +235,6 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
       text-decoration: none;
     }
 
-    /* On screen, the page as it prints: a sheet on a grey desk. */
     @media screen {
       inline-size: 210mm;
       min-block-size: 297mm;
@@ -256,7 +255,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     flex-direction: column;
   }
 
-  /* The hairlines are the darker --line-strong, which survives an office
+  /* --line-strong, not --line: a hairline has to survive an office
      printer. */
   .identity {
     display: flex;
@@ -291,8 +290,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     color: var(--text-2);
   }
 
-  /* Three columns sized to the addresses, spread to the full width. Each
-     address is written out (what parsers read); the icon only says what it
+  /* Each address is written out for parsers; the icon only says what it
      is. */
   .contact {
     display: grid;
@@ -344,10 +342,9 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     gap: var(--cv-space-24);
   }
 
-  /* The site's date column, scaled for paper. A row never splits across
-     pages: one that doesn't fit moves whole to the next, unless it is a job
-     split by project (below). The date and the title share a baseline, as
-     their line heights differ. */
+  /* A row never splits across pages: one that doesn't fit moves whole to
+     the next, unless it is a job split by project (below). The date and the
+     title share a baseline, as their line heights differ. */
   .row {
     display: grid;
     grid-template-columns: var(--cv-date-column) 1fr;
@@ -432,8 +429,6 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     gap: var(--cv-space-12);
   }
 
-  /* An entry's Markdown body: paragraphs, and a job's bullets. A list never
-     splits across pages. */
   .description {
     display: flex;
     flex-direction: column;

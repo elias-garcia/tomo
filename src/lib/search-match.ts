@@ -1,6 +1,3 @@
-// How the search matches what is typed against a row's text, and which
-// parts of that text it marks. No DOM here: the dialog draws the result.
-
 // Lower case without accents, keeping each character's position in the
 // original text, so a match can be marked where it was typed. The folded
 // text is searched by UTF-16 unit, so every unit gets its character's
