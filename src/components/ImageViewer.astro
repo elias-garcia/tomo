@@ -188,6 +188,15 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
 
     // Decoded ahead, so the first slide to it doesn't stall.
     const loading = new WeakSet<HTMLImageElement>();
+    // The viewer's sizes, so the browser always picks the same file for a
+    // photo and an early request is found in the cache.
+    const requestLarge = (photo: HTMLElement) => {
+      const large = new Image();
+      large.sizes = frame.dataset.sizes ?? "";
+      large.srcset = photo.dataset.viewerSrcset ?? "";
+      large.src = photo.dataset.viewerSrc ?? "";
+      return large;
+    };
     const load = (index: number) => {
       const photo = photos[index];
       const image = images[index];
@@ -195,10 +204,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         return;
       }
       loading.add(image);
-      const large = new Image();
-      large.sizes = image.sizes;
-      large.srcset = photo.dataset.viewerSrcset ?? "";
-      large.src = photo.dataset.viewerSrc ?? "";
+      const large = requestLarge(photo);
       large
         .decode()
         .catch(() => {
@@ -510,9 +516,29 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       photo?.focus({ preventScroll: true, focusVisible: closedByKey });
     });
 
+    // Pointing at a photo with a mouse, or focusing it, starts its full-size
+    // download, so the viewer usually opens sharp, not on the enlarged
+    // thumbnail. Not on touch: a finger lands before the browser knows it's
+    // a swipe through the strip.
+    const requested = new WeakSet<HTMLButtonElement>();
+    const requestEarly = (button: HTMLButtonElement) => {
+      if (!requested.has(button)) {
+        requested.add(button);
+        requestLarge(button);
+      }
+    };
+
     for (const button of document.querySelectorAll<HTMLButtonElement>(
       "[data-viewer-open]",
     )) {
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") {
+          requestEarly(button);
+        }
+      });
+      button.addEventListener("focus", () => {
+        requestEarly(button);
+      });
       button.addEventListener("click", (event) => {
         open(button, { key: isKeyboardClick(event) });
       });
