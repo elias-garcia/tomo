@@ -91,9 +91,8 @@ function description<Content>(entry: {
   return { markdown: (entry.body ?? "").trim(), Content: entry.Content };
 }
 
-// What both CV downloads show, from the collections (DESIGN.md, CV PDF):
-// nothing is written for them. Each download leaves out a section without
-// entries.
+// What both CV downloads show, from the collections: nothing is written for
+// them. Each download leaves out a section without entries.
 export async function getCv() {
   const [copy, cvCopy, profile, work, projects, talks, courses, education] =
     await Promise.all([

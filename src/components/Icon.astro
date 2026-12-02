@@ -24,8 +24,6 @@ import Search from "@tabler/icons-astro/icons/search";
 import World from "@tabler/icons-astro/icons/world";
 import X from "@tabler/icons-astro/icons/x";
 
-// Every icon, under its Tabler name (DESIGN.md §2.7). Decorative: the
-// control or link it sits in carries the name.
 const icons = {
   "arrow-right": ArrowRight,
   "arrow-up-right": ArrowUpRight,
@@ -110,7 +108,7 @@ const Tabler = icons[name];
   }
 
   /* The RSS icon's dot, its first path, is a dot, not a ring. It keeps its
-     stroke: without it the dot is too small for the arcs (DESIGN.md §2.7). */
+     stroke: without it the dot is too small for the arcs. */
   :where(.tabler-icon-rss) :global(path:first-child) {
     fill: currentColor;
   }

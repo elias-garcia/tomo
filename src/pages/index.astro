@@ -68,9 +68,9 @@ const built = {
   teaching: courses.length > 0,
   education: education.length > 0,
 };
-// Arriving (DESIGN.md §2.5): the name block, About, the first section and
-// the second one after another, then everything below as one last step.
-// Each step only exists for what's built, so nothing waits on a gap.
+// Arriving: the name block, About, the first section and the second one after
+// another, then everything below as one last step. Each step only exists for
+// what's built, so nothing waits on a gap.
 const builtSections = Object.entries(built)
   .filter(([, isBuilt]) => isBuilt)
   .map(([section]) => section);

@@ -96,8 +96,8 @@ const Row = href === undefined ? "div" : "a";
       background: var(--tint);
     }
 
-    /* Pressed on a touch screen, a row dims like the page's links, whether
-       it's a link or an action (DESIGN.md §2.9). */
+    /* Pressed on a touch screen, a row dims like the page's links, whether it's
+       a link or an action. */
     @media (hover: none), (pointer: coarse) {
       transition: opacity var(--dur-quick) var(--ease-settle);
 
@@ -195,7 +195,7 @@ const Row = href === undefined ? "div" : "a";
       line-height: var(--leading-tight);
       white-space: normal;
 
-      /* --text-3 is too faint on the tint background (DESIGN.md §2.1). */
+      /* --text-3 is too faint on the tint background. */
       [aria-selected="true"] & {
         color: var(--text-2);
       }
@@ -220,8 +220,8 @@ const Row = href === undefined ? "div" : "a";
     }
   }
 
-  /* Shown only on the selected row, so always on the tint background:
-     --text-3 is too faint there (DESIGN.md §2.1). */
+  /* Shown only on the selected row, so always on the tint background: --text-3
+     is too faint there. */
   .hint {
     inline-size: var(--icon-md);
     color: var(--text-2);

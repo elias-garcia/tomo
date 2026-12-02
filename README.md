@@ -51,8 +51,9 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - `interface/`: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
 - `src/site.config.ts`: site settings.
-- `DESIGN.md`: the design's rules. The design itself is a canvas, linked at the top of that file.
-- `CLAUDE.md`: the engineering rules, with the styling rules in `.claude/rules/styles.md`.
+- The design is a canvas, linked in `CLAUDE.md`: boards for how it looks, notes for how it behaves.
+- `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
+- `CLAUDE.md`: the engineering rules.
 
 ## Editing the profile
 
@@ -63,6 +64,7 @@ Everything about you on the site comes from `profile.yaml`:
 - `about`: About's paragraphs, on Home and in the CV.
 - `skills`: groups of skills, each a `label` and one line of `text`. Only the CV shows them.
 - `contact`: the links on Home and in the CV. Search uses the email one, so keep a `mailto:` link.
+- The interface's templates fill in `{name}` themselves, like the page title (`pageTitle` in `interface/layout.yaml`) and the CV's file name (`file` in `interface/cv.yaml`): change their wording, never type the name in.
 
 Use straight apostrophes (`'`) here and in Home's entries: the CV prints them, and the build fails if a curly one reaches the PDF, where it reads as a different character.
 

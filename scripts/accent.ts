@@ -3,9 +3,9 @@ import { accents, accentValues, type AccentValue } from "../src/lib/accent.ts";
 import { colourIn, themeBlocks, tokensPath } from "../src/lib/tokens.ts";
 import { site } from "../src/site.config.ts";
 
-// Writes the accent palette's values (site.config.ts, DESIGN.md §2.1) into
-// tokens.css, in the light and the dark block. Runs before every build, so
-// the file can't keep an accent the setting no longer names.
+// Writes the accent palette's values (site.config.ts) into tokens.css, in the
+// light and the dark block. Runs before every build, so the file can't keep an
+// accent the setting no longer names.
 
 // Each token's line is `--token: #hex; /* palette-step…`: the value and the
 // palette and step in its comment change, the rest of the comment stays.

@@ -6,9 +6,9 @@ import { getImage } from "astro:assets";
 import { getCv } from "../../../lib/cv.ts";
 import "../../../styles/tokens.css";
 
-// The page the CV PDF is printed from (DESIGN.md, CV PDF). A rest route, so
-// the site's build leaves it out: it's only built in `npm run dev` and while
-// the CV is printed (`--mode cv`, scripts/cv-pdf.ts).
+// The page the CV PDF is printed from. A rest route, so the site's build leaves
+// it out: it's only built in `npm run dev` and while the CV is printed
+// (`--mode cv`, scripts/cv-pdf.ts).
 export const getStaticPaths = (() =>
   import.meta.env.DEV || import.meta.env.MODE === "cv"
     ? [{ params: { index: undefined } }]
@@ -135,7 +135,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
               {cv.skills.groups.map(({ label, text }) => (
                 <li class="row">
                   <p class="date">{label}</p>
-                  {/* A list of keywords, so no full stop (DESIGN.md, CV PDF); /cv.md keeps the line as written. */}
+                  {/* A list of keywords, so no full stop; /cv.md keeps the line as written. */}
                   <p>{text.replace(/\.$/, "")}</p>
                 </li>
               ))}
@@ -182,10 +182,9 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     background: var(--bg);
   }
 
-  /* The CV is only ever a sheet of A4, so its sizes are in pt and mm. 10pt
-     here stands for the site's 16px, so its spacing steps are the site's
-     times 0.625 (DESIGN.md, CV PDF, Spacing and line heights). Each break is
-     bigger than the one inside it. */
+  /* The CV is only ever a sheet of A4, so its sizes are in pt and mm. 10pt here
+     stands for the site's 16px, so its spacing steps are the site's times
+     0.625. Each break is bigger than the one inside it. */
   .cv {
     --cv-margin-block: 16mm;
     --cv-margin-inline: 18mm;

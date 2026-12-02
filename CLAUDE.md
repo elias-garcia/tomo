@@ -4,16 +4,27 @@ A personal site: Home (a CV) and a blog (Writing). The author's name, domain and
 
 ## Sources of truth
 
-- `DESIGN.md`: the design's rules. Read the relevant section before any UI work. The design itself is the canvas linked in its intro: read a board to see a page, and rebuild it as components, never paste its markup.
+- **The canvas** is the design: https://claude.ai/artifact/SRsF7j7jC3ZwBJ9Fn8Q9z5. Its boards show how every page and component looks, in both themes and at each width; the notes beside them say how things behave and why. Before any UI work, read the board and its notes, and take sizes from the board.
 - `src/styles/tokens.css`: the shared design values.
+- `.claude/rules/`: the rules for one kind of work each (styles, accessibility, content, page metadata, the CV). They load with the files they cover.
 - The `modern-web-guidance` skill: general web platform practice. This file does not repeat it.
 - The Astro docs, through the `astro-docs` MCP server. Check them before using an Astro API.
 
-`DESIGN.md` wins on design, this file wins on engineering, and both win over the skill. When anything is ambiguous or missing, ask; never assume.
+The canvas wins on design, this file and the rules win on engineering, and all of them win over the skill. When anything is ambiguous or missing, ask; never assume.
 
-Markup follows the HTML specification, even where a board on the canvas does something else: keep the design's look, not its markup.
+Rebuild a board as components; never paste its markup. Markup follows the HTML specification, even where a board does something else: keep the design's look, not its markup.
 
 Newer web features are fine as progressive enhancement. The site must work without them. No polyfills.
+
+## Design principles
+
+For anything the canvas doesn't show yet:
+
+- **One column, quiet by default.** Grey for context, near-black for the thing itself. No cards unless the content is something you can open.
+- **One of each.** Each job has exactly one component. Search for an existing component, layout, utility or style before writing one; something new joins the canvas's components first, never as an inline variant.
+- **The accent means state:** the current page, the selected chip, links inside text, the title you're pointing at. Buttons stay neutral.
+- **A link only goes somewhere.** A row or card is a link only if it has a real destination; otherwise it is plain and not interactive.
+- **Accessible and semantic first.** Real HTML elements and a keyboard path for everything.
 
 ## Verify before finishing
 
@@ -27,10 +38,9 @@ Newer web features are fine as progressive enhancement. The site must work witho
 
 - Quality over speed. Choose the solution a careful senior engineer would approve in review. No shortcuts.
 - No speculative design. Build for current requirements only: no abstractions, configuration or extension points "for later".
-- Reuse before creating. Search for an existing component, layout, utility or style before writing a new one.
 - No workarounds. Never use type assertions (`as X`; `as const` is fine), `!`, `any`, `@ts-ignore`, `@ts-expect-error` or `eslint-disable`, and never relax `tsconfig.json` or the ESLint config to make code pass. If blocked, stop and report.
 - Functional only: no classes, no `this`. Use `type`, never `interface`.
-- Code says what; comments say why. Comment only what the code can't show, and keep comments true. Descriptive names, no abbreviations, no `_` prefixes.
+- Code says what; comments say why. Comment only what is specific to that place and the code can't show; a reason that applies more widely is a rule in `.claude/rules/`. Keep comments true. Descriptive names, no abbreviations, no `_` prefixes.
 - No `.js`, `.cjs` or `.mjs` files. TypeScript where supported, otherwise JSON or YAML.
 - Everything in English: code, UI text, commits, docs.
 
@@ -46,13 +56,11 @@ Newer web features are fine as progressive enhancement. The site must work witho
 - Images go through `astro:assets`. Dates, units and other locale-dependent values are formatted with `Intl`.
 - No trailing slash. Build the addresses of pages and generated files with `routes` (`src/lib/routes.ts`), never by hand.
 - Every page sets its `<title>`, description, canonical address and share data through the base layout.
-- Styles: tokens only, in each component's scoped `<style>`. The rules are in `.claude/rules/styles.md`.
 - The accent's five tokens in `tokens.css` are written by `npm run generate:accent` from the `accent` setting, and the favicon and app icons are drawn from them: change the setting, never those values.
 
 ## Content
 
 - `src/content/` is the single source of content, the interface's text included (in `src/content/interface/`). Never hardcode copy in a component or duplicate it in another file.
-- Copy is stored as whole phrases with placeholders, never as fragments. Symbols, typographic marks and code keywords aren't copy.
 - Never hardcode the profile: the name, role, location and contact links come from `profile.yaml` everywhere.
 - Never store what can be derived, like topic counts or reading time.
 - The design doesn't specify content: every name, date, text and count on the canvas is an example. Match structure and styling, never the words. A design change never edits `src/content/`.

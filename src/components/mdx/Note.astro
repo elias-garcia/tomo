@@ -1,8 +1,8 @@
 ---
 import { getPostCopy } from "../../lib/content.ts";
 
-// Without a name, an aside inside a post isn't a landmark (DESIGN.md §6):
-// the visible label is what screen readers read.
+// Without a name, an aside inside a post isn't a landmark: the visible label is
+// what screen readers read.
 const { callout } = await getPostCopy();
 ---
 

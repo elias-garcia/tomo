@@ -3,10 +3,9 @@ import satori from "satori";
 import sharp from "sharp";
 import { readTokenColours } from "./tokens.ts";
 
-// Share images (DESIGN.md, Share images): 1200×630 pictures, always in the
-// dark theme, rendered at build time. Sizes are the design's own, in pixels
-// of the picture. File paths are relative to the project root, where Astro
-// runs: bundling moves this module.
+// Share images: 1200×630 pictures, always in the dark theme, rendered at build
+// time. Sizes are the design's own, in pixels of the picture. File paths are
+// relative to the project root, where Astro runs: bundling moves this module.
 
 export const shareImageSize = { width: 1200, height: 630 } as const;
 
@@ -174,9 +173,8 @@ export async function renderSiteImage(options: {
     .jpeg()
     .toBuffer();
   return render(async (fontData, colour) => {
-    // The photo is as tall as the text beside it (DESIGN.md, Share images).
-    // The long size's width leaves room for the tallest photo, beside two
-    // lines.
+    // The photo is as tall as the text beside it. The long size's width leaves
+    // room for the tallest photo, beside two lines.
     const twoLinePhoto =
       2 * headingSize.long * headingLineHeight +
       nameToRole +

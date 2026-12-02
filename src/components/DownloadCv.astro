@@ -49,7 +49,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     };
 
     // Opened or closed from the keyboard, the menu and its chevron change at
-    // once (DESIGN.md §2.5).
+    // once.
     const noteKeyboard = (fromKeyboard: boolean) => {
       menu.toggleAttribute("data-keyboard", fromKeyboard);
     };
@@ -190,7 +190,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
   .chevron {
     margin-inline-end: calc(-1 * var(--space-1));
 
-    /* It turns with the menu, and back more quickly (DESIGN.md §2.5). */
+    /* It turns with the menu, and back more quickly. */
     --chevron-duration: var(--dur-quick);
 
     :global([data-cv-button]:has(+ [data-cv-formats]:popover-open)) & {
@@ -235,9 +235,9 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
       flex-direction: column;
     }
 
-    /* It grows from its button as it opens, and closes at once (DESIGN.md
-       §2.5). A transition rather than keyframes, so a quick reopen carries
-       on from where it is. With reduced motion it only fades. */
+    /* It grows from its button as it opens, and closes at once. A transition
+       rather than keyframes, so a quick reopen carries on from where it is.
+       With reduced motion it only fades. */
     &:popover-open {
       display: flex;
       flex-direction: column;
@@ -297,7 +297,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     }
 
     /* Pressed on a touch screen, a format dims and fades back like a search
-       row (DESIGN.md §2.9). */
+       row. */
     @media (hover: none), (pointer: coarse) {
       transition: opacity var(--dur-quick) var(--ease-settle);
 
@@ -350,7 +350,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     line-height: var(--leading-normal);
     font-variant-numeric: tabular-nums;
 
-    /* --text-3 is too faint on the tint background (DESIGN.md §2.1). */
+    /* --text-3 is too faint on the tint background. */
     .format:focus-visible & {
       color: var(--text-2);
     }
@@ -362,7 +362,7 @@ const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
     }
   }
 
-  /* 12px text takes 1.5 (DESIGN.md §2.2, Micro). */
+  /* 12px text takes 1.5. */
   .description {
     color: var(--text-2);
     font-size: var(--text-micro);

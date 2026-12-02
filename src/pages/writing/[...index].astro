@@ -6,8 +6,8 @@ import type { GetStaticPaths } from "astro";
 import { getPages, getPosts } from "../../lib/content.ts";
 import { hasWriting } from "../../lib/sections.ts";
 
-// A rest route, so the page can be left out: it's built only while there
-// are published posts (DESIGN.md §8).
+// A rest route, so the page can be left out: it's built only while there are
+// published posts.
 export const getStaticPaths = (() =>
   hasWriting
     ? [{ params: { index: undefined } }]
