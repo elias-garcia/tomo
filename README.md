@@ -61,6 +61,7 @@ Everything about you on the site comes from `profile.yaml`:
 
 - `name`, `role`, `city`, `country` (a two-letter code, like `PT`) and `timezone`.
 - `openToWork`: shows "Open to work" on Home.
+- `description`: one sentence about you, for Home in search results and link previews. Keep it under about 155 characters, where search results cut it. It repeats About's years, so update both together.
 - `about`: About's paragraphs, on Home and in the CV.
 - `skills`: groups of skills, each a `label` and one line of `text`. Only the CV shows them.
 - `contact`: the links on Home and in the CV. Search uses the email one, so keep a `mailto:` link.
@@ -114,7 +115,7 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 - `prose.mdx` is a draft with every element a post can use: open `/writing/prose` in `npm run dev`.
 - Topics aren't case sensitive.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
-- Writing appears in the header and on Home with the first published post.
+- Writing appears in the header and on Home with the first published post. Then replace the last sentence of the profile's `description` with "Now I write about AI and software engineering."
 
 ## Site settings
 

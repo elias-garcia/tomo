@@ -10,6 +10,7 @@ paths:
 
 - **The page's own words lead the title, then the site** ("{page} · {name}"): people scan the start of a title and tabs cut the end. Home is the name alone; a topic page is "{topic} · Writing · {name}". The template is `pageTitle` in the content.
 - **The share title (`og:title`) is the page's title alone:** platforms show the site's name themselves.
+- **Home's description is the profile's `description`,** one sentence: About is too long for search results, which cut at about 155 characters, and shares, which cut a little later.
 - **A post's description is used everywhere a summary is needed:** the meta description, the share image, the RSS summary and the search row. Never write a second summary.
 - **One share image for the site and one per post,** made at build time, always in the dark theme. Nothing time-sensitive on them: platforms keep them for weeks.
 - **A share image's alt text is the text it shows,** from a template in the content.

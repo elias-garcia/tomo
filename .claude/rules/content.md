@@ -10,7 +10,7 @@ paths:
 
 # Content
 
-- **Content is never restricted; the layout copes.** Never add a length limit to a field. A post's `description` and a job's `place` are required; every other descriptive field is optional, and the layout closes up without it.
+- **Content is never restricted; the layout copes.** Never add a length limit to a field. A post's `description`, the profile's `description` and a job's `place` are required; every other descriptive field is optional, and the layout closes up without it.
 - **Build only what has content.** There are no empty states: a section with no entries isn't built, its heading included.
 - **Writing exists while there is a published post** (drafts count only in `npm run dev`). Without it, nothing that points to it is built: its Home section, its nav item, its index, topic and post pages, its search group and suggestions, and the Subscribe link.
 - **Copy is stored as whole phrases with placeholders, never as fragments.** Symbols, typographic marks and code keywords aren't copy.
