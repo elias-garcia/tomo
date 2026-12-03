@@ -11,13 +11,24 @@ export const shareImageSize = { width: 1200, height: 630 } as const;
 
 const padding = 80;
 const contentWidth = shareImageSize.width - 2 * padding;
-const photoGap = 40;
-const nameToRole = 8;
-const titleToDescription = 24;
-const headingSize = { regular: 84, long: 68 } as const;
 const headingLineHeight = 1.1;
-const secondarySize = 44;
 const secondaryLineHeight = 1.35;
+
+// The site's card is larger: LinkedIn shows it at 128×72.
+const site = {
+  heading: { regular: 116, long: 92 },
+  secondary: 56,
+  photoGap: 48,
+  nameToRole: 8,
+} as const;
+const post = {
+  heading: { regular: 84, long: 68 },
+  secondary: 44,
+  titleToDescription: 24,
+} as const;
+
+// A value for each heading size: the regular one and the long one.
+type PerSize = { regular: number; long: number };
 
 type Style = Record<string, string | number>;
 type SatoriElement = {
@@ -65,10 +76,9 @@ function headingStyle(fontSize: number): Style {
   };
 }
 
-const secondaryStyle: Style = {
-  fontSize: secondarySize,
-  lineHeight: secondaryLineHeight,
-};
+function secondaryStyle(fontSize: number, colour: string): Style {
+  return { fontSize, lineHeight: secondaryLineHeight, color: colour };
+}
 
 // At most `lines` lines, ending in an ellipsis. The bottom padding, taken
 // back by the margin, keeps a clamp from clipping the letters that hang
@@ -117,25 +127,52 @@ async function lineCount(
   return Math.round(height / (fontSize * headingLineHeight));
 }
 
-// A heading too long for `regularLines` at the regular size steps down to
-// the long size, where it may take `longLines`.
+// The fewest lines `text` fits in at `fontSize`, up to `maxLines`, where the
+// room for it may depend on how many lines it takes (a photo beside it grows
+// with them). Past `maxLines`, it reports `maxLines` lines and doesn't fit.
+async function fewestLines(
+  text: string,
+  fontSize: number,
+  width: (lines: number) => number,
+  maxLines: number,
+  fontData: Fonts,
+): Promise<{ lines: number; fits: boolean }> {
+  for (let lines = 1; lines <= maxLines; lines += 1) {
+    const taken = await lineCount(text, fontSize, width(lines), fontData);
+    if (taken <= lines) {
+      return { lines: taken, fits: true };
+    }
+  }
+  return { lines: maxLines, fits: false };
+}
+
+// A heading too long for `lines.regular` at the regular size steps down to
+// the long size, where it may take `lines.long`.
 async function fitHeading(
   text: string,
-  width: { regular: number; long: number },
-  lines: { regular: number; long: number },
+  size: PerSize,
+  width: (fontSize: number, lines: number) => number,
+  lines: PerSize,
   fontData: Fonts,
 ): Promise<{ fontSize: number; lines: number }> {
-  const regular = await lineCount(
+  const regular = await fewestLines(
     text,
-    headingSize.regular,
-    width.regular,
+    size.regular,
+    (count) => width(size.regular, count),
+    lines.regular,
     fontData,
   );
-  if (regular <= lines.regular) {
-    return { fontSize: headingSize.regular, lines: regular };
+  if (regular.fits) {
+    return { fontSize: size.regular, lines: regular.lines };
   }
-  const long = await lineCount(text, headingSize.long, width.long, fontData);
-  return { fontSize: headingSize.long, lines: Math.min(long, lines.long) };
+  const long = await fewestLines(
+    text,
+    size.long,
+    (count) => width(size.long, count),
+    lines.long,
+    fontData,
+  );
+  return { fontSize: size.long, lines: long.lines };
 }
 
 type Colour = Awaited<ReturnType<typeof readTokenColours>>;
@@ -149,6 +186,7 @@ async function render(
     {
       display: "flex",
       alignItems: "center",
+      justifyContent: "center",
       boxSizing: "border-box",
       width: shareImageSize.width,
       height: shareImageSize.height,
@@ -169,36 +207,33 @@ export async function renderSiteImage(options: {
   role: string;
 }): Promise<Buffer> {
   const portrait = await sharp(await readFile("src/assets/avatar.jpg"))
-    .resize(432, 432)
+    .resize(572, 572)
     .jpeg()
     .toBuffer();
+  // The photo is as tall as the text beside it, whatever size and number of
+  // lines the name ends up with.
+  const photoBeside = (fontSize: number, lines: number) =>
+    Math.round(
+      lines * fontSize * headingLineHeight +
+        site.nameToRole +
+        site.secondary * secondaryLineHeight,
+    );
   return render(async (fontData, colour) => {
-    // The photo is as tall as the text beside it. The long size's width leaves
-    // room for the tallest photo, beside two lines.
-    const twoLinePhoto =
-      2 * headingSize.long * headingLineHeight +
-      nameToRole +
-      secondarySize * secondaryLineHeight;
     const name = await fitHeading(
       options.name,
-      {
-        regular: contentWidth - photoGap - 160,
-        long: contentWidth - photoGap - Math.round(twoLinePhoto),
-      },
+      site.heading,
+      (fontSize, lines) =>
+        contentWidth - site.photoGap - photoBeside(fontSize, lines),
       { regular: 1, long: 2 },
       fontData,
     );
-    const photo = Math.round(
-      name.lines * name.fontSize * headingLineHeight +
-        nameToRole +
-        secondarySize * secondaryLineHeight,
-    );
+    const photo = photoBeside(name.fontSize, name.lines);
     return element(
       "div",
       {
         display: "flex",
         alignItems: "center",
-        gap: photoGap,
+        gap: site.photoGap,
         maxWidth: "100%",
       },
       {
@@ -218,13 +253,13 @@ export async function renderSiteImage(options: {
         {
           display: "flex",
           flexDirection: "column",
-          gap: nameToRole,
+          gap: site.nameToRole,
           minWidth: 0,
         },
         clamped(options.name, headingStyle(name.fontSize), name.lines),
         clamped(
           options.role,
-          { ...secondaryStyle, color: colour("dark", "text-2") },
+          secondaryStyle(site.secondary, colour("dark", "text-2")),
           1,
         ),
       ),
@@ -239,7 +274,8 @@ export async function renderPostImage(options: {
   return render(async (fontData, colour) => {
     const title = await fitHeading(
       options.title,
-      { regular: contentWidth, long: contentWidth },
+      post.heading,
+      () => contentWidth,
       { regular: 2, long: 3 },
       fontData,
     );
@@ -248,7 +284,7 @@ export async function renderPostImage(options: {
       {
         display: "flex",
         flexDirection: "column",
-        gap: titleToDescription,
+        gap: post.titleToDescription,
         width: contentWidth,
       },
       clamped(
@@ -258,7 +294,7 @@ export async function renderPostImage(options: {
       ),
       clamped(
         options.description,
-        { ...secondaryStyle, color: colour("dark", "text-2") },
+        secondaryStyle(post.secondary, colour("dark", "text-2")),
         2,
       ),
     );
