@@ -22,7 +22,12 @@ if (email === undefined) {
 const [beforeLink, afterLink] = page.report.split("{link}");
 ---
 
-<BaseLayout title={page.title} description={page.intro} lastArrivalStep={1}>
+<BaseLayout
+  title={page.title}
+  description={page.intro}
+  lastArrivalStep={1}
+  searchable={false}
+>
   <div class="not-found">
     <PageIntro label={page.label} title={page.title}>
       <span slot="intro" data-missing-address={page.introWithAddress}>

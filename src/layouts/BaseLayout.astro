@@ -25,6 +25,9 @@ type Props = {
   article?: { published: string };
   // The page's last step in the arrival cascade: the footer arrives with it.
   lastArrivalStep: number;
+  // Off for a page search engines shouldn't list, which then has no address
+  // of its own: the 404 page, served at every missing address.
+  searchable?: boolean;
 };
 
 const {
@@ -34,6 +37,7 @@ const {
   shareImage: pageShareImage,
   article,
   lastArrivalStep,
+  searchable = true,
 } = Astro.props;
 const [profile, layout, feedTitle, colour] = await Promise.all([
   getProfile(),
@@ -91,7 +95,11 @@ const shareImage = pageShareImage ?? {
     <link rel="expect" href="#footer" blocking="render" />
     <title>{documentTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {searchable ? (
+      <link rel="canonical" href={canonical} />
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
 
     <meta property="og:type" content={article ? "article" : "website"} />
     {article && (
@@ -101,7 +109,7 @@ const shareImage = pageShareImage ?? {
     {/* Social cards show the site's name on their own, so they get the page's title alone. */}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {searchable && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={new URL(shareImage.path, siteUrl)} />
     <meta property="og:image:type" content="image/png" />
