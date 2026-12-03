@@ -10,6 +10,7 @@ export const routes = {
   shareImage: "/share/site.png",
   avatar: "/avatar.jpg",
   sitemap: "/sitemap-index.xml",
+  securityTxt: "/.well-known/security.txt",
   manifest: "/site.webmanifest",
   faviconSvg: "/favicon.svg",
   faviconIco: "/favicon.ico",
