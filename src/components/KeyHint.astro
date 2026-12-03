@@ -1,10 +1,17 @@
 ---
+import type { ComponentProps } from "astro/types";
+import Icon from "./Icon.astro";
+
 // Hidden from screen readers: the controls it belongs to say what the key
-// does.
+// does. A key is its text ("esc") or, for an arrow or Enter, an icon: Inter's
+// web subsets have no ← → ↵, which other fonts draw long and thin.
+type Props = { icon?: ComponentProps<typeof Icon>["name"] };
+
+const { icon } = Astro.props;
 ---
 
 <kbd class="key" aria-hidden="true">
-  <slot />
+  {icon === undefined ? <slot /> : <Icon name={icon} size="sm" />}
 </kbd>
 
 <style>

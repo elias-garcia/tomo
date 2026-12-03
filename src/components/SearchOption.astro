@@ -1,5 +1,6 @@
 ---
 import { linkTarget } from "../lib/links.ts";
+import Icon from "./Icon.astro";
 
 // Without `href`, the row is an action the dialog's script handles. In a
 // <template>, `href=""` renders a link with no address yet (an empty `href`
@@ -60,7 +61,7 @@ const Row = href === undefined ? "div" : "a";
     {meta}
   </span>
   <span class:list={["hint", { more }]} aria-hidden="true">
-    {more ? "›" : "↵"}
+    {more ? "›" : <Icon name="corner-down-left" size="sm" />}
   </span>
 </Row>
 
@@ -232,9 +233,19 @@ const Row = href === undefined ? "div" : "a";
       opacity: 1;
     }
 
-    /* ↵ points at a key a touch screen doesn't have, and with large text
-       the row needs the room; › still says a row opens more. */
+    /* The Enter icon centres on the title and summary by layout, as the tile
+       does: line-height centres only text. */
     &:not(.more) {
+      display: flex;
+      align-items: center;
+      block-size: var(--search-two-lines);
+
+      .option:has(.line:empty) & {
+        block-size: auto;
+      }
+
+      /* Enter is a key a touch screen doesn't have, and with large text
+         the row needs the room; › still says a row opens more. */
       @media (width < 30em), (hover: none), (pointer: coarse) {
         display: none;
       }
