@@ -8,6 +8,7 @@ export const routes = {
   cvMarkdown: "/cv.md",
   cvPrint: "/cv/print",
   shareImage: "/share/site.png",
+  avatar: "/avatar.jpg",
   sitemap: "/sitemap-index.xml",
   manifest: "/site.webmanifest",
   faviconSvg: "/favicon.svg",
