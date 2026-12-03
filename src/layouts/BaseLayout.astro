@@ -3,9 +3,15 @@ import { Font } from "astro:assets";
 import Analytics from "../components/Analytics.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import InlineCode from "../components/InlineCode.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SkipLink from "../components/SkipLink.astro";
 import { getFeedTitle, getLayoutCopy, getProfile } from "../lib/content.ts";
+import {
+  arrivalScript,
+  searchShortcutScript,
+  viewTransitionStyle,
+} from "../lib/inline-code.ts";
 import { readTokenColours } from "../lib/tokens.ts";
 import { formatCountry } from "../lib/format.ts";
 import { requireSite, toPath } from "../lib/navigation.ts";
@@ -79,16 +85,7 @@ const shareImage = pageShareImage ?? {
     <meta name="color-scheme" content="light dark" />
     <!-- Text follows the reader's system text size. -->
     <meta name="text-scale" content="scale" />
-    <!-- The page transition's opt-in is inline, ahead of the stylesheets:
-         Chrome looks for it on the new page before a linked stylesheet applies,
-         and skips the transition when it isn't there yet. -->
-    <style is:inline>
-      @media (prefers-reduced-motion: no-preference) {
-        @view-transition {
-          navigation: auto;
-        }
-      }
-    </style>
+    <InlineCode style={viewTransitionStyle} />
     <!-- The first render, and with it a page transition, waits until the
          content is parsed: the block lifts at the footer's opening tag, which
          follows the content. -->
@@ -148,45 +145,8 @@ const shareImage = pageShareImage ?? {
     />
 
     <Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
-    {site.search && <script is:inline>
-      // The search shortcut is ⌘K on Apple's systems and Ctrl K elsewhere;
-      // set before the first render so the header button doesn't change.
-      // No API says which modifier a keyboard has, so the system is read
-      // from the user agent: every browser keeps it there.
-      if (!/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
-        document.documentElement.dataset.shortcut = "other";
-      }
-    </script>}
-    <script is:inline>
-      // Arriving at the site (from another site, typed, or reloaded), the
-      // page's blocks settle in one after another; coming from one of its
-      // pages, it arrives as one piece. Set before the first render, so nothing
-      // shows before its turn.
-      {
-        const activation = window.navigation?.activation;
-        const [timing] = performance.getEntriesByType("navigation");
-        const type =
-          activation?.navigationType ??
-          (timing instanceof PerformanceNavigationTiming
-            ? timing.type
-            : undefined);
-        // Back and forward keep the referrer of the entry's first load, not
-        // the page just left: the history says where the visitor came
-        // from. Without the Navigation API, they arrive as one piece.
-        const arriving =
-          type === "reload"
-            ? true
-            : type === "traverse"
-              ? activation.from === null
-              : type === "back_forward"
-                ? false
-                : document.referrer === "" ||
-                  new URL(document.referrer).origin !== location.origin;
-        if (arriving) {
-          document.documentElement.dataset.arrive = "";
-        }
-      }
-    </script>
+    {site.search && <InlineCode script={searchShortcutScript} />}
+    <InlineCode script={arrivalScript} />
     <slot name="head" />
     {onVercel && <Analytics />}
   </head>
