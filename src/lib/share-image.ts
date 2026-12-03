@@ -199,7 +199,11 @@ async function render(
     await content(fontData, colour),
   );
   const svg = await satori(frame, { ...shareImageSize, fonts: fontData });
-  return sharp(Buffer.from(svg)).png().toBuffer();
+  // Opaque, so the picture carries no alpha channel it doesn't use.
+  return sharp(Buffer.from(svg))
+    .flatten({ background: colour("dark", "bg") })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
 }
 
 export async function renderSiteImage(options: {
