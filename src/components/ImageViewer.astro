@@ -97,7 +97,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
 
   <div class="footer">
     <KeyHintGroup
-      keys={["←", "→"]}
+      keys={[{ icon: "arrow-left" }, { icon: "arrow-right" }]}
       label={layout.hints.move}
       data-viewer-several
     />

@@ -1,11 +1,12 @@
 ---
-import type { HTMLAttributes } from "astro/types";
+import type { ComponentProps, HTMLAttributes } from "astro/types";
 import KeyHint from "./KeyHint.astro";
 
-// Keys that work together, then what they do: "↑ ↓ to move". Hidden from
-// screen readers, like the keys: the controls say what they do.
+// Keys that work together, then what they do: the up and down arrows, "to
+// move". Hidden from screen readers, like the keys: the controls say what they
+// do. A key is its text, or an icon.
 type Props = HTMLAttributes<"span"> & {
-  keys: readonly string[];
+  keys: readonly (string | Required<ComponentProps<typeof KeyHint>>)[];
   label: string;
 };
 
@@ -14,9 +15,13 @@ const { keys, label, ...attributes } = Astro.props;
 
 <span class="hint" aria-hidden="true" {...attributes}>
   <span class="keys">
-    {keys.map((key) => (
-      <KeyHint>{key}</KeyHint>
-    ))}
+    {keys.map((key) =>
+      typeof key === "string" ? (
+        <KeyHint>{key}</KeyHint>
+      ) : (
+        <KeyHint icon={key.icon} />
+      ),
+    )}
   </span>
   {label}
 </span>

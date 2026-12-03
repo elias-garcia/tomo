@@ -227,8 +227,14 @@ const noResults = {
 
   <div class="footer">
     <span class="key-hints">
-      <KeyHintGroup keys={["↑", "↓"]} label={layout.hints.move} />
-      <KeyHintGroup keys={["↵"]} label={copy.hints.open} />
+      <KeyHintGroup
+        keys={[{ icon: "arrow-up" }, { icon: "arrow-down" }]}
+        label={layout.hints.move}
+      />
+      <KeyHintGroup
+        keys={[{ icon: "corner-down-left" }]}
+        label={copy.hints.open}
+      />
       <KeyHintGroup
         keys={[layout.hints.escape]}
         label={copy.hints.back}
