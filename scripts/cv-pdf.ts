@@ -66,7 +66,13 @@ try {
   await build({ mode: "cv", outDir, logLevel: "warn" });
   const server = await preview({ outDir, logLevel: "warn" });
   try {
-    const browser = await chromium.launch({ channel: "chrome" });
+    // Chrome writes its user agent into the PDF as the Creator: given one at
+    // launch, the field names the program rather than the machine. A page's
+    // own user agent doesn't reach the PDF.
+    const browser = await chromium.launch({
+      channel: "chrome",
+      args: ["--user-agent=Google Chrome"],
+    });
     try {
       const page = await browser.newPage();
       await page.emulateMedia({ media: "print", colorScheme: "light" });
