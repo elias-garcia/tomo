@@ -150,8 +150,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
 <style>
   /* Static instances of the site's font at its text optical size: Chrome
      embeds a variable font in a PDF as Type 3 (Inter's .otf files too),
-     which some parsers read badly. These .ttf files embed as TrueType, and
-     they include the "→" the web subset may not. */
+     which some parsers read badly. These .ttf files embed as TrueType. */
   @font-face {
     font-family: "Inter Static";
     src: url("../../../assets/fonts/Inter-Regular.ttf") format("truetype");
