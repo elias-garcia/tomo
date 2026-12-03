@@ -33,6 +33,8 @@ const profile = defineCollection({
     country: z.string().regex(/^[A-Z]{2}$/),
     timezone: z.string(),
     openToWork: z.boolean(),
+    // Home's description: About is too long for search results and shares.
+    description: z.string().min(1),
     about: z.array(z.string()),
     // On the CV only.
     skills: z

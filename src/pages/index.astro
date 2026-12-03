@@ -55,7 +55,6 @@ const [
   getCourses().then(withDescriptions),
   getEducation().then(withDescriptions),
 ]);
-const [description = profile.role] = profile.about;
 const siteUrl = requireSite(Astro.site, "structured data");
 const portrait = await getImage({ src: avatar, width: 400 });
 const websiteData = website(profile, siteUrl);
@@ -93,7 +92,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
 
 <BaseLayout
   title={profile.name}
-  description={description}
+  description={profile.description}
   lastArrivalStep={lastArrivalStep}
 >
   <StructuredData slot="head" data={websiteData} />
