@@ -1,27 +1,26 @@
-layout:
-  # Every page's browser title but Home's, which is the name alone.
-  pageTitle: "{page} · {name}"
-  # The share images, described: the text each one shows.
-  shareAlt: "{name}, {role}"
-  postShareAlt: "{title}: {description}"
-  skip: Skip to content
-  # The header's navigation, for screen readers.
-  navName: Main
-  # The header's logo link, for screen readers.
-  homeName: "{name}, home"
-  # Read after a link that opens in a new tab, for screen readers.
-  newTab: (opens in a new tab)
-  # The footer's clock, filled in by a script. {time} is the time where the
-  # site's owner lives and {country} that country; {amount} is the
-  # difference with the visitor's clock ("5h", "1h 30m"), which the script
-  # formats.
-  clock: "{time} in {country}"
-  sameTime: same time as you
-  ahead: "{amount} ahead of you"
-  behind: "{amount} behind you"
-  # The footer's name and year; the year is filled in by a script.
-  credit: "{name}, {year}"
-  # Key hints both dialogs share; each adds its own.
-  hints:
-    escape: esc
-    move: to move
+# Every page's browser title but Home's, which is the name alone.
+pageTitle: "{page} · {name}"
+# The share images, described: the text each one shows.
+shareAlt: "{name}, {role}"
+postShareAlt: "{title}: {description}"
+skip: Skip to content
+# The header's navigation, for screen readers.
+navName: Main
+# The header's logo link, for screen readers.
+homeName: "{name}, home"
+# Read after a link that opens in a new tab, for screen readers.
+newTab: (opens in a new tab)
+# The footer's clock, filled in by a script. {time} is the time where the
+# site's owner lives and {country} that country; {amount} is the
+# difference with the visitor's clock ("5h", "1h 30m"), which the script
+# formats.
+clock: "{time} in {country}"
+sameTime: same time as you
+ahead: "{amount} ahead of you"
+behind: "{amount} behind you"
+# The footer's name and year; the year is filled in by a script.
+credit: "{name}, {year}"
+# Key hints both dialogs share; each adds its own.
+hints:
+  escape: esc
+  move: to move

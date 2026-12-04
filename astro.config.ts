@@ -1,21 +1,36 @@
+import { createHash } from "node:crypto";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 import {
   arrivalScript,
   searchShortcutScript,
+  viewTransitionStyle,
   writingInPlaceScript,
 } from "./src/lib/inline-code.ts";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
+import { cvPrintRoute } from "./src/lib/cv-print-route.ts";
 import { accentMinimal } from "./src/lib/shiki-theme.ts";
 import { site } from "./src/site.config.ts";
 
 export default defineConfig({
   site: "https://example.com",
   trailingSlash: "never",
+  env: {
+    schema: {
+      // Set to "1" by Vercel's builds, previews included. Any other value
+      // stops the build: it would mean the check below is out of date.
+      VERCEL: envField.enum({
+        context: "server",
+        access: "public",
+        values: ["1"],
+        optional: true,
+      }),
+    },
+  },
   build: {
     format: "file",
   },
@@ -46,8 +61,10 @@ export default defineConfig({
   // The policy is a <meta>, which covers only what follows it. Astro puts it
   // after the <head> the layout writes and before its own styles and scripts,
   // which it hashes: so scripts that must run before the first render are
-  // head-inline scripts (below), never inline in the layout. Headers a <meta>
-  // can't carry are in vercel.json.
+  // head-inline scripts (below), never inline in the layout. Astro has no such
+  // stage for styles, so the layout's one inline style is hashed here: allowed
+  // wherever the <meta> ends up. Headers a <meta> can't carry are in
+  // vercel.json.
   security: {
     csp: {
       directives: [
@@ -63,10 +80,17 @@ export default defineConfig({
           { resource: "'self'", kind: "element" },
           { resource: "'unsafe-inline'", kind: "attribute" },
         ],
+        hashes: [
+          {
+            hash: `sha256-${createHash("sha256").update(viewTransitionStyle).digest("base64")}` as const,
+            kind: "element",
+          },
+        ],
       },
     },
   },
   integrations: [
+    cvPrintRoute((command) => command === "dev"),
     {
       // Scripts that run before the first render, in this order: the Writing
       // script reads what the arrival script sets.
@@ -94,8 +118,12 @@ export default defineConfig({
       name: "Inter",
       cssVariable: "--font-sans",
       weights: ["400 600"],
-      // The base layout preloads only the upright font: a browser downloads
-      // the italic only for a page that has italic text.
+      // Extended Latin too, so names like "Łukasz" are drawn in Inter, as on
+      // the share images.
+      subsets: ["latin", "latin-ext"],
+      // The base layout preloads only the upright Latin file: a browser
+      // downloads the italic and the extended Latin only for a page that uses
+      // them (their unicode-range).
       styles: ["normal", "italic"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // `fallback`, not `swap`: a cached font (moving between pages) draws

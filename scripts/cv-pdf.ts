@@ -4,11 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium } from "playwright";
+import { cvPrintRoute } from "../src/lib/cv-print-route.ts";
 import { routes } from "../src/lib/routes.ts";
 
 // Prints the CV page to public/cv.pdf, then checks the PDF as a parser reads
-// it. The page is only built in the `cv` mode, so this builds the site in it
-// first, into a folder of its own: dist/ keeps the site's build.
+// it. The site doesn't publish the page, so this builds the site with it
+// first, in the `cv` mode and into a folder of its own: dist/ keeps the
+// site's build.
 const output = new URL("../public/cv.pdf", import.meta.url);
 const maximumPages = 2;
 
@@ -21,6 +23,14 @@ function compact(text: string): string {
 // a glyph without a character code of its own (one of Inter's alternates)
 // as nothing, which drops digits, dots and dashes.
 async function checkPdf(pdf: Buffer, pageText: string) {
+  // The static fonts embed as TrueType. A Type 3 font, which some parsers read
+  // badly, means they didn't load or a character fell back to another font.
+  // Chrome writes font dictionaries uncompressed, so the marker is plain text.
+  if (pdf.includes("/Type3")) {
+    throw new Error(
+      "The CV's PDF has a font embedded as Type 3: the print page's static fonts didn't load, or a character fell back to another font.",
+    );
+  }
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {
     const parsed = await loading.promise;
@@ -63,7 +73,12 @@ const release = (what: string, done: Promise<unknown>) =>
 
 const outDir = await mkdtemp(join(tmpdir(), "cv-"));
 try {
-  await build({ mode: "cv", outDir, logLevel: "warn" });
+  await build({
+    mode: "cv",
+    outDir,
+    logLevel: "warn",
+    integrations: [cvPrintRoute(() => true)],
+  });
   const server = await preview({ outDir, logLevel: "warn" });
   try {
     // Chrome writes its user agent into the PDF as the Creator: given one at

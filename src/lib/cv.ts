@@ -40,10 +40,8 @@ function profileIcon(href: string): IconName {
 }
 
 // An address on this site is written in full.
-function address(href: string) {
-  const url = leavesSite(href)
-    ? href
-    : new URL(href, import.meta.env.SITE).href;
+function address(href: string, site: URL) {
+  const url = leavesSite(href) ? href : new URL(href, site).href;
   return { href: url, text: writtenAddress(url) };
 }
 
@@ -57,6 +55,7 @@ function onCv<Entry extends { data: { cv: boolean } }>(
 // link when the entry has one) · where. A talk's or a course's description
 // is for Home only.
 function oneLine<Description = undefined>(
+  site: URL,
   {
     data,
   }: {
@@ -77,7 +76,7 @@ function oneLine<Description = undefined>(
     link:
       data.link === undefined
         ? undefined
-        : { ...address(data.link), ...arrowTail(data.title) },
+        : { ...address(data.link, site), ...arrowTail(data.title) },
     description,
   };
 }
@@ -93,7 +92,7 @@ function description<Content>(entry: {
 
 // What both CV downloads show, from the collections: nothing is written for
 // them. Each download leaves out a section without entries.
-export async function getCv() {
+export async function getCv(site: URL) {
   const [copy, cvCopy, profile, work, projects, talks, courses, education] =
     await Promise.all([
       getHomeCopy(),
@@ -105,7 +104,6 @@ export async function getCv() {
       getCourses().then(onCv).then(withDescriptions),
       getEducation().then(onCv).then(withDescriptions),
     ]);
-  const site = import.meta.env.SITE;
   const isEmail = (href: string) => href.startsWith("mailto:");
 
   return {
@@ -119,11 +117,14 @@ export async function getCv() {
     contact: [
       ...profile.contact
         .filter(({ href }) => isEmail(href))
-        .map(({ href }) => ({ ...address(href), icon: "mail" as const })),
-      { ...address(site), icon: "world" as const },
+        .map(({ href }) => ({ ...address(href, site), icon: "mail" as const })),
+      { ...address(site.href, site), icon: "world" as const },
       ...profile.contact
         .filter(({ href }) => !isEmail(href))
-        .map(({ href }) => ({ ...address(href), icon: profileIcon(href) })),
+        .map(({ href }) => ({
+          ...address(href, site),
+          icon: profileIcon(href),
+        })),
     ],
     about: { title: copy.about, paragraphs: profile.about },
     experience: {
@@ -140,6 +141,7 @@ export async function getCv() {
       title: copy.projects,
       entries: projects.map((project) =>
         oneLine(
+          site,
           project,
           formatEntryDate(project.data.date),
           description(project),
@@ -149,19 +151,20 @@ export async function getCv() {
     speaking: {
       title: copy.speaking,
       entries: talks.map((talk) =>
-        oneLine(talk, formatEntryDate(talk.data.date)),
+        oneLine(site, talk, formatEntryDate(talk.data.date)),
       ),
     },
     teaching: {
       title: copy.teaching,
       entries: courses.map((course) =>
-        oneLine(course, formatEntryDate(course.data.date)),
+        oneLine(site, course, formatEntryDate(course.data.date)),
       ),
     },
     education: {
       title: copy.education,
       entries: education.map((degree) =>
         oneLine(
+          site,
           degree,
           formatEntryRange(degree.data, copy.present),
           description(degree),
@@ -174,8 +177,8 @@ export async function getCv() {
 
 // The CV as Markdown, for AI tools and agents: the PDF's sections, in the
 // same order, so the two downloads never disagree.
-export async function renderCvMarkdown(): Promise<string> {
-  const cv = await getCv();
+export async function renderCvMarkdown(site: URL): Promise<string> {
+  const cv = await getCv(site);
   const section = (
     title: string,
     entries: readonly string[],
@@ -233,9 +236,9 @@ export async function renderCvMarkdown(): Promise<string> {
     .concat("\n");
 }
 
-export async function getCvFormats() {
+export async function getCvFormats(site: URL) {
   const [sizes, copy, profile] = await Promise.all([
-    getCvSizes(),
+    getCvSizes(site),
     getCvCopy(),
     getProfile(),
   ]);
@@ -276,8 +279,11 @@ async function getPdfSize(): Promise<number> {
   }
 }
 
-async function getCvSizes() {
-  const [pdf, markdown] = await Promise.all([getPdfSize(), renderCvMarkdown()]);
+async function getCvSizes(site: URL) {
+  const [pdf, markdown] = await Promise.all([
+    getPdfSize(),
+    renderCvMarkdown(site),
+  ]);
   return {
     pdf,
     markdown: Buffer.byteLength(markdown, "utf8"),

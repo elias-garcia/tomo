@@ -23,7 +23,6 @@ const photos = await Promise.all(
     const large = await getImage({
       src,
       widths: [...viewerImage.widths],
-      sizes: viewerImage.sizes,
     });
     const label = fill(count === 1 ? copy.openOne : copy.open, {
       index: String(index + 1),
@@ -59,7 +58,6 @@ const photos = await Promise.all(
             alt={alt}
             widths={[...photoImage.widths]}
             sizes={photoImage.sizes}
-            loading="lazy"
           />
         </button>
       </li>

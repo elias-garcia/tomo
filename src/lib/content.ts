@@ -126,7 +126,7 @@ export async function getLayoutCopy() {
 }
 
 export async function getNotFoundPage() {
-  const { data } = await requireEntry("notFound", "notFound");
+  const { data } = await requireEntry("notFound", "not-found");
   return data;
 }
 
@@ -146,7 +146,7 @@ export async function getViewerCopy() {
 }
 
 export async function getWritingIndexCopy() {
-  const { data } = await requireEntry("writingIndex", "writingIndex");
+  const { data } = await requireEntry("writingIndex", "writing-index");
   return data;
 }
 

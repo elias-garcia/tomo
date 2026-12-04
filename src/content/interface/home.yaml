@@ -1,18 +1,17 @@
-home:
-  # Under the name; {role}, {city} and {country} come from the profile.
-  role: "{role} in {city}, {country}"
-  # Section titles. Writing takes its page's title.
-  about: About
-  work: Work experience
-  projects: Projects
-  speaking: Speaking
-  teaching: Teaching
-  education: Education
-  contact: Contact
-  # The menu button under the name; search offers the same download.
-  downloadCv: Download CV
-  # Beside it, when the profile is open to work.
-  openToWork: Open to work
-  allPosts: All posts
-  # The end of a date range that hasn't ended.
-  present: Now
+# Under the name; {role}, {city} and {country} come from the profile.
+role: "{role} in {city}, {country}"
+# Section titles. Writing takes its page's title.
+about: About
+work: Work experience
+projects: Projects
+speaking: Speaking
+teaching: Teaching
+education: Education
+contact: Contact
+# The menu button under the name; search offers the same download.
+downloadCv: Download CV
+# Beside it, when the profile is open to work.
+openToWork: Open to work
+allPosts: All posts
+# The end of a date range that hasn't ended.
+present: Now

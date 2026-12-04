@@ -8,7 +8,7 @@ A personal site: Home (a CV) and a blog (Writing). The author's name, domain and
 - `src/styles/tokens.css`: the shared design values.
 - `.claude/rules/`: the rules for one kind of work each (styles, accessibility, content, page metadata, the CV). They load with the files they cover.
 - The `modern-web-guidance` skill: general web platform practice. This file does not repeat it.
-- The Astro docs, through the `astro-docs` MCP server. Check them before using an Astro API.
+- The Astro docs, through the `astro-docs` MCP server. Before building anything Astro is involved in, find how Astro does it and what that covers. Its documented way always wins over our plan; never work around it. If the docs don't cover the case, ask.
 
 The canvas wins on design, this file and the rules win on engineering, and all of them win over the skill. When anything is ambiguous or missing, ask; never assume.
 
@@ -50,7 +50,7 @@ For anything the canvas doesn't show yet:
 - Static first, and readable without JavaScript: scripts enhance HTML that already works. Use native elements (`<details>`, `<dialog>`, `popover`) where they can match the design.
 - Interactivity is a vanilla `<script>` in its component, finding its elements through `data-*` attributes. Logic that doesn't need the DOM is a module in `src/lib/` with unit tests beside it.
 - Page transitions are the browser's own, in CSS. Never add `<ClientRouter />`.
-- A Content-Security-Policy is on, and it isn't applied in `npm run dev`: check anything that loads a script, a style or another origin with a build. Never put an `is:inline` script in the body. Code that must run or apply before the first render is a string in `src/lib/inline-code.ts`: a script is a `head-inline` script injected in `astro.config.ts`, which Astro hashes into the policy; it runs on every page, the CV print page included, so one meant for some pages checks a mark the layout sets. A style is `is:inline` in the layout's `<head>`, which the policy can't cover.
+- A Content-Security-Policy is on, and it isn't applied in `npm run dev`: check anything that loads a script, a style or another origin with a build. Never put an `is:inline` script in the body. Code that must run or apply before the first render is a string in `src/lib/inline-code.ts`: a script is a `head-inline` script injected in `astro.config.ts`, which Astro hashes into the policy; it runs on every page, the CV print page included, so one meant for some pages checks a mark the layout sets. A style is `is:inline` in the layout's `<head>`, with its hash in `astro.config.ts`'s `styleDirective`.
 - The build is a snapshot. Never render the current time, the current year or anything relative to "now" into HTML: ship a stable fallback and let a script fill it in.
 - Use the collections' generated types; don't redeclare them. Collections come back in no fixed order, so always sort.
 - Images go through `astro:assets`. Dates, units and other locale-dependent values are formatted with `Intl`.

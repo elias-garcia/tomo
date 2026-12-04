@@ -1,18 +1,17 @@
-cv:
-  # The CV PDF's document title.
-  title: "{name} — CV"
-  # The downloaded CV's file name, before its extension; {name} has no
-  # accents, and a hyphen for each run of anything but letters and digits.
-  file: "{name}-CV"
-  # The CV's last section; Home has none. The others take Home's titles.
-  skills: Skills
-  # The two downloads, in the Download CV menu and in search. In search,
-  # typing the start of the label or of a keyword selects a format.
-  formats:
-    pdf:
-      label: PDF
-      description: Formatted, for people
-    markdown:
-      label: Markdown
-      keywords: [md]
-      description: Plain text, for AI tools
+# The CV PDF's document title.
+title: "{name} — CV"
+# The downloaded CV's file name, before its extension; {name} has no
+# accents, and a hyphen for each run of anything but letters and digits.
+file: "{name}-CV"
+# The CV's last section; Home has none. The others take Home's titles.
+skills: Skills
+# The two downloads, in the Download CV menu and in search. In search,
+# typing the start of the label or of a keyword selects a format.
+formats:
+  pdf:
+    label: PDF
+    description: Formatted, for people
+  markdown:
+    label: Markdown
+    keywords: [md]
+    description: Plain text, for AI tools
