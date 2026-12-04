@@ -144,7 +144,10 @@ const shareImage = pageShareImage ?? {
       content={colour("dark", "bg")}
     />
 
-    <Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
+    <Font
+      cssVariable="--font-sans"
+      preload={[{ subset: "latin", style: "normal" }]}
+    />
     <slot name="head" />
     {onVercel && <Analytics />}
   </head>

@@ -115,6 +115,10 @@ export default defineConfig({
       name: "Inter",
       cssVariable: "--font-sans",
       weights: ["400 600"],
+      // Extended Latin too, so names like "Łukasz" or "Ödön" are drawn in
+      // Inter, as on the share images. Its file only downloads for a page that
+      // has such a character (its unicode-range).
+      subsets: ["latin", "latin-ext"],
       // The base layout preloads only the upright font: a browser downloads
       // the italic only for a page that has italic text.
       styles: ["normal", "italic"],
