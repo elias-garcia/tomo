@@ -105,8 +105,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
           alt=""
           widths={[80, 104, 160, 208]}
           sizes="(width < 40rem) 80px, 104px"
-          loading="eager"
-          fetchpriority="high"
+          priority
         />
         <div class="who">
           <PageTitle>{profile.name}</PageTitle>
