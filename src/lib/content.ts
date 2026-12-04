@@ -26,6 +26,18 @@ export async function getProfile() {
   return data;
 }
 
+// The profile's email link: search's email action and security.txt's contact.
+export function requireEmail(
+  profile: CollectionEntry<"profile">["data"],
+  purpose: string,
+) {
+  const email = profile.contact.find(({ href }) => href.startsWith("mailto:"));
+  if (email === undefined) {
+    throw new Error(`The profile has no \`mailto:\` contact for ${purpose}.`);
+  }
+  return email;
+}
+
 // Entries go newest first, by their date or the start of their range, then
 // by title. Dates are "2024" or "2024-01", which sort as text.
 function byDateThenTitle(

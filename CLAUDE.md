@@ -50,7 +50,7 @@ For anything the canvas doesn't show yet:
 - Static first, and readable without JavaScript: scripts enhance HTML that already works. Use native elements (`<details>`, `<dialog>`, `popover`) where they can match the design.
 - Interactivity is a vanilla `<script>` in its component, finding its elements through `data-*` attributes. Logic that doesn't need the DOM is a module in `src/lib/` with unit tests beside it.
 - Page transitions are the browser's own, in CSS. Never add `<ClientRouter />`.
-- A Content-Security-Policy is on, and it isn't applied in `npm run dev`: check anything that loads a script, a style or another origin with a build. Never put an `is:inline` script in the body.
+- A Content-Security-Policy is on, and it isn't applied in `npm run dev`: check anything that loads a script, a style or another origin with a build. Never put an `is:inline` script in the body. Code that must run or apply before the first render is a string in `src/lib/inline-code.ts`, rendered in `<head>` by `InlineCode`, which adds its hash to the page's policy.
 - The build is a snapshot. Never render the current time, the current year or anything relative to "now" into HTML: ship a stable fallback and let a script fill it in.
 - Use the collections' generated types; don't redeclare them. Collections come back in no fixed order, so always sort.
 - Images go through `astro:assets`. Dates, units and other locale-dependent values are formatted with `Intl`.

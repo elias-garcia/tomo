@@ -5,7 +5,7 @@ import PageIntro from "../components/PageIntro.astro";
 import Section from "../components/Section.astro";
 import TextLink from "../components/TextLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getNotFoundPage, getProfile } from "../lib/content.ts";
+import { getNotFoundPage, getProfile, requireEmail } from "../lib/content.ts";
 import { getSections } from "../lib/sections.ts";
 
 const [page, profile, sections] = await Promise.all([
@@ -14,15 +14,17 @@ const [page, profile, sections] = await Promise.all([
   getSections(),
 ]);
 
-const email = profile.contact.find(({ href }) => href.startsWith("mailto:"));
-if (email === undefined) {
-  throw new Error("The profile has no `mailto:` contact for broken links.");
-}
+const email = requireEmail(profile, "broken links");
 
 const [beforeLink, afterLink] = page.report.split("{link}");
 ---
 
-<BaseLayout title={page.title} description={page.intro} lastArrivalStep={1}>
+<BaseLayout
+  title={page.title}
+  description={page.intro}
+  lastArrivalStep={1}
+  searchable={false}
+>
   <div class="not-found">
     <PageIntro label={page.label} title={page.title}>
       <span slot="intro" data-missing-address={page.introWithAddress}>

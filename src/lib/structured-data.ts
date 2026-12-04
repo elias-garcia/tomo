@@ -7,13 +7,19 @@ type Profile = CollectionEntry<"profile">["data"];
 // Schema.org data for search engines and agents, typed with schema-dts so a
 // misspelt property or a wrong value fails the build.
 
+// The two blocks name each other by these, so they read as one graph.
+const personId = (site: URL) => new URL("#person", site).href;
+const websiteId = (site: URL) => new URL("#website", site).href;
+
 // The site itself, so search results can name it.
 export function website(profile: Profile, site: URL): WithContext<WebSite> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": websiteId(site),
     name: profile.name,
     url: site.href,
+    author: { "@id": personId(site) },
   };
 }
 
@@ -25,6 +31,7 @@ export function person(
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": personId(site),
     name: profile.name,
     jobTitle: profile.role,
     url: site.href,

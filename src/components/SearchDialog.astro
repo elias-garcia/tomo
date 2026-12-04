@@ -6,6 +6,7 @@ import {
   getPages,
   getProfile,
   getSearchCopy,
+  requireEmail,
 } from "../lib/content.ts";
 import { formatAlternatives } from "../lib/format.ts";
 import { routes } from "../lib/routes.ts";
@@ -28,10 +29,7 @@ const [copy, layout, home, profile, { writing }, formats, index, navigation] =
     getSearchIndex(),
     getSections(),
   ]);
-const email = profile.contact.find(({ href }) => href.startsWith("mailto:"));
-if (email === undefined) {
-  throw new Error("The profile has no `mailto:` contact for the search.");
-}
+const email = requireEmail(profile, "the search");
 const inputLabel = hasWriting ? copy.input.label : copy.input.labelWithoutPosts;
 const noResults = {
   title: hasWriting ? copy.noResults.title : copy.noResults.titleWithoutPosts,
