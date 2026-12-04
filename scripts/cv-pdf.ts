@@ -23,12 +23,12 @@ function compact(text: string): string {
 // a glyph without a character code of its own (one of Inter's alternates)
 // as nothing, which drops digits, dots and dashes.
 async function checkPdf(pdf: Buffer, pageText: string) {
-  // The static fonts embed as TrueType; a Type 3 font means the print page
-  // fell back to the variable font, which some parsers read badly. Chrome
-  // writes font dictionaries uncompressed, so the marker is plain text.
+  // The static fonts embed as TrueType. A Type 3 font, which some parsers read
+  // badly, means they didn't load or a character fell back to another font.
+  // Chrome writes font dictionaries uncompressed, so the marker is plain text.
   if (pdf.includes("/Type3")) {
     throw new Error(
-      "The CV's PDF has a Type 3 font: the print page's static fonts didn't load.",
+      "The CV's PDF has a font embedded as Type 3: the print page's static fonts didn't load, or a character fell back to another font.",
     );
   }
   const loading = getDocument({ data: new Uint8Array(pdf) });

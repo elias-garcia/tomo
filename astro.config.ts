@@ -21,7 +21,8 @@ export default defineConfig({
   trailingSlash: "never",
   env: {
     schema: {
-      // Set to "1" by Vercel's builds, previews included.
+      // Set to "1" by Vercel's builds, previews included. Any other value
+      // stops the build: it would mean the check below is out of date.
       VERCEL: envField.enum({
         context: "server",
         access: "public",
@@ -117,12 +118,12 @@ export default defineConfig({
       name: "Inter",
       cssVariable: "--font-sans",
       weights: ["400 600"],
-      // Extended Latin too, so names like "Łukasz" or "Ödön" are drawn in
-      // Inter, as on the share images. Its file only downloads for a page that
-      // has such a character (its unicode-range).
+      // Extended Latin too, so names like "Łukasz" are drawn in Inter, as on
+      // the share images.
       subsets: ["latin", "latin-ext"],
-      // The base layout preloads only the upright font: a browser downloads
-      // the italic only for a page that has italic text.
+      // The base layout preloads only the upright Latin file: a browser
+      // downloads the italic and the extended Latin only for a page that uses
+      // them (their unicode-range).
       styles: ["normal", "italic"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // `fallback`, not `swap`: a cached font (moving between pages) draws
