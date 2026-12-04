@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
@@ -6,6 +7,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import {
   arrivalScript,
   searchShortcutScript,
+  viewTransitionStyle,
   writingInPlaceScript,
 } from "./src/lib/inline-code.ts";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
@@ -46,8 +48,10 @@ export default defineConfig({
   // The policy is a <meta>, which covers only what follows it. Astro puts it
   // after the <head> the layout writes and before its own styles and scripts,
   // which it hashes: so scripts that must run before the first render are
-  // head-inline scripts (below), never inline in the layout. Headers a <meta>
-  // can't carry are in vercel.json.
+  // head-inline scripts (below), never inline in the layout. Astro has no such
+  // stage for styles, so the layout's one inline style is hashed here: allowed
+  // wherever the <meta> ends up. Headers a <meta> can't carry are in
+  // vercel.json.
   security: {
     csp: {
       directives: [
@@ -62,6 +66,12 @@ export default defineConfig({
         resources: [
           { resource: "'self'", kind: "element" },
           { resource: "'unsafe-inline'", kind: "attribute" },
+        ],
+        hashes: [
+          {
+            hash: `sha256-${createHash("sha256").update(viewTransitionStyle).digest("base64")}` as const,
+            kind: "element",
+          },
         ],
       },
     },

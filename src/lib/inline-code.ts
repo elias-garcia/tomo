@@ -1,8 +1,8 @@
 // Code that must run or apply before the first render, so it's inline in
 // <head>. The scripts go in through astro.config.ts as head-inline scripts,
 // which Astro places after the policy's <meta> and hashes into it. The style
-// is inline in the layout: Astro has no such stage for styles, so it comes
-// before the <meta> and the policy doesn't cover it.
+// is inline in the layout, with its hash in astro.config.ts: Astro has no such
+// stage for styles.
 
 // The page transition's opt-in, ahead of the stylesheets: Chrome looks for it
 // on the new page before a linked stylesheet applies, and skips the
