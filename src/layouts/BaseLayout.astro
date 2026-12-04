@@ -3,15 +3,10 @@ import { Font } from "astro:assets";
 import Analytics from "../components/Analytics.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import InlineCode from "../components/InlineCode.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SkipLink from "../components/SkipLink.astro";
 import { getFeedTitle, getLayoutCopy, getProfile } from "../lib/content.ts";
-import {
-  arrivalScript,
-  searchShortcutScript,
-  viewTransitionStyle,
-} from "../lib/inline-code.ts";
+import { viewTransitionStyle } from "../lib/inline-code.ts";
 import { readTokenColours } from "../lib/tokens.ts";
 import { formatCountry } from "../lib/format.ts";
 import { requireSite, toPath } from "../lib/navigation.ts";
@@ -31,6 +26,9 @@ type Props = {
   article?: { published: string };
   // The page's last step in the arrival cascade: the footer arrives with it.
   lastArrivalStep: number;
+  // Writing's list pages (its index and a topic): moving between them keeps
+  // the page in place (writingInPlaceScript).
+  writingList?: boolean;
   // Off for a page search engines shouldn't list, which then has no address
   // of its own: the 404 page, served at every missing address.
   searchable?: boolean;
@@ -44,6 +42,7 @@ const {
   article,
   lastArrivalStep,
   searchable = true,
+  writingList = false,
 } = Astro.props;
 const [profile, layout, feedTitle, colour] = await Promise.all([
   getProfile(),
@@ -72,7 +71,7 @@ const shareImage = pageShareImage ?? {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-writing-list={writingList ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <!-- viewport-fit: the page and the phone image viewer paint under a notch
@@ -85,7 +84,7 @@ const shareImage = pageShareImage ?? {
     <meta name="color-scheme" content="light dark" />
     <!-- Text follows the reader's system text size. -->
     <meta name="text-scale" content="scale" />
-    <InlineCode style={viewTransitionStyle} />
+    <style is:inline set:html={viewTransitionStyle} />
     <!-- The first render, and with it a page transition, waits until the
          content is parsed: the block lifts at the footer's opening tag, which
          follows the content. -->
@@ -145,8 +144,6 @@ const shareImage = pageShareImage ?? {
     />
 
     <Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
-    {site.search && <InlineCode script={searchShortcutScript} />}
-    <InlineCode script={arrivalScript} />
     <slot name="head" />
     {onVercel && <Analytics />}
   </head>

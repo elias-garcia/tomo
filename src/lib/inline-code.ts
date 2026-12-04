@@ -1,5 +1,8 @@
 // Code that must run or apply before the first render, so it's inline in
-// <head>. InlineCode renders it and adds its hash to the page's policy.
+// <head>. The scripts go in through astro.config.ts as head-inline scripts,
+// which Astro places after the policy's <meta> and hashes into it. The style
+// is inline in the layout: Astro has no such stage for styles, so it comes
+// before the <meta> and the policy doesn't cover it.
 
 // The page transition's opt-in, ahead of the stylesheets: Chrome looks for it
 // on the new page before a linked stylesheet applies, and skips the
@@ -46,8 +49,9 @@ export const arrivalScript = `{
 
 // Moving between Writing pages only changes the list, so the entrance doesn't
 // replay; an arrival (data-arrive, set first by the arrival script) plays
-// instead. The pattern matches writing/[...index].astro and
-// writing/topics/[topic].astro.
+// instead. It runs on every page: this one must be a list page (the layout's
+// writingList), and so must the one left, whose address the pattern matches
+// (writing/[...index].astro, writing/topics/[topic].astro).
 export const writingInPlaceScript = `{
   const activation = window.navigation?.activation;
   const from = activation?.from?.url;
@@ -55,6 +59,7 @@ export const writingInPlaceScript = `{
     typeof from === "string" &&
     activation.navigationType !== "reload" &&
     !("arrive" in document.documentElement.dataset) &&
+    "writingList" in document.documentElement.dataset &&
     /^\\/writing(\\/topics\\/[^/]+)?$/.test(new URL(from).pathname)
   ) {
     document.documentElement.dataset.inPlace = "";

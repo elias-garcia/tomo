@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import WritingInPlace from "../../../components/WritingInPlace.astro";
 import WritingIndex from "../../../components/WritingIndex.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import {
@@ -32,7 +31,7 @@ const values = { topic: topic.label, page: page.title, name: profile.name };
   title={fill(topicPage.title, values)}
   description={fill(topicPage.description, values)}
   lastArrivalStep={3}
+  writingList
 >
-  <WritingInPlace slot="head" />
   <WritingIndex page={page} posts={posts} topic={topic} />
 </BaseLayout>
