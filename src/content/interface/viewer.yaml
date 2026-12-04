@@ -1,13 +1,12 @@
-viewer:
-  close: Close
-  previous: Previous photo
-  next: Next photo
-  # {title} is the entry; {index} and {count} place the photo among the
-  # entry's photos. An entry with one photo uses the shorter versions.
-  open: "Open photo {index} of {count}: {title}"
-  openOne: "Open photo: {title}"
-  label: "Photo {index} of {count}: {title}"
-  labelOne: "Photo: {title}"
-  position: "{index} / {count}"
-  hints:
-    close: to close
+close: Close
+previous: Previous photo
+next: Next photo
+# {title} is the entry; {index} and {count} place the photo among the
+# entry's photos. An entry with one photo uses the shorter versions.
+open: "Open photo {index} of {count}: {title}"
+openOne: "Open photo: {title}"
+label: "Photo {index} of {count}: {title}"
+labelOne: "Photo: {title}"
+position: "{index} / {count}"
+hints:
+  close: to close

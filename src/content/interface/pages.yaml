@@ -1,19 +1,18 @@
-pages:
-  # Each section's title is its label in the navigation, and its description
-  # a short line wherever the page is listed (the 404 page's suggestions,
-  # search's rows). An intro is a sentence on the page itself.
-  home:
-    title: Home
-    description: About me, work experience, talks and contact
-  writing:
-    title: Writing
-    intro: Notes on building products, interfaces for web, and working alongside AI agents.
-    description: Notes on building products, web interfaces and AI agents
-    # The RSS feed's title; {page} is the Writing page's title.
-    feedTitle: "{name}: {page}"
-  # A Writing page filtered by one topic, for its <title> and description;
-  # {topic} is the topic's label, {page} Writing's title and {name} the
-  # author's name.
-  writingTopic:
-    title: "{topic} · {page}"
-    description: Posts about {topic} by {name}
+# Each section's title is its label in the navigation, and its description
+# a short line wherever the page is listed (the 404 page's suggestions,
+# search's rows). An intro is a sentence on the page itself.
+home:
+  title: Home
+  description: About me, work experience, talks and contact
+writing:
+  title: Writing
+  intro: Notes on building products, interfaces for web, and working alongside AI agents.
+  description: Notes on building products, web interfaces and AI agents
+  # The RSS feed's title; {page} is the Writing page's title.
+  feedTitle: "{name}: {page}"
+# A Writing page filtered by one topic, for its <title> and description;
+# {topic} is the topic's label, {page} Writing's title and {name} the
+# author's name.
+writingTopic:
+  title: "{topic} · {page}"
+  description: Posts about {topic} by {name}
