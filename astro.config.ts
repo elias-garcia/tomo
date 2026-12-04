@@ -12,6 +12,7 @@ import {
 } from "./src/lib/inline-code.ts";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
+import { cvPrintRoute } from "./src/lib/cv-print-route.ts";
 import { accentMinimal } from "./src/lib/shiki-theme.ts";
 import { site } from "./src/site.config.ts";
 
@@ -88,6 +89,7 @@ export default defineConfig({
     },
   },
   integrations: [
+    cvPrintRoute((command) => command === "dev"),
     {
       // Scripts that run before the first render, in this order: the Writing
       // script reads what the arrival script sets.

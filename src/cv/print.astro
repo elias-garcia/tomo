@@ -1,19 +1,14 @@
 ---
-import avatar from "../../../assets/avatar.jpg";
-import Icon from "../../../components/Icon.astro";
-import type { GetStaticPaths } from "astro";
+import avatar from "../assets/avatar.jpg";
+import Icon from "../components/Icon.astro";
 import { getImage } from "astro:assets";
-import { getCv } from "../../../lib/cv.ts";
-import { requireSite } from "../../../lib/navigation.ts";
-import "../../../styles/tokens.css";
+import { getCv } from "../lib/cv.ts";
+import { requireSite } from "../lib/navigation.ts";
+import "../styles/tokens.css";
 
-// The page the CV PDF is printed from. A rest route, so the site's build leaves
-// it out: it's only built in `npm run dev` and while the CV is printed
-// (`--mode cv`, scripts/cv-pdf.ts).
-export const getStaticPaths = (() =>
-  import.meta.env.DEV || import.meta.env.MODE === "cv"
-    ? [{ params: { index: undefined } }]
-    : []) satisfies GetStaticPaths;
+// The page the CV PDF is printed from. Outside src/pages, so the site's build
+// leaves it out: it's added as a route in `npm run dev` and while the CV is
+// printed (src/lib/cv-print-route.ts).
 
 const cv = await getCv(requireSite(Astro.site, "the CV's links"));
 const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
@@ -154,19 +149,19 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
      which some parsers read badly. These .ttf files embed as TrueType. */
   @font-face {
     font-family: "Inter Static";
-    src: url("../../../assets/fonts/Inter-Regular.ttf") format("truetype");
+    src: url("../assets/fonts/Inter-Regular.ttf") format("truetype");
     font-weight: 400;
   }
 
   @font-face {
     font-family: "Inter Static";
-    src: url("../../../assets/fonts/Inter-Medium.ttf") format("truetype");
+    src: url("../assets/fonts/Inter-Medium.ttf") format("truetype");
     font-weight: 500;
   }
 
   @font-face {
     font-family: "Inter Static";
-    src: url("../../../assets/fonts/Inter-SemiBold.ttf") format("truetype");
+    src: url("../assets/fonts/Inter-SemiBold.ttf") format("truetype");
     font-weight: 600;
   }
 

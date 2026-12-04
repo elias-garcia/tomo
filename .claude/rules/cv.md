@@ -1,6 +1,7 @@
 ---
 paths:
-  - "src/pages/cv/**"
+  - "src/cv/**"
+  - "src/lib/cv-print-route.ts"
   - "src/pages/cv.md.ts"
   - "src/lib/cv.ts"
   - "scripts/cv-pdf.ts"
