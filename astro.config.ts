@@ -3,9 +3,15 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
 import { defineConfig, fontProviders } from "astro/config";
+import {
+  arrivalScript,
+  searchShortcutScript,
+  writingInPlaceScript,
+} from "./src/lib/inline-code.ts";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
 import { accentMinimal } from "./src/lib/shiki-theme.ts";
+import { site } from "./src/site.config.ts";
 
 export default defineConfig({
   site: "https://example.com",
@@ -37,11 +43,11 @@ export default defineConfig({
   // Hovering or focusing a link to another page of the site loads it ahead
   // of the click. Downloads and links that open in a new tab opt out.
   prefetch: { prefetchAll: true },
-  // Inline code in <head> goes through InlineCode, which adds its hash to the
-  // page's policy. The policy is a <meta>, which covers only what follows it,
-  // and Astro puts it after the <head> the layout writes: that code isn't
-  // covered until the policy is sent as a header. Headers a <meta> can't carry
-  // are in vercel.json.
+  // The policy is a <meta>, which covers only what follows it. Astro puts it
+  // after the <head> the layout writes and before its own styles and scripts,
+  // which it hashes: so scripts that must run before the first render are
+  // head-inline scripts (below), never inline in the layout. Headers a <meta>
+  // can't carry are in vercel.json.
   security: {
     csp: {
       directives: [
@@ -61,6 +67,20 @@ export default defineConfig({
     },
   },
   integrations: [
+    {
+      // Scripts that run before the first render, in this order: the Writing
+      // script reads what the arrival script sets.
+      name: "head-scripts",
+      hooks: {
+        "astro:config:setup": ({ injectScript }) => {
+          if (site.search) {
+            injectScript("head-inline", searchShortcutScript);
+          }
+          injectScript("head-inline", arrivalScript);
+          injectScript("head-inline", writingInPlaceScript);
+        },
+      },
+    },
     mdx(),
     sitemap({
       // The 404 page is served for missing addresses, not found by crawling.
