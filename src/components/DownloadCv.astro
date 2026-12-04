@@ -1,10 +1,14 @@
 ---
 import { getHomeCopy } from "../lib/content.ts";
 import { getCvFormats } from "../lib/cv.ts";
+import { requireSite } from "../lib/navigation.ts";
 import Button from "./Button.astro";
 import Icon from "./Icon.astro";
 
-const [formats, copy] = await Promise.all([getCvFormats(), getHomeCopy()]);
+const [formats, copy] = await Promise.all([
+  getCvFormats(requireSite(Astro.site, "the CV's links")),
+  getHomeCopy(),
+]);
 ---
 
 <div class="download">
