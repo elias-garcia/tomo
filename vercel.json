@@ -37,6 +37,10 @@
           "value": "same-origin-allow-popups"
         }
       ]
+    },
+    {
+      "source": "/cv.(pdf|md)",
+      "headers": [{ "key": "Content-Disposition", "value": "inline" }]
     }
   ]
 }
