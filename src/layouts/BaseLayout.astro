@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import { VERCEL } from "astro:env/server";
 import Analytics from "../components/Analytics.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
@@ -63,7 +64,7 @@ const documentTitle =
     : fill(layout.pageTitle, { page: title, name: profile.name });
 // Its script only exists on Vercel deployments (previews included):
 // elsewhere (astro dev, astro preview, Lighthouse) it would be a missing file.
-const onVercel = process.env.VERCEL === "1";
+const onVercel = VERCEL === "1";
 const shareImage = pageShareImage ?? {
   path: routes.shareImage,
   alt: fill(layout.shareAlt, { name: profile.name, role: profile.role }),

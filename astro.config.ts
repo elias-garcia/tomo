@@ -3,7 +3,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 import {
   arrivalScript,
   searchShortcutScript,
@@ -18,6 +18,17 @@ import { site } from "./src/site.config.ts";
 export default defineConfig({
   site: "https://example.com",
   trailingSlash: "never",
+  env: {
+    schema: {
+      // Set to "1" by Vercel's builds, previews included.
+      VERCEL: envField.enum({
+        context: "server",
+        access: "public",
+        values: ["1"],
+        optional: true,
+      }),
+    },
+  },
   build: {
     format: "file",
   },
