@@ -6,10 +6,6 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    { "source": "/projects", "destination": "/#projects" },
-    { "source": "/projects/:path*", "destination": "/#projects" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -34,7 +30,7 @@
         },
         {
           "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin-allow-popups"
+          "value": "same-origin"
         }
       ]
     },
