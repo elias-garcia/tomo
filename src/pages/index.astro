@@ -151,11 +151,7 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
     )}
 
     {built.projects && (
-      <Section
-        id="projects"
-        title={copy.projects}
-        arrivalStep={sectionStep("projects")}
-      >
+      <Section title={copy.projects} arrivalStep={sectionStep("projects")}>
         <List>
           {projects.map(({ data, Content }) => (
             <Entry {...data}>
