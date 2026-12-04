@@ -2,7 +2,7 @@ import { defineCollection, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { entryFolders } from "./lib/entries.ts";
-import { shareDataSchema } from "./lib/link-preview.ts";
+import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
 
 const link = z.object({
@@ -79,7 +79,7 @@ const shared = (image: SchemaContext["image"]) => ({
   // `npm run generate:link-previews`; set them only to replace the page's own.
   attachment: z
     .object({
-      href: z.url({ protocol: /^https$/ }),
+      href: linkAddressSchema,
       title: z.string().optional(),
       image: image().optional(),
       site: z.string().optional(),

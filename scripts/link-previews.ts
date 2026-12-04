@@ -7,6 +7,7 @@ import { entryFolders } from "../src/lib/entries.ts";
 import { compareText } from "../src/lib/format.ts";
 import {
   imageType,
+  linkAddressSchema,
   readShareData,
   shareDataSchema,
   type ShareData,
@@ -34,7 +35,7 @@ const maximumImageBytes = 10_000_000;
 const attempts = 3;
 
 const entrySchema = z.object({
-  attachment: z.object({ href: z.url() }).optional(),
+  attachment: z.object({ href: linkAddressSchema }).optional(),
 });
 const savedSchema = z.record(z.string(), shareDataSchema);
 type Saved = z.infer<typeof savedSchema>;

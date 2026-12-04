@@ -2,6 +2,10 @@ import { z } from "astro/zod";
 import { Parser } from "htmlparser2";
 import { domain } from "./links.ts";
 
+// A link card's address: the page its preview is read from, over https.
+// The content config and the script that fetches previews both check it.
+export const linkAddressSchema = z.url({ protocol: /^https$/ });
+
 // What a page says about itself when it's shared (Open Graph), read for a link
 // attachment's card, and saved as it is.
 export const shareDataSchema = z.object({
