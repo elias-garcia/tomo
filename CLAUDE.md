@@ -8,7 +8,7 @@ A personal site: Home (a CV) and a blog (Writing). The author's name, domain and
 - `src/styles/tokens.css`: the shared design values.
 - `.claude/rules/`: the rules for one kind of work each (styles, accessibility, content, page metadata, the CV). They load with the files they cover.
 - The `modern-web-guidance` skill: general web platform practice. This file does not repeat it.
-- The Astro docs, through the `astro-docs` MCP server. Check them before using an Astro API.
+- The Astro docs, through the `astro-docs` MCP server. Before building anything Astro is involved in, find how Astro does it and what that covers. Its documented way always wins over our plan; never work around it. If the docs don't cover the case, ask.
 
 The canvas wins on design, this file and the rules win on engineering, and all of them win over the skill. When anything is ambiguous or missing, ask; never assume.
 
