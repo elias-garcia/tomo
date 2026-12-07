@@ -10,6 +10,16 @@
 
 The personal site of Léa Moreau: a CV on the home page and a blog. Built with [Astro](https://astro.build) as a static site, with TypeScript, MDX and plain CSS.
 
+<a href="https://pagespeed.web.dev/analysis?url=https://example.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/lighthouse-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/lighthouse-light.png">
+    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the site: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.2 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 1.3 s." width="840">
+  </picture>
+</a>
+
+Lighthouse scores 100 on mobile and desktop, and CI runs it on every page on every pull request.
+
 ## Requirements
 
 - Node 26
