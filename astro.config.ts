@@ -33,6 +33,9 @@ export default defineConfig({
   },
   build: {
     format: "file",
+    // The CSS is small and all of it is needed for the first paint. Pages no
+    // longer share a cached stylesheet; prefetching fetches the next one.
+    inlineStylesheets: "always",
   },
   markdown: {
     processor: satteri({
@@ -73,8 +76,10 @@ export default defineConfig({
         "base-uri 'none'",
         "form-action 'none'",
       ],
-      // Stylesheets and <style> elements: the site's own. Style attributes
-      // are allowed, for the code blocks' inline colours (Shiki).
+      // <style> elements by their hash, and the site's own stylesheets (none
+      // while the CSS is inline: 'self' is Astro's default all the same).
+      // Style attributes are allowed, for the code blocks' inline colours
+      // (Shiki).
       styleDirective: {
         resources: [
           { resource: "'self'", kind: "element" },
