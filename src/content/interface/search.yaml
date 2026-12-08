@@ -8,6 +8,9 @@ input:
   label: Search posts
   labelWithoutPosts: Search the site
 clear: Clear
+# The header's two buttons, named for screen readers.
+clearName: Clear search
+close: Close search
 results: Results
 goTo: Go to
 actions: Actions

@@ -14,7 +14,6 @@ import { routes } from "../lib/routes.ts";
 import { getSearchIndex } from "../lib/search.ts";
 import { getSections, hasWriting } from "../lib/sections.ts";
 import Icon from "./Icon.astro";
-import KeyHint from "./KeyHint.astro";
 import KeyHintGroup from "./KeyHintGroup.astro";
 import SearchOption from "./SearchOption.astro";
 import VisuallyHidden from "./VisuallyHidden.astro";
@@ -77,10 +76,23 @@ const noResults = {
       autofocus
       data-search-input
     />
-    <button class="small-control clear" type="button" hidden data-search-clear>
+    <button
+      class="small-control clear"
+      type="button"
+      aria-label={copy.clearName}
+      hidden
+      data-search-clear
+    >
       {copy.clear}
     </button>
-    <KeyHint>{layout.hints.escape}</KeyHint>
+    <button
+      class="close"
+      type="button"
+      aria-label={copy.close}
+      data-search-close
+    >
+      <Icon name="x" />
+    </button>
   </div>
 
   <div class="status" data-search-status></div>
@@ -106,12 +118,7 @@ const noResults = {
       <div class="group-label" aria-hidden="true">
         {copy.actions}
       </div>
-      <SearchOption
-        title={copy.email}
-        line={email.text}
-        href={email.href}
-        address
-      >
+      <SearchOption title={copy.email} line={email.text} href={email.href}>
         <Icon name="mail" />
       </SearchOption>
       <SearchOption
@@ -212,12 +219,7 @@ const noResults = {
         <div class="group-label" aria-hidden="true">
           {copy.actions}
         </div>
-        <SearchOption
-          title={copy.email}
-          line={email.text}
-          href={email.href}
-          address
-        >
+        <SearchOption title={copy.email} line={email.text} href={email.href}>
           <Icon name="mail" />
         </SearchOption>
       </div>
@@ -236,16 +238,23 @@ const noResults = {
       />
       <KeyHintGroup
         keys={[layout.hints.escape]}
+        label={layout.hints.close}
+        data-search-close-hint
+      />
+      <KeyHintGroup
+        keys={[layout.hints.escape]}
         label={copy.hints.back}
         hidden
         data-search-back-hint
       />
     </span>
     <span class="count" data-search-count></span>
-    <VisuallyHidden>
-      <span role="status" data-search-announcement></span>
-    </VisuallyHidden>
   </div>
+
+  {/* Outside the footer, which touch screens don't show. */}
+  <VisuallyHidden>
+    <span role="status" data-search-announcement></span>
+  </VisuallyHidden>
 
   {hasWriting && (
     <template data-search-template="posts">
@@ -264,13 +273,16 @@ const noResults = {
 </dialog>
 
 <script>
+  import { backEntry } from "../lib/back-entry.ts";
   import { hasStrings, isRecord } from "../lib/guards.ts";
   import { closeOnPressOutside } from "../lib/press-outside.ts";
   import { isKeyboardClick } from "../lib/keyboard-click.ts";
   import { withoutTransitions } from "../lib/without-transitions.ts";
   import type { SearchEntry, SearchIndex, SearchTopic } from "../lib/search.ts";
   import {
+    cutPoints,
     fold,
+    fromPoint,
     markMatches,
     markStart,
     matches,
@@ -337,6 +349,12 @@ const noResults = {
   const count = dialog?.querySelector<HTMLElement>("[data-search-count]");
   const crumb = dialog?.querySelector<HTMLButtonElement>("[data-search-crumb]");
   const clear = dialog?.querySelector<HTMLButtonElement>("[data-search-clear]");
+  const closeButton = dialog?.querySelector<HTMLButtonElement>(
+    "[data-search-close]",
+  );
+  const closeHint = dialog?.querySelector<HTMLElement>(
+    "[data-search-close-hint]",
+  );
   const backHint = dialog?.querySelector<HTMLElement>(
     "[data-search-back-hint]",
   );
@@ -354,14 +372,19 @@ const noResults = {
     count &&
     crumb &&
     clear &&
+    closeButton &&
+    closeHint &&
     backHint &&
     announcement &&
     isCopy(copy) &&
     isIndex(index)
   ) {
     const plural = new Intl.PluralRules(document.documentElement.lang);
+    // Below the site's one breakpoint search fills the screen, like an app.
+    const phone = window.matchMedia("(width < 40rem)");
     let view: View = "home";
     let active = 0;
+    let closedByKey = false;
 
     // Screen readers hear the message or the count once typing pauses, not
     // on every key.
@@ -443,10 +466,17 @@ const noResults = {
     };
     list.querySelectorAll<HTMLElement>('[role="option"]').forEach(identify);
 
+    // What a result shows, kept to cut its lines again when the width
+    // changes.
+    const shown = new WeakMap<
+      HTMLElement,
+      { title: Segment[]; line: Segment[] }
+    >();
+
     const row = (
       kind: "posts" | "topics",
-      title: Node[],
-      line: Node[],
+      title: Segment[],
+      line: Segment[],
       meta: string,
       href: string,
     ) => {
@@ -457,12 +487,116 @@ const noResults = {
       if (!(option instanceof HTMLAnchorElement)) {
         return undefined;
       }
-      option.querySelector("[data-title]")?.replaceChildren(...title);
-      option.querySelector("[data-line]")?.replaceChildren(...line);
       option.querySelector("[data-meta]")?.replaceChildren(meta);
       option.href = href;
       identify(option);
+      shown.set(option, { title, line });
       return option;
+    };
+
+    // Whether a text's first match is inside its box: a box that cuts its
+    // text (one line, or two) hides what overflows it, and the "…" that ends
+    // it takes the last of the room.
+    const matchShows = (box: Element) => {
+      const mark = box.querySelector("mark");
+      if (mark === null) {
+        return true;
+      }
+      const outer = box.getBoundingClientRect();
+      const inner = mark.getBoundingClientRect();
+      const overflows =
+        box.scrollWidth > box.clientWidth + 1 ||
+        box.scrollHeight > box.clientHeight + 1;
+      let room = outer.right;
+      if (overflows) {
+        const ellipsis = document.createElement("span");
+        ellipsis.textContent = "…";
+        box.append(ellipsis);
+        room -= ellipsis.getBoundingClientRect().width;
+        ellipsis.remove();
+      }
+      return inner.right <= room + 1 && inner.bottom <= outer.bottom + 1;
+    };
+
+    // Shows the text, starting it a few words before its first match when
+    // the match would be cut: as much text before it as fits. Returns
+    // whether the text was cut.
+    const fit = (box: Element, segments: Segment[]) => {
+      box.replaceChildren(...segments.map(segmentNode));
+      if (matchShows(box)) {
+        return false;
+      }
+      let cut = false;
+      for (const point of cutPoints(segments)) {
+        box.replaceChildren(
+          "…",
+          ...fromPoint(segments, point).map(segmentNode),
+        );
+        cut = true;
+        if (matchShows(box)) {
+          break;
+        }
+      }
+      return cut;
+    };
+
+    // A cut text is visual only: screen readers hear all of it, from the
+    // hidden copy beside it.
+    const shownWhole = (
+      option: HTMLElement,
+      box: Element,
+      fullSelector: string,
+      segments: Segment[],
+      cut: boolean,
+    ) => {
+      if (cut) {
+        box.setAttribute("aria-hidden", "true");
+      } else {
+        box.removeAttribute("aria-hidden");
+      }
+      const full = option.querySelector(fullSelector);
+      if (full !== null) {
+        full.textContent = cut ? segments.map(({ text }) => text).join("") : "";
+      }
+    };
+
+    const fitRow = (option: HTMLElement) => {
+      const segments = shown.get(option);
+      const title = option.querySelector("[data-title]");
+      const line = option.querySelector("[data-line]");
+      if (segments === undefined || title === null || line === null) {
+        return;
+      }
+      // On phones a title takes one line, or two when its match would be
+      // cut, and is cut around the match past that.
+      title.removeAttribute("data-wrap");
+      let titleCut = false;
+      if (!phone.matches || !fit(title, segments.title)) {
+        title.replaceChildren(...segments.title.map(segmentNode));
+      } else {
+        title.setAttribute("data-wrap", "");
+        titleCut = fit(title, segments.title);
+      }
+      shownWhole(option, title, "[data-title-full]", segments.title, titleCut);
+      shownWhole(
+        option,
+        line,
+        "[data-line-full]",
+        segments.line,
+        fit(line, segments.line),
+      );
+    };
+
+    // Measuring needs the rows on screen, so only while search is open.
+    const fitRows = () => {
+      if (!dialog.open) {
+        return;
+      }
+      for (const option of list.querySelectorAll<HTMLElement>(
+        "[data-results] [role='option']",
+      )) {
+        fitRow(option);
+      }
     };
 
     const fillGroup = (kind: "posts" | "topics", rows: HTMLElement[]) => {
@@ -484,6 +618,7 @@ const noResults = {
           group.dataset.view !== view || group.dataset.empty === "true";
       }
       crumb.hidden = view !== "cv";
+      closeHint.hidden = view === "cv";
       backHint.hidden = view !== "cv";
       input.placeholder =
         (view === "cv"
@@ -556,8 +691,8 @@ const noResults = {
           .map((entry) =>
             row(
               "posts",
-              markMatches(entry.title, terms).map(segmentNode),
-              markMatches(entry.line, terms).map(segmentNode),
+              markMatches(entry.title, terms),
+              markMatches(entry.line, terms),
               entry.meta,
               entry.href,
             ),
@@ -573,6 +708,7 @@ const noResults = {
 
       if (total > 0) {
         showView("results");
+        fitRows();
         select(0);
         return;
       }
@@ -586,7 +722,7 @@ const noResults = {
         "topics",
         index.topics
           .map(({ label, count: posts, href }) =>
-            row("topics", [document.createTextNode(label)], [], posts, href),
+            row("topics", [{ text: label, marked: false }], [], posts, href),
           )
           .filter((option) => option !== undefined),
       );
@@ -641,6 +777,7 @@ const noResults = {
       if (!dialog.open || isClosing(dialog)) {
         return;
       }
+      closedByKey = key;
       if (key) {
         withoutTransitions(dialog, shut);
         return;
@@ -648,21 +785,70 @@ const noResults = {
       void closeTopLayer(dialog, shut);
     };
 
+    const entry = backEntry({
+      name: "search",
+      isOpen: () => dialog.open,
+      close: () => {
+        close({ key: false });
+      },
+    });
+
     const open = ({ key }: { key: boolean }) => {
       if (dialog.open) {
         return;
       }
       input.value = "";
+      closedByKey = false;
       showView("home");
       render();
       if (key) {
         withoutTransitions(dialog, () => {
           dialog.showModal();
         });
+      } else {
+        dialog.showModal();
+      }
+      // On phones, where it fills the screen like an app, Back closes it.
+      if (phone.matches) {
+        entry.opened();
+      }
+      fitRows();
+    };
+
+    // Back to this page from the back/forward cache, after a result
+    // replaced search's step: search was left open.
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted && dialog.open) {
+        withoutTransitions(dialog, shut);
+      }
+    });
+
+    // Closing by any route returns focus to the header's search button, not
+    // to whatever had it before (⌘K opens search from anywhere), with the
+    // ring only when it was closed from the keyboard. Its history step goes
+    // too, unless Back already took it.
+    dialog.addEventListener("close", () => {
+      // Opened again before this arrived: focus stays in search.
+      if (dialog.open) {
         return;
       }
-      dialog.showModal();
-    };
+      entry.closed();
+      const button = [
+        ...document.querySelectorAll<HTMLElement>("[data-search-open]"),
+      ].find((candidate) => candidate.checkVisibility());
+      button?.focus({ focusVisible: closedByKey });
+    });
+
+    // Cut again when the rows' width changes, and once the font has loaded:
+    // the first cut may have measured the fallback.
+    let fittedWidth = 0;
+    new ResizeObserver(() => {
+      if (list.clientWidth !== fittedWidth) {
+        fittedWidth = list.clientWidth;
+        fitRows();
+      }
+    }).observe(list);
+    void document.fonts.ready.then(fitRows);
 
     document.addEventListener("keydown", (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -753,6 +939,21 @@ const noResults = {
         return;
       }
       if (option instanceof HTMLAnchorElement) {
+        // On phones a page of the site replaces search's step in the
+        // history, so back from it returns to the page, not to search. Not
+        // Astro's navigate(): without the client router it ignores
+        // `history: "replace"`, and importing it reloads the page on Back
+        // from any history step that carries state.
+        const leaves =
+          option.target !== "" ||
+          option.hasAttribute("download") ||
+          option.origin !== location.origin;
+        if (entry.owned() && !leaves) {
+          event.preventDefault();
+          entry.replaced();
+          location.replace(option.href);
+          return;
+        }
         // A download or a new tab leaves the visitor here.
         close({ key: isKeyboardClick(event) });
         return;
@@ -771,6 +972,19 @@ const noResults = {
         select(position, { scroll: false });
       }
     });
+
+    closeButton.addEventListener("click", (event) => {
+      close({ key: isKeyboardClick(event) });
+    });
+
+    // A finger scrolling the list closes the keyboard, to see more of it.
+    list.addEventListener(
+      "touchmove",
+      () => {
+        input.blur();
+      },
+      { passive: true },
+    );
 
     clear.addEventListener("click", () => {
       input.value = "";
@@ -905,6 +1119,41 @@ const noResults = {
     }
   }
 
+  .close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--small-control-h);
+    block-size: var(--small-control-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--text-2);
+    cursor: pointer;
+    transition:
+      background var(--dur-quick) var(--ease),
+      color var(--dur-quick) var(--ease);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--control);
+        color: var(--text);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background var(--dur-quick) var(--ease),
+        color var(--dur-quick) var(--ease),
+        scale var(--dur-quick) var(--ease-settle);
+
+      &:active {
+        scale: var(--press-scale);
+      }
+    }
+  }
+
   .clear {
     padding-inline: var(--space-2);
     border-radius: var(--r-md);
@@ -963,6 +1212,8 @@ const noResults = {
     font-size: var(--text-micro);
   }
 
+  /* Keys a touch screen doesn't have: no footer. The count is still
+     announced. */
   .footer {
     display: flex;
     align-items: center;
@@ -972,14 +1223,18 @@ const noResults = {
     background: var(--surface);
     color: var(--text-3);
     font-size: var(--text-micro);
+
+    @media (hover: none), (pointer: coarse) {
+      display: none;
+    }
   }
 
   .key-hints {
     display: flex;
     gap: var(--space-4);
 
-    /* Keys a touch screen doesn't have; with large text, the room. */
-    @media (width < 30em), (hover: none), (pointer: coarse) {
+    /* With large text, the room. */
+    @media (width < 30em) {
       display: none;
     }
   }
@@ -989,8 +1244,44 @@ const noResults = {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Phones: search fills the screen, like an app. The field and its buttons
+     stay at the top and only the list scrolls; nothing sits under a notch. */
+  @media (width < 40rem) {
+    .search {
+      inline-size: 100%;
+      block-size: 100dvh;
+      max-block-size: none;
+      margin: 0;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+
+      &[open] {
+        display: flex;
+        flex-direction: column;
+      }
+
+      &::backdrop {
+        background: none;
+        backdrop-filter: none;
+      }
+    }
+
+    .input-row {
+      flex: none;
+    }
+
+    .list {
+      flex: 1;
+      max-block-size: none;
+    }
+  }
+
   @media (forced-colors: active) {
-    .small-control {
+    .small-control,
+    .close {
       border: var(--hairline) solid ButtonBorder;
     }
   }

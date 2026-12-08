@@ -101,7 +101,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       label={layout.hints.move}
       data-viewer-several
     />
-    <KeyHintGroup keys={[layout.hints.escape]} label={copy.hints.close} />
+    <KeyHintGroup keys={[layout.hints.escape]} label={layout.hints.close} />
   </div>
 </dialog>
 
@@ -485,6 +485,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     };
 
     const entry = backEntry({
+      name: "viewer",
       isOpen: () => dialog.open,
       close: () => {
         close("pointer");

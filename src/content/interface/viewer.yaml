@@ -8,5 +8,3 @@ openOne: "Open photo: {title}"
 label: "Photo {index} of {count}: {title}"
 labelOne: "Photo: {title}"
 position: "{index} / {count}"
-hints:
-  close: to close

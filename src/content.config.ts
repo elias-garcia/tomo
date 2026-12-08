@@ -259,7 +259,11 @@ const layout = defineCollection({
     ahead: template("{amount}"),
     behind: template("{amount}"),
     credit: template("{name}", "{year}"),
-    hints: z.object({ escape: z.string(), move: z.string() }),
+    hints: z.object({
+      escape: z.string(),
+      move: z.string(),
+      close: z.string(),
+    }),
   }),
 });
 
@@ -304,7 +308,6 @@ const viewer = defineCollection({
     label: template("{index}", "{count}", "{title}"),
     labelOne: template("{title}"),
     position: template("{index}", "{count}"),
-    hints: z.object({ close: z.string() }),
   }),
 });
 
@@ -320,6 +323,8 @@ const search = defineCollection({
       labelWithoutPosts: z.string(),
     }),
     clear: z.string(),
+    clearName: z.string(),
+    close: z.string(),
     results: z.string(),
     goTo: z.string(),
     actions: z.string(),
