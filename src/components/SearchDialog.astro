@@ -258,7 +258,7 @@ const noResults = {
 
   {hasWriting && (
     <template data-search-template="posts">
-      <SearchOption href="">
+      <SearchOption href="" metaIsDate>
         <Icon name="file-text" />
       </SearchOption>
     </template>
@@ -793,10 +793,24 @@ const noResults = {
       },
     });
 
-    const open = ({ key }: { key: boolean }) => {
+    // What had focus when search opened, to return it there on close. The
+    // header's button is passed in: Safari doesn't focus a button on click.
+    let opener: HTMLElement | undefined;
+
+    const open = ({
+      key,
+      from = document.activeElement,
+    }: {
+      key: boolean;
+      from?: Element | null;
+    }) => {
       if (dialog.open) {
         return;
       }
+      opener =
+        from instanceof HTMLElement && from !== document.body
+          ? from
+          : undefined;
       input.value = "";
       closedByKey = false;
       showView("home");
@@ -823,8 +837,7 @@ const noResults = {
       }
     });
 
-    // Closing by any route returns focus to the header's search button, not
-    // to whatever had it before (⌘K opens search from anywhere), with the
+    // Closing by any route returns focus to what opened search, with the
     // ring only when it was closed from the keyboard. Its history step goes
     // too, unless Back already took it.
     dialog.addEventListener("close", () => {
@@ -833,10 +846,12 @@ const noResults = {
         return;
       }
       entry.closed();
-      const button = [
-        ...document.querySelectorAll<HTMLElement>("[data-search-open]"),
-      ].find((candidate) => candidate.checkVisibility());
-      button?.focus({ focusVisible: closedByKey });
+      // Back to what had focus, if it's still on the page; with nothing
+      // focused when search opened, focus stays, so the visitor keeps their
+      // place.
+      if (opener?.isConnected === true) {
+        opener.focus({ focusVisible: closedByKey });
+      }
     });
 
     // Cut again when the rows' width changes, and once the font has loaded:
@@ -865,7 +880,7 @@ const noResults = {
       "[data-search-open]",
     )) {
       button.addEventListener("click", (event) => {
-        open({ key: isKeyboardClick(event) });
+        open({ key: isKeyboardClick(event), from: button });
       });
     }
 

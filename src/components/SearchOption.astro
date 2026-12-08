@@ -16,6 +16,9 @@ type Props = {
   action?: string;
   keywords?: readonly string[];
   more?: boolean;
+  // A post's date: phones leave it out, for screen readers too. It isn't
+  // needed to pick a result, and would only lengthen every row read aloud.
+  metaIsDate?: boolean;
 };
 
 const {
@@ -27,6 +30,7 @@ const {
   action,
   keywords,
   more = false,
+  metaIsDate = false,
 } = Astro.props;
 const Row = href === undefined ? "div" : "a";
 ---
@@ -60,7 +64,7 @@ const Row = href === undefined ? "div" : "a";
       <span data-line-full></span>
     </VisuallyHidden>
   </span>
-  <span class="meta" data-meta>
+  <span class:list={["meta", { date: metaIsDate }]} data-meta>
     {meta}
   </span>
   <span class:list={["hint", { more }]} aria-hidden="true">
@@ -173,7 +177,7 @@ const Row = href === undefined ? "div" : "a";
   }
 
   /* Phones: a title takes one line, or two when its match would be cut
-     (the script's data-wrap), and rows have no meta. */
+     (the script's data-wrap), and post rows have no date. */
   @media (width < 40rem) {
     .title {
       overflow: hidden;
@@ -191,7 +195,7 @@ const Row = href === undefined ? "div" : "a";
       }
     }
 
-    .meta {
+    .meta.date {
       display: none;
     }
   }
