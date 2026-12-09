@@ -223,7 +223,11 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
             <div class="contact-row">
               <dt>{link.label}</dt>
               <dd>
-                <a href={link.href} {...linkTarget(link.href)}>
+                <a
+                  class="contact-link"
+                  href={link.href}
+                  {...linkTarget(link.href)}
+                >
                   <ExternalLabel href={link.href} label={link.text} />
                 </a>
               </dd>
@@ -357,8 +361,11 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
   }
 
   /* The list rows' padding, so the first row starts as far under the
-     heading as every other section's. */
+     heading as every other section's. Each row is one link: the address's
+     area covers the label too, its ring draws around the row, a press dims
+     it, and hovering one fades the others, as in a list of posts. */
   .contact-row {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -374,6 +381,45 @@ const hasPhotos = [work, projects, talks, courses, education].some((entries) =>
       flex: 1 1 var(--row-basis);
       margin: 0;
       overflow-wrap: anywhere;
+    }
+
+    & > dd > .contact-link {
+      /* Not positioned, despite the touch target rule in global.css, so the
+         ::after covers the row instead of the link. */
+      position: static;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--r-md);
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: var(--focus-ring) solid var(--accent);
+          outline-offset: var(--focus-offset);
+        }
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      transition: opacity var(--dur-quick) var(--ease);
+
+      dl:has(> &:hover) > &:not(:hover) {
+        opacity: var(--dim-rest);
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      transition: opacity var(--dur-quick) var(--ease-settle);
+
+      &:has(> dd > .contact-link:active) {
+        opacity: var(--dim-press);
+        transition: none;
+      }
     }
   }
 
