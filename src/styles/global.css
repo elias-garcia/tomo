@@ -157,15 +157,17 @@ html:has(dialog:modal) {
 
 /* On touch screens a pressed text link dims at once and, with no opacity
    transition of its own, comes back at once, so a tap shows before the next
-   page arrives. Buttons, chips and cards have their own press, rows dim and
-   fade back (ListRow, SearchOption and the Download CV formats), a heading's
-   # link isn't shown on touch, and the skip link keeps its slide. */
+   page arrives. Buttons, chips and cards have their own press, rows and
+   areas dim and fade back (ListRow, a linked entry's head, Contact rows,
+   SearchOption and the Download CV formats), a heading's # link isn't shown
+   on touch, and the skip link keeps its slide. */
 @media (hover: none), (pointer: coarse) {
   a:not(
       .chip,
       .card,
       .link-card,
       .title-link,
+      .contact-link,
       .option,
       .format,
       .anchor,

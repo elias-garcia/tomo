@@ -73,7 +73,7 @@ const attachmentProps = {
           {link === undefined ? (
             <span class="title">{title}</span>
           ) : (
-            <a class="title" href={link} {...linkTarget(link)}>
+            <a class="title title-link" href={link} {...linkTarget(link)}>
               {leavesSite(link) ? (
                 <ExternalLabel href={link} label={title} />
               ) : (
@@ -92,11 +92,6 @@ const attachmentProps = {
           )}
         </span>
         {subtitle !== undefined && <span class="subtitle">{subtitle}</span>}
-        {!collapsible && description !== "" && (
-          <div class="description">
-            <Fragment set:html={description} />
-          </div>
-        )}
       </Text>
       {opens && <Icon name="plus" class="plus" />}
     </Head>
@@ -118,6 +113,13 @@ const attachmentProps = {
         {hasAttachment && <EntryAttachment {...attachmentProps} />}
       </div>
     )}
+    {!collapsible && description !== "" && (
+      <div class="description-row">
+        <div class="description">
+          <Fragment set:html={description} />
+        </div>
+      </div>
+    )}
     {!collapsible && hasAttachment && (
       <div class="attachment-row">
         <EntryAttachment {...attachmentProps} />
@@ -130,6 +132,8 @@ const attachmentProps = {
   /* The row's width decides how its attachment is drawn: on rows narrower
      than 436px, photos and link cards span the text column. */
   .entry {
+    --entry-link-overhang: 2px;
+
     container: entry / inline-size;
   }
 
@@ -141,8 +145,10 @@ const attachmentProps = {
   }
 
   /* Like a list row: the date goes above once the row is narrower than
-     436px (gutter, gap and the text's basis). */
+     436px (gutter, gap and the text's basis). The title link's area is
+     measured from it, so what sits below keeps its own actions. */
   .entry:not(.collapsible) > .head {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-6);
@@ -220,6 +226,49 @@ const attachmentProps = {
     font-weight: var(--weight-medium);
   }
 
+  /* A linked title covers the head, a little past it above and below so the
+     ring sits evenly, and the whole row when nothing follows; its ring draws
+     around that area, and a press dims it. It stays the one link, named by
+     the title. */
+  a.title {
+    /* Not positioned, despite the touch target rule in global.css, so the
+       ::after covers the head instead of the link. */
+    position: static;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--entry-link-overhang)) 0;
+      border-radius: var(--r-md);
+    }
+
+    .head:last-child > .text > .title-line > &::after {
+      inset-block: calc(-1 * var(--space-3));
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: var(--focus-ring) solid var(--accent);
+        outline-offset: var(--focus-offset);
+      }
+    }
+  }
+
+  /* Pressed on a touch screen, the head dims at once and fades back, as a
+     list row does. */
+  @media (hover: none), (pointer: coarse) {
+    .entry:not(.collapsible) > .head {
+      transition: opacity var(--dur-quick) var(--ease-settle);
+
+      &:has(a.title:active) {
+        opacity: var(--dim-press);
+        transition: none;
+      }
+    }
+  }
+
   .place {
     color: var(--text-3);
     font-size: var(--text-small);
@@ -231,13 +280,6 @@ const attachmentProps = {
 
   .subtitle {
     color: var(--text-2);
-  }
-
-  /* A description sits 8 under the head, with or without a grey line: a
-     paragraph and its photos would otherwise read as one block with the
-     title. */
-  .text > .description {
-    margin-block-start: var(--space-2);
   }
 
   /* Centred on the first line at any text size; 4px where 1lh isn't
@@ -324,6 +366,26 @@ const attachmentProps = {
        attachment, except in the list's last entry. */
     li:not(:last-child) &.ends-in-attachment {
       padding-block-end: calc(var(--space-3) + var(--space-2));
+    }
+  }
+
+  /* Under the head, in the text's column, outside the title link's area: 8
+     under the head, with or without a grey line, as a paragraph and its
+     photos would otherwise read as one block with the title. */
+  .description-row {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-6);
+    margin-block-start: calc(var(--space-2) - var(--space-4));
+
+    &::before {
+      content: "";
+      flex: 0 0 var(--gutter);
+    }
+
+    & > .description {
+      flex: 1 1 var(--row-basis);
+      min-inline-size: 0;
     }
   }
 
