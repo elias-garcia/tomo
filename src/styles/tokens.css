@@ -80,9 +80,10 @@
   --space-page: var(--space-16); /* top of main, under the header */
   --space-section: var(--space-20); /* between Home sections */
   --space-footer: var(--space-24); /* above the footer */
-  /* The page's sides, clear of a notch in landscape. */
-  --page-start: max(var(--space-6), env(safe-area-inset-left, 0px));
-  --page-end: max(var(--space-6), env(safe-area-inset-right, 0px));
+  /* The page's side margin; the sides keep clear of a notch in landscape. */
+  --page-x: var(--space-6);
+  --page-start: max(var(--page-x), env(safe-area-inset-left, 0px));
+  --page-end: max(var(--page-x), env(safe-area-inset-right, 0px));
 
   --r-sm: 4px; /* key hints, footnote markers, focus ring on text links */
   --r-md: 8px; /* icon tiles, menu and search rows */
@@ -131,6 +132,7 @@
 @media (width < 40rem) {
   :root {
     --text-display: 1.75rem; /* 28px */
+    --page-x: var(--space-4);
     --space-page: var(--space-8);
     --space-section: var(--space-16);
     --space-footer: var(--space-16);
