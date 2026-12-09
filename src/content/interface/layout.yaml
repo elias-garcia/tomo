@@ -24,3 +24,4 @@ credit: "{name}, {year}"
 hints:
   escape: esc
   move: to move
+  close: to close

@@ -95,3 +95,52 @@ export function markStart(text: string, term: string): Segment[] {
     { text: characters.slice(last + 1).join(""), marked: false },
   ].filter((segment) => segment.text !== "");
 }
+
+// Where a line may start so its first match comes closer: every word start
+// before that match, in order (the more text before the match, the earlier).
+// Empty when nothing is marked or the match is the first word.
+export function cutPoints(segments: readonly Segment[]): number[] {
+  const text = segments.map(({ text: run }) => run).join("");
+  let firstMark = 0;
+  for (const { text: run, marked } of segments) {
+    if (marked) {
+      break;
+    }
+    firstMark += [...run].length;
+  }
+  if (!segments.some(({ marked }) => marked)) {
+    return [];
+  }
+  const characters = [...text];
+  const points: number[] = [];
+  for (let index = 1; index <= firstMark; index += 1) {
+    if (
+      /\s/u.test(characters[index - 1] ?? "") &&
+      !/\s/u.test(characters[index] ?? "")
+    ) {
+      points.push(index);
+    }
+  }
+  return points;
+}
+
+// The segments from a character position on.
+export function fromPoint(
+  segments: readonly Segment[],
+  point: number,
+): Segment[] {
+  const result: Segment[] = [];
+  let position = 0;
+  for (const segment of segments) {
+    const characters = [...segment.text];
+    const end = position + characters.length;
+    if (end > point) {
+      result.push({
+        text: characters.slice(Math.max(0, point - position)).join(""),
+        marked: segment.marked,
+      });
+    }
+    position = end;
+  }
+  return result;
+}

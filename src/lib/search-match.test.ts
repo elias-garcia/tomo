@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cutPoints,
   fold,
+  fromPoint,
   markMatches,
   markStart,
   matches,
@@ -93,4 +95,26 @@ test("markStart leaves a text that doesn't start with the term", () => {
   assert.deepEqual(markStart("Markdown", "down"), [
     { text: "Markdown", marked: false },
   ]);
+});
+
+test("cutPoints lists the word starts before the first match", () => {
+  const segments = markMatches("Notes on building products with agents", [
+    "agents",
+  ]);
+  const text = "Notes on building products with agents";
+  assert.deepEqual(
+    cutPoints(segments).map((point) => text.slice(point, point + 4)),
+    ["on b", "buil", "prod", "with", "agen"],
+  );
+  assert.deepEqual(cutPoints(markMatches("agents first", ["agents"])), []);
+  assert.deepEqual(cutPoints(markMatches("no match here", ["zzz"])), []);
+});
+
+test("fromPoint keeps the marks after the point", () => {
+  const segments = markMatches("Notes on agents", ["agents"]);
+  assert.deepEqual(fromPoint(segments, 6), [
+    { text: "on ", marked: false },
+    { text: "agents", marked: true },
+  ]);
+  assert.deepEqual(fromPoint(segments, 0), segments);
 });

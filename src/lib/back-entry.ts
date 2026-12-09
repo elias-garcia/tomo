@@ -1,45 +1,52 @@
-// The image viewer's history entry: it adds one when it opens, so Back
-// closes it, as Back does other full-screen overlays on a phone.
+// A full-screen overlay's history entry (the image viewer, search on a
+// phone): it adds one when it opens, so Back closes it, as Back does other
+// full-screen overlays on a phone. `name` tells each overlay's entry apart.
 
 import { isRecord } from "./guards.ts";
 
-function isViewerEntry(state: unknown): boolean {
-  return isRecord(state) && state.viewer === true;
-}
-
-export function backEntry(viewer: {
+export function backEntry(overlay: {
+  name: string;
   isOpen: () => boolean;
   close: () => void;
-}): { opened: () => void; closed: () => void } {
+}): {
+  opened: () => void;
+  closed: () => void;
+  replaced: () => void;
+  owned: () => boolean;
+} {
   let ownsCurrentEntry = false;
   let ownBackPending = false;
+
+  const state = { [overlay.name]: true };
+  const isOwnEntry = (value: unknown) =>
+    isRecord(value) && value[overlay.name] === true;
 
   addEventListener("popstate", () => {
     if (ownBackPending) {
       ownBackPending = false;
       // Reopened before the Back landed: now add its entry.
-      if (viewer.isOpen()) {
-        history.pushState({ viewer: true }, "");
+      if (overlay.isOpen()) {
+        history.pushState(state, "");
         ownsCurrentEntry = true;
       }
     } else {
       // The visitor went Back (or forward): the entry is no longer ours.
       ownsCurrentEntry = false;
-      if (viewer.isOpen()) {
-        viewer.close();
-      } else if (isViewerEntry(history.state)) {
-        // Forward onto the entry of a viewer that's closed: step off it, or
-        // the next Back would do nothing visible.
+      if (overlay.isOpen()) {
+        overlay.close();
+      } else if (isOwnEntry(history.state)) {
+        // Forward onto the entry of an overlay that's closed: step off it,
+        // or the next Back would do nothing visible.
         ownBackPending = true;
         history.back();
       }
     }
   });
 
-  // Loaded on the entry of a viewer that was open (a reload, or Back from
-  // another page): the viewer is closed now, so step off it, as when going
+  // Loaded on the entry of an overlay that was open (a reload, or Back from
+  // another page): the overlay is closed now, so step off it, as when going
   // forward onto one.
-  if (isViewerEntry(history.state)) {
+  if (isOwnEntry(history.state)) {
     ownBackPending = true;
     history.back();
   }
@@ -49,7 +56,7 @@ export function backEntry(viewer: {
     // the last close's Back is still on its way, the new entry waits for it.
     opened: () => {
       if (!ownsCurrentEntry && !ownBackPending) {
-        history.pushState({ viewer: true }, "");
+        history.pushState(state, "");
         ownsCurrentEntry = true;
       }
     },
@@ -62,5 +69,11 @@ export function backEntry(viewer: {
         history.back();
       }
     },
+    // A page took the entry's place (location.replace): it isn't ours to
+    // take back any more.
+    replaced: () => {
+      ownsCurrentEntry = false;
+    },
+    owned: () => ownsCurrentEntry,
   };
 }

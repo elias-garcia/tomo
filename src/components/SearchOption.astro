@@ -1,6 +1,7 @@
 ---
 import { linkTarget } from "../lib/links.ts";
 import Icon from "./Icon.astro";
+import VisuallyHidden from "./VisuallyHidden.astro";
 
 // Without `href`, the row is an action the dialog's script handles. In a
 // <template>, `href=""` renders a link with no address yet (an empty `href`
@@ -15,9 +16,9 @@ type Props = {
   action?: string;
   keywords?: readonly string[];
   more?: boolean;
-  // The line is an address: it may break, but never with a hyphen that
-  // would read as part of it.
-  address?: boolean;
+  // A post's date: phones leave it out, for screen readers too. It isn't
+  // needed to pick a result, and would only lengthen every row read aloud.
+  metaIsDate?: boolean;
 };
 
 const {
@@ -29,7 +30,7 @@ const {
   action,
   keywords,
   more = false,
-  address = false,
+  metaIsDate = false,
 } = Astro.props;
 const Row = href === undefined ? "div" : "a";
 ---
@@ -53,11 +54,17 @@ const Row = href === undefined ? "div" : "a";
     <span class="title" data-title>
       {title}
     </span>
-    <span class:list={["line", { address }]} data-line>
+    <VisuallyHidden>
+      <span data-title-full></span>
+    </VisuallyHidden>
+    <span class="line" data-line>
       {line}
     </span>
+    <VisuallyHidden>
+      <span data-line-full></span>
+    </VisuallyHidden>
   </span>
-  <span class="meta" data-meta>
+  <span class:list={["meta", { date: metaIsDate }]} data-meta>
     {meta}
   </span>
   <span class:list={["hint", { more }]} aria-hidden="true">
@@ -68,6 +75,7 @@ const Row = href === undefined ? "div" : "a";
 <style>
   .option {
     --search-row-h: 48px;
+    --search-tile: 40px;
     /* The title and summary's height: the icon, meta and hint centre on it,
        so they stay level with the title when a row wraps. */
     --search-two-lines: calc(
@@ -84,6 +92,13 @@ const Row = href === undefined ? "div" : "a";
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
+
+    /* Phones: the highlight runs edge to edge, square; the content keeps to
+       the page's side margins. */
+    @media (width < 40rem) {
+      padding-inline: var(--page-start) var(--page-end);
+      border-radius: 0;
+    }
 
     /* A row is selected with the tint, not coloured: this keeps the base
        link style from turning its text the accent on hover. */
@@ -114,14 +129,16 @@ const Row = href === undefined ? "div" : "a";
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: var(--control-h);
-    block-size: var(--control-h);
+    inline-size: var(--search-tile);
+    block-size: var(--search-tile);
     border-radius: var(--r-md);
     background: var(--control);
     color: var(--text-2);
 
     align-self: start;
-    margin-block-start: calc((var(--search-two-lines) - var(--control-h)) / 2);
+    margin-block-start: calc(
+      (var(--search-two-lines) - var(--search-tile)) / 2
+    );
 
     .option:has(.line:empty) & {
       align-self: center;
@@ -149,16 +166,43 @@ const Row = href === undefined ? "div" : "a";
     }
   }
 
-  .address {
-    hyphens: manual;
-  }
-
   .line,
   .meta {
     color: var(--text-2);
     font-size: var(--text-small);
 
     &:empty {
+      display: none;
+    }
+  }
+
+  /* One line; the script starts it before a match that would be cut. */
+  .line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Phones: a title takes one line, or two when its match would be cut
+     (the script's data-wrap), and post rows have no date. */
+  @media (width < 40rem) {
+    .title {
+      overflow: hidden;
+
+      &:not([data-wrap]) {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &[data-wrap] {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+      }
+    }
+
+    .meta.date {
       display: none;
     }
   }
@@ -176,48 +220,6 @@ const Row = href === undefined ? "div" : "a";
     .option:has(.line:empty) & {
       align-self: center;
       line-height: inherit;
-    }
-  }
-
-  /* With the text this large, a date beside the title would leave it a
-     word per line: the date moves under the summary, and the title gets
-     the row's width beside the icon. The › stays on the right. */
-  @media (width < 20em) {
-    .option {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      row-gap: 0;
-    }
-
-    .meta {
-      grid-row: 2;
-      grid-column: 2;
-      color: var(--text-3);
-      line-height: var(--leading-tight);
-      white-space: normal;
-
-      /* --text-3 is too faint on the tint background. */
-      [aria-selected="true"] & {
-        color: var(--text-2);
-      }
-    }
-
-    .hint {
-      grid-row: 1;
-      grid-column: 3;
-    }
-
-    /* A row with no summary (a topic and its post count): the count goes
-       under the title the same way, and the icon is centred on both. */
-    .option:has(.line:empty) {
-      & > .tile {
-        grid-row: 1 / span 2;
-      }
-
-      & > .meta {
-        align-self: start;
-        line-height: var(--leading-tight);
-      }
     }
   }
 
