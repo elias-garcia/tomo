@@ -8,7 +8,8 @@ const { id, class: className } = Astro.props;
 // GFM's own heading for the footnotes: hidden, with this id.
 const footnotes = id === "footnote-label" && className === "sr-only";
 // The anchor's name is a label followed by the heading, so each reads
-// differently.
+// differently. It stays outside the heading, so the heading's own name is
+// just its text.
 const anchorLabelId = `${String(id)}-anchor`;
 const copy = await getPostCopy();
 ---
@@ -27,7 +28,9 @@ const copy = await getPostCopy();
       href={`#${String(id)}`}
       aria-labelledby={`${anchorLabelId} ${String(id)}`}
     >
-      #
+      {/* A word joiner: no line breaks between the heading's last word and the
+      # when they share a line, below 40rem. */}
+      {"\u2060#"}
     </a>
     <span id={anchorLabelId} hidden>
       {copy.sectionLink}
@@ -54,6 +57,19 @@ const copy = await getPostCopy();
         opacity: 1;
       }
     }
+
+    /* Below 40rem the margin is too narrow to hang the # in: the heading
+       runs inline and the # follows its last word. The inline h2's line boxes
+       take their size, height and balance from here. */
+    @media (width < 40rem) {
+      font-size: var(--text-title);
+      line-height: var(--leading-tight);
+      text-wrap: balance;
+
+      & > h2 {
+        display: inline;
+      }
+    }
   }
 
   .anchor {
@@ -67,6 +83,12 @@ const copy = await getPostCopy();
     line-height: var(--leading-tight);
     opacity: 0;
     transition: opacity var(--dur-quick) var(--ease);
+
+    @media (width < 40rem) {
+      position: static;
+      inline-size: auto;
+      margin-inline-start: var(--space-1);
+    }
 
     &:focus-visible {
       opacity: 1;

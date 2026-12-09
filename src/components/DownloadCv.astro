@@ -215,7 +215,7 @@ const [formats, copy] = await Promise.all([
   .formats {
     margin: var(--space-2) 0 0;
     inline-size: var(--menu-w);
-    max-inline-size: calc(100dvw - 2 * var(--space-6));
+    max-inline-size: calc(100dvw - var(--page-start) - var(--page-end));
     padding: var(--space-1);
     border: var(--hairline) solid var(--line);
     border-radius: var(--r-lg);
