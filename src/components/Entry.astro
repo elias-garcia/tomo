@@ -105,7 +105,6 @@ const attachmentProps = {
         class:list={[
           "body",
           {
-            "no-subtitle": subtitle === undefined && description !== "",
             "attachment-only": description === "",
             "ends-in-attachment": hasAttachment,
           },
@@ -232,12 +231,13 @@ const attachmentProps = {
 
   .subtitle {
     color: var(--text-2);
+  }
 
-    /* Under a grey line, 8 more; with none, the description follows the
-       title directly, as a post's summary does. */
-    & + .description {
-      margin-block-start: var(--space-2);
-    }
+  /* A description sits 8 under the head, with or without a grey line: a
+     paragraph and its photos would otherwise read as one block with the
+     title. */
+  .text > .description {
+    margin-block-start: var(--space-2);
   }
 
   /* Centred on the first line at any text size; 4px where 1lh isn't
@@ -301,7 +301,7 @@ const attachmentProps = {
   }
 
   /* An open job's body, in the text's column: its top margin leaves the
-     description 8 under the job title (the head's 12, pulled up 4). */
+     description 8 under the head (the head's 12, pulled up 4). */
   .body {
     display: flex;
     flex-direction: column;
@@ -312,12 +312,6 @@ const attachmentProps = {
 
     @media (width < 40rem) {
       padding-inline-start: 0;
-    }
-
-    /* With no job title, the description follows the company line
-       directly, as in any entry without a grey line. */
-    &.no-subtitle {
-      margin-block-start: calc(-1 * var(--space-3));
     }
 
     /* With no description, the photos or link card sit 16 under the text,
