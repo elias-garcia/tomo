@@ -114,6 +114,7 @@
   --column: 688px; /* content column: 640px of text + 24px each side */
   --gutter: 112px; /* date/label column in list rows */
   --control-h: 32px; /* buttons and chips (minimum) */
+  --search-button-icon-only: 36px; /* header search button on phones; search's × centres on it */
   --bar-h: 64px; /* header and footer (minimum) */
   --hit-area: 44px; /* touch target on coarse pointers */
   --icon-md: 16px;

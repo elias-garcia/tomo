@@ -93,6 +93,13 @@ const Row = href === undefined ? "div" : "a";
     -webkit-user-select: none;
     user-select: none;
 
+    /* Phones: the highlight runs edge to edge, square; the content keeps to
+       the page's side margins. */
+    @media (width < 40rem) {
+      padding-inline: var(--page-start) var(--page-end);
+      border-radius: 0;
+    }
+
     /* A row is selected with the tint, not coloured: this keeps the base
        link style from turning its text the accent on hover. */
     @media (hover: hover) and (pointer: fine) {

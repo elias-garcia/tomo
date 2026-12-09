@@ -1190,11 +1190,17 @@ const noResults = {
   }
 
   .status {
+    /* In line with the group labels and the rows' content: the list's
+       padding plus a row's. */
+    --search-content-start: calc(var(--space-2) + var(--space-3));
+    --search-content-end: var(--search-content-start);
+
     :global(.message) {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
-      padding: var(--space-4) var(--space-4) var(--space-1);
+      padding: var(--space-4) var(--search-content-end) var(--space-1)
+        var(--search-content-start);
     }
 
     :global(.message-title) {
@@ -1208,7 +1214,13 @@ const noResults = {
     }
 
     :global(.note) {
-      padding: var(--space-3) var(--space-4) 0;
+      padding: var(--space-3) var(--search-content-end) 0
+        var(--search-content-start);
+    }
+
+    @media (width < 40rem) {
+      --search-content-start: var(--page-start);
+      --search-content-end: var(--page-end);
     }
   }
 
@@ -1260,15 +1272,15 @@ const noResults = {
   }
 
   /* Phones: search fills the screen, like an app. The field and its buttons
-     stay at the top and only the list scrolls; nothing sits under a notch. */
+     stay at the top and only the list scrolls. Rows run edge to edge; their
+     content keeps to the page's side margins, which clear a notch. */
   @media (width < 40rem) {
     .search {
       inline-size: 100%;
       block-size: 100dvh;
       max-block-size: none;
       margin: 0;
-      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      padding: env(safe-area-inset-top, 0px) 0 0;
       border: 0;
       border-radius: 0;
       box-shadow: none;
@@ -1284,13 +1296,30 @@ const noResults = {
       }
     }
 
+    /* The site header's measurements, so opening search moves nothing: its
+       height and bottom line (content-box, as the header's bar sits inside
+       its border), its side margins, the magnifier under the logo and the ×
+       centred where the search button's icon was. */
     .input-row {
       flex: none;
+      box-sizing: content-box;
+      min-block-size: var(--bar-h);
+      padding-inline: var(--page-start)
+        calc(
+          var(--page-end) +
+            (var(--search-button-icon-only) - var(--small-control-h)) / 2
+        );
     }
 
     .list {
       flex: 1;
       max-block-size: none;
+      padding: var(--space-1) 0
+        calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .group-label {
+      padding-inline: var(--page-start) var(--page-end);
     }
   }
 
