@@ -1122,11 +1122,16 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         translate: calc(var(--track-index, 0) * -100%) 0;
         transition: translate var(--dur-move) var(--ease-settle);
 
+        /* Each photo its own layer, painted whole, so the next one is ready
+           as it slides in: on iPhone, sliding forward to a photo showed
+           part of it black for a frame. `transform`, the hint WebKit has
+           long made a layer for, though the row moves with `translate`. */
         :global(.slide) {
           flex: none;
           inline-size: 100%;
           opacity: 1;
           transition: none;
+          will-change: transform;
         }
       }
 
