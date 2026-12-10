@@ -10,10 +10,12 @@ export const photoImage = {
     "(width < 468px) calc(100vw - 2rem), (width < 40rem) calc((100vw - 3rem) / 3), 163px",
 } as const;
 
-// A talk photo in the image viewer: the card, at most 840px, or the full
-// width of a phone. Widths past the original's are left out, and the
-// original's own width added.
+// A photo in the image viewer: the full width of a phone, or the card, whose
+// width (ImageViewer.astro) is 560px, then 70% of the window up to 840px,
+// then 60% up to 1200px; the widths cover the largest at 2×. Widths past the
+// original's are left out, and the original's own width added.
 export const viewerImage = {
-  widths: [840, 1680],
-  sizes: "(width < 40rem) 100vw, 840px",
+  widths: [840, 1200, 1680, 2400],
+  sizes:
+    "(width < 40rem) 100vw, (width < 800px) 560px, (width < 1200px) 70vw, (width < 1400px) 840px, (width < 2000px) 60vw, 1200px",
 } as const;

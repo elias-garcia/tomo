@@ -27,7 +27,6 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource/inter": "^5.3.0",
-    "@panzoom/panzoom": "^4.6.2",
     "@shikijs/transformers": "^4.6.0",
     "@tabler/icons-astro": "^3.55.0",
     "@vercel/analytics": "^2.0.1",

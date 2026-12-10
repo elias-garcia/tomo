@@ -5,8 +5,12 @@ import {
   dragToClose,
   followDrag,
   followSwipe,
+  doubleTapReach,
+  doubleTapTime,
   isDeliberate,
+  isDoubleTap,
   lockDirection,
+  tapSlop,
   swipeToMove,
   wrapIndex,
 } from "./gestures.ts";
@@ -76,4 +80,26 @@ test("an index wraps at both ends", () => {
   assert.equal(wrapIndex(1, 3), 1);
   assert.equal(wrapIndex(3, 3), 0);
   assert.equal(wrapIndex(-1, 3), 2);
+});
+
+test("two quick taps close together are a double-tap", () => {
+  const first = { x: 100, y: 100, time: 0 };
+  assert.equal(isDoubleTap(first, { x: 110, y: 105, time: 200 }), true);
+});
+
+test("a tap too late, too far or first isn't a double-tap", () => {
+  const first = { x: 100, y: 100, time: 0 };
+  assert.equal(
+    isDoubleTap(first, { x: 100, y: 100, time: doubleTapTime }),
+    false,
+  );
+  assert.equal(
+    isDoubleTap(first, { x: 100 + doubleTapReach, y: 100, time: 100 }),
+    false,
+  );
+  assert.equal(isDoubleTap(undefined, first), false);
+});
+
+test("a tap moves no further than a swipe needs to start", () => {
+  assert.equal(lockDirection(tapSlop, 0), undefined);
 });
