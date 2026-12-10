@@ -189,10 +189,20 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
 
     // Decoded ahead, so the first slide to it doesn't stall.
     const loading = new WeakSet<HTMLImageElement>();
+    // Every slide's photo is drawn whole or not at all: Safari drops the
+    // decoded pixels of a large photo out of view and, decoding it again as
+    // it slides back in, would draw it black for a frame. Synchronous
+    // decoding waits for it instead.
+    const slideImage = () => {
+      const image = new Image();
+      image.decoding = "sync";
+      return image;
+    };
+
     // The viewer's sizes, so the browser always picks the same file for a
     // photo and an early request is found in the cache.
     const requestLarge = (photo: HTMLElement) => {
-      const large = new Image();
+      const large = slideImage();
       large.sizes = frame.dataset.sizes ?? "";
       large.srcset = photo.dataset.viewerSrcset ?? "";
       large.src = photo.dataset.viewerSrc ?? "";
@@ -276,7 +286,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       touching = false;
       images = photos.map((photo) => {
         const thumbnail = photo.querySelector("img");
-        const image = document.createElement("img");
+        const image = slideImage();
         image.className = "image";
         image.sizes = frame.dataset.sizes ?? "";
         image.alt = thumbnail?.alt ?? "";
