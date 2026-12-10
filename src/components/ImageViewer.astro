@@ -123,6 +123,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
   import { withoutTransitions } from "../lib/without-transitions.ts";
   import {
     clearZooms,
+    forgetZoom,
+    isSettling,
     isZoomedIn,
     resetZoom,
     zoomable,
@@ -196,6 +198,49 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       large.src = photo.dataset.viewerSrc ?? "";
       return large;
     };
+    // Large photos decoded and waiting to take their thumbnail's place.
+    const waiting = new Map<number, HTMLImageElement>();
+    // From the first finger on the viewer to the last one off: its touch
+    // events must keep reaching the viewer, which a photo taken out from
+    // under the finger would stop.
+    let touching = false;
+
+    // The large photo takes its thumbnail's place as the element that
+    // decoded it, so it's drawn at once: giving the thumbnail the larger file
+    // instead leaves it blank while it decodes again, a black flash mid
+    // slide. A photo that's zoomed in, still settling, or under a finger
+    // keeps its element until it's let go and at rest, so nothing changes
+    // under the fingers or mid-motion.
+    const swapIn = (index: number) => {
+      const large = waiting.get(index);
+      const image = images[index];
+      if (
+        large === undefined ||
+        image === undefined ||
+        isZoomedIn(image) ||
+        isSettling(image) ||
+        touching
+      ) {
+        return;
+      }
+      waiting.delete(index);
+      large.className = image.className;
+      large.alt = image.alt;
+      loading.add(large);
+      forgetZoom(image);
+      image.replaceWith(large);
+      images[index] = large;
+      if (dialog.open && index === current) {
+        zoomable(large);
+      }
+    };
+
+    const swapWaiting = () => {
+      for (const index of waiting.keys()) {
+        swapIn(index);
+      }
+    };
+
     const load = (index: number) => {
       const photo = photos[index];
       const image = images[index];
@@ -204,22 +249,22 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       }
       loading.add(image);
       const large = requestLarge(photo);
-      large
-        .decode()
-        .catch(() => {
-          // Failed to load: swapping in shows the broken image's alt text.
-        })
-        .finally(() => {
-          if (images[index] !== image) {
-            return;
+      large.decode().then(
+        () => {
+          if (images[index] === image) {
+            waiting.set(index, large);
+            swapIn(index);
           }
-          image.srcset = large.srcset;
-          image.src = large.src;
-          image.hidden = false;
-          image.decode().catch(() => {
-            // It's drawn when it's needed instead.
-          });
-        });
+        },
+        () => {
+          // Failed to load: the broken image shows its alt text.
+          if (images[index] === image) {
+            image.srcset = large.srcset;
+            image.src = large.src;
+            image.hidden = false;
+          }
+        },
+      );
     };
 
     // Each slide starts on its thumbnail's file (already loaded, the same
@@ -227,6 +272,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     // shows nothing.
     const buildSlides = () => {
       clearZooms();
+      waiting.clear();
+      touching = false;
       images = photos.map((photo) => {
         const thumbnail = photo.querySelector("img");
         const image = document.createElement("img");
@@ -252,7 +299,9 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     // `trackIndex` differs from `index` only mid-wrap.
     const show = (index: number, trackIndex?: number) => {
       resetZoom(images[current]);
+      const leaving = current;
       current = wrap(index);
+      swapIn(leaving);
       for (const [index, slide] of slides.entries()) {
         slide.classList.toggle("current", index === current);
         slide.setAttribute("aria-hidden", String(index !== current));
@@ -492,6 +541,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       }
       restoreStatusBar();
       resetZoom(images[current]);
+      swapWaiting();
       entry.closed();
       // Safari doesn't focus a button on click, so the browser can't restore
       // focus. Only the strip scrolls to the thumbnail, not the page. The
@@ -697,6 +747,27 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     });
 
     dialog.addEventListener("touchcancel", cancelGesture);
+
+    // The last finger lifted, or a settle ended: a large photo kept waiting
+    // can come in.
+    dialog.addEventListener(
+      "touchstart",
+      () => {
+        touching = true;
+      },
+      { passive: true },
+    );
+    for (const type of ["touchend", "touchcancel"] as const) {
+      dialog.addEventListener(type, (event) => {
+        if (event.touches.length === 0) {
+          touching = false;
+          swapWaiting();
+        }
+      });
+    }
+    for (const type of ["transitionend", "transitioncancel"] as const) {
+      track.addEventListener(type, swapWaiting);
+    }
   }
 </script>
 

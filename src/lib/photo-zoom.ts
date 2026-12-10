@@ -322,6 +322,19 @@ export function isZoomedIn(image: HTMLImageElement | undefined): boolean {
   return zoom !== undefined && zoomedIn(zoom.view());
 }
 
+// Still moving to where a gesture left it.
+export function isSettling(image: HTMLImageElement | undefined): boolean {
+  return image?.hasAttribute("data-settling") ?? false;
+}
+
+// The photo leaves the viewer: its zoom and listeners go with it.
+export function forgetZoom(image: HTMLImageElement): void {
+  const zoom = zooms.get(image);
+  zoom?.reset();
+  zoom?.release();
+  zooms.delete(image);
+}
+
 export function resetZoom(image: HTMLImageElement | undefined): void {
   if (image !== undefined) {
     zooms.get(image)?.reset();
@@ -329,9 +342,7 @@ export function resetZoom(image: HTMLImageElement | undefined): void {
 }
 
 export function clearZooms(): void {
-  for (const [image, zoom] of zooms) {
-    zoom.reset();
-    zoom.release();
-    zooms.delete(image);
+  for (const image of zooms.keys()) {
+    forgetZoom(image);
   }
 }
