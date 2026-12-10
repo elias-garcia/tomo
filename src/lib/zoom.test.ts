@@ -1,0 +1,193 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  contain,
+  distance,
+  doubleTapScale,
+  flickVelocity,
+  flickWindow,
+  glide,
+  isZoomedIn,
+  maxScale,
+  midpoint,
+  minScale,
+  pinch,
+  rubberBand,
+  settle,
+  toggleZoom,
+  unzoomed,
+  zoomAround,
+  type View,
+} from "./zoom.ts";
+
+const frame = { width: 400, height: 225 };
+
+// Where a point of the photo is on screen, from the frame's corner.
+function onScreen(view: View, point: { x: number; y: number }) {
+  return { x: view.x + point.x * view.scale, y: view.y + point.y * view.scale };
+}
+
+function near(actual: number, expected: number) {
+  assert.ok(
+    Math.abs(actual - expected) < 1e-9,
+    `${String(actual)} isn't ${String(expected)}`,
+  );
+}
+
+test("spreading the fingers to twice their distance doubles the photo", () => {
+  const view = pinch(
+    unzoomed,
+    { midpoint: { x: 200, y: 100 }, distance: 100 },
+    { midpoint: { x: 200, y: 100 }, distance: 200 },
+  );
+  near(view.scale, 2);
+});
+
+test("the spot between the fingers stays under them", () => {
+  // A corner of the photo, pinched open.
+  const view = pinch(
+    unzoomed,
+    { midpoint: { x: 20, y: 10 }, distance: 50 },
+    { midpoint: { x: 20, y: 10 }, distance: 150 },
+  );
+  const spot = onScreen(view, { x: 20, y: 10 });
+  near(spot.x, 20);
+  near(spot.y, 10);
+});
+
+test("moving both fingers pans while zooming", () => {
+  const start = { scale: 2, x: -100, y: -50 };
+  const view = pinch(
+    start,
+    { midpoint: { x: 200, y: 100 }, distance: 100 },
+    { midpoint: { x: 230, y: 90 }, distance: 100 },
+  );
+  near(view.scale, 2);
+  near(view.x, -70);
+  near(view.y, -60);
+});
+
+test("past either limit the photo gives a little", () => {
+  const out = pinch(
+    unzoomed,
+    { midpoint: { x: 0, y: 0 }, distance: 100 },
+    { midpoint: { x: 0, y: 0 }, distance: 50 },
+  );
+  assert.ok(out.scale < minScale && out.scale > 0.5);
+  const tight = pinch(
+    { scale: maxScale, x: 0, y: 0 },
+    { midpoint: { x: 0, y: 0 }, distance: 100 },
+    { midpoint: { x: 0, y: 0 }, distance: 200 },
+  );
+  assert.ok(tight.scale > maxScale && tight.scale < 2 * maxScale);
+});
+
+test("fingers that start on the same spot don't move the photo", () => {
+  const start = { scale: 2, x: -10, y: -5 };
+  const at = { x: 50, y: 50 };
+  assert.deepEqual(
+    pinch(start, { midpoint: at, distance: 0 }, { midpoint: at, distance: 40 }),
+    start,
+  );
+});
+
+test("rubber banding passes values inside the range through", () => {
+  assert.equal(rubberBand(2, 1, 4, 0.4), 2);
+  near(rubberBand(0, 1, 4, 0.4), 0.6);
+  near(rubberBand(6, 1, 4, 0.4), 4.8);
+});
+
+test("released past the limits, the photo springs back around the fingers", () => {
+  const over = { scale: 5, x: -800, y: -400 };
+  const view = settle(over, { x: 200, y: 100 }, frame);
+  near(view.scale, maxScale);
+  assert.deepEqual(
+    settle({ scale: 0.7, x: 60, y: 30 }, { x: 0, y: 0 }, frame),
+    unzoomed,
+  );
+});
+
+test("zoomed in, the photo can't show past its edges", () => {
+  const view = contain({ scale: 2, x: 50, y: -1000 }, frame, false);
+  assert.deepEqual(view, { scale: 2, x: 0, y: -225 });
+});
+
+test("pushed against an edge, the photo resists", () => {
+  const view = contain({ scale: 2, x: 100, y: 0 }, frame, true);
+  near(view.x, 35);
+});
+
+test("a double-tap zooms into the tapped spot, and another returns", () => {
+  const tapped = { x: 100, y: 60 };
+  const view = toggleZoom(unzoomed, tapped, frame);
+  near(view.scale, doubleTapScale);
+  const spot = onScreen(view, tapped);
+  near(spot.x, 100);
+  near(spot.y, 60);
+  assert.deepEqual(toggleZoom(view, tapped, frame), unzoomed);
+});
+
+test("a double-tap in a corner keeps that corner and shows no edge", () => {
+  const corner = { x: frame.width, y: frame.height };
+  const view = toggleZoom(unzoomed, corner, frame);
+  const spot = onScreen(view, corner);
+  near(spot.x, frame.width);
+  near(spot.y, frame.height);
+  assert.deepEqual(contain(view, frame, false), view);
+});
+
+test("a flick glides on, but never past an edge", () => {
+  const start = { scale: 2, x: -200, y: -100 };
+  const view = glide(start, { x: 0.5, y: 0 }, frame);
+  assert.ok(view.x > start.x && view.x <= 0);
+  near(glide(start, { x: 10, y: 0 }, frame).x, 0);
+});
+
+test("the full photo isn't zoomed in", () => {
+  assert.equal(isZoomedIn(unzoomed), false);
+  assert.equal(isZoomedIn({ scale: 1.5, x: 0, y: 0 }), true);
+});
+
+test("zooming around a point keeps it in place", () => {
+  const view = zoomAround({ scale: 2, x: -100, y: -40 }, 3, { x: 80, y: 50 });
+  near(view.scale, 3);
+  near(view.x, 80 - (80 + 100) * 1.5);
+  near(view.y, 50 - (50 + 40) * 1.5);
+});
+
+test("the fingers' midpoint and distance", () => {
+  assert.deepEqual(midpoint({ x: 0, y: 0 }, { x: 30, y: 40 }), {
+    x: 15,
+    y: 20,
+  });
+  assert.equal(distance({ x: 0, y: 0 }, { x: 30, y: 40 }), 50);
+});
+
+test("a flick's speed is the finger's over its last moves", () => {
+  const samples = [
+    { point: { x: 0, y: 0 }, time: 0 },
+    { point: { x: 10, y: 0 }, time: 40 },
+    { point: { x: 40, y: 20 }, time: 60 },
+    { point: { x: 70, y: 40 }, time: 80 },
+  ];
+  const velocity = flickVelocity(samples, 85);
+  // Only the moves within the window before lifting count.
+  near(velocity?.x ?? 0, (70 - 10) / 40);
+  near(velocity?.y ?? 0, 40 / 40);
+});
+
+test("a finger that stopped before lifting doesn't flick", () => {
+  const samples = [
+    { point: { x: 0, y: 0 }, time: 0 },
+    { point: { x: 30, y: 0 }, time: 20 },
+  ];
+  assert.equal(flickVelocity(samples, 20 + flickWindow + 1), undefined);
+});
+
+test("a single move isn't a flick", () => {
+  assert.equal(
+    flickVelocity([{ point: { x: 5, y: 0 }, time: 10 }], 12),
+    undefined,
+  );
+  assert.equal(flickVelocity([], 12), undefined);
+});

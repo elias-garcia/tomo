@@ -1,5 +1,11 @@
 // How far a finger goes, in CSS pixels, before its direction is known.
 const lockAfter = 8;
+// A tap moves no further, so a double-tap never starts a swipe or a drag.
+// Two taps are a double-tap when the second comes this soon, in
+// milliseconds, and this close to the first.
+export const tapSlop = lockAfter;
+export const doubleTapTime = 300;
+export const doubleTapReach = 30;
 // How far a swipe or a drag down must go to count.
 export const swipeToMove = 50;
 export const dragToClose = 80;
@@ -53,6 +59,19 @@ export function followSwipe(distance: number, pastTheEnd: boolean): number {
 
 export function backdropOpacity(distance: number): number {
   return Math.max(faintest, 1 - Math.max(0, distance) / fadeDistance);
+}
+
+// Whether a tap makes a double-tap with the one before it. Times are in
+// milliseconds.
+export function isDoubleTap(
+  previous: { x: number; y: number; time: number } | undefined,
+  tap: { x: number; y: number; time: number },
+): boolean {
+  return (
+    previous !== undefined &&
+    tap.time - previous.time < doubleTapTime &&
+    Math.hypot(tap.x - previous.x, tap.y - previous.y) < doubleTapReach
+  );
 }
 
 export function wrapIndex(index: number, length: number): number {

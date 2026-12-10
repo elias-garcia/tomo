@@ -124,7 +124,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
   import {
     clearZooms,
     isZoomedIn,
-    loadZoom,
     resetZoom,
     zoomable,
   } from "../lib/photo-zoom.ts";
@@ -401,13 +400,6 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         reveal();
       }
       entry.opened();
-      // `zoomable` does nothing until zoom has loaded, so it's called again
-      // once it has.
-      void loadZoom().then(() => {
-        if (dialog.open) {
-          zoomable(images[current]);
-        }
-      });
     };
 
     // On phones, a wrap keeps sliding the way the button points: the photo
@@ -867,12 +859,24 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       pointer-events: auto;
     }
 
-    /* Cropped, never letterboxed. */
+    /* Cropped, never letterboxed. Pinch zoom (photo-zoom.ts) scales it from
+       its top-left corner, and every touch on it is the zoom's or the
+       viewer's, never the page's. */
     :global(.image) {
       display: block;
       inline-size: 100%;
       block-size: 100%;
       object-fit: cover;
+      transform-origin: 0 0;
+      touch-action: none;
+    }
+
+    /* Springing back, gliding after a flick, or zooming on a double-tap; at
+       once with reduced motion. */
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.image[data-settling]) {
+        transition: transform var(--dur-move) var(--ease-settle);
+      }
     }
 
     /* A photo whose thumbnail hasn't loaded waits as an empty frame. The
