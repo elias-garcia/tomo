@@ -7,6 +7,13 @@ import { damp, edgeFriction, undamp } from "./gestures.ts";
 export type View = { scale: number; x: number; y: number };
 export type Point = { x: number; y: number };
 export type Size = { width: number; height: number };
+// Where a zoomed photo may show: the frame's size, which the full photo
+// fills, and the area it's clipped to, from the frame's corner. On a phone
+// that area is taller than the frame, and the photo spreads into it.
+export type Bounds = {
+  frame: Size;
+  area: { x: number; y: number; width: number; height: number };
+};
 // The two fingers: the point between them and how far apart they are.
 export type Pinch = { midpoint: Point; distance: number };
 
@@ -103,46 +110,61 @@ export function pinch(start: View, from: Pinch, to: Pinch): View {
   };
 }
 
-// The photo always covers its frame: zoomed in, it can't move far enough to
-// show an edge. With `soft`, it can, a little, as the finger pushes past.
-export function contain(view: View, frame: Size, soft: boolean): View {
+// A zoomed photo never shows past its edges inside its area. Along a side
+// where it's smaller than the area, it stays centred; where it's larger, its
+// edges stay at the area's. With `soft`, it can go a little past, as the
+// finger pushes.
+export function contain(view: View, bounds: Bounds, soft: boolean): View {
   if (!isZoomedIn(view)) {
     return unzoomed;
   }
-  const keep = (value: number, low: number) =>
-    soft
-      ? rubberBand(value, low, 0, panOvershoot)
-      : Math.min(0, Math.max(low, value));
+  const keep = (
+    position: number,
+    length: number,
+    areaStart: number,
+    areaLength: number,
+  ) => {
+    const shown = length * view.scale;
+    const low =
+      shown > areaLength
+        ? areaStart + areaLength - shown
+        : areaStart + (areaLength - shown) / 2;
+    const high = shown > areaLength ? areaStart : low;
+    return soft
+      ? rubberBand(position, low, high, panOvershoot)
+      : Math.min(high, Math.max(low, position));
+  };
+  const { frame, area } = bounds;
   return {
     scale: view.scale,
-    x: keep(view.x, frame.width * (1 - view.scale)),
-    y: keep(view.y, frame.height * (1 - view.scale)),
+    x: keep(view.x, frame.width, area.x, area.width),
+    y: keep(view.y, frame.height, area.y, area.height),
   };
 }
 
 // Where a gesture comes to rest: back within the limits, around `point`.
-export function settle(view: View, point: Point, frame: Size): View {
+export function settle(view: View, point: Point, bounds: Bounds): View {
   const scale = Math.min(maxScale, Math.max(minScale, view.scale));
-  return contain(zoomAround(view, scale, point), frame, false);
+  return contain(zoomAround(view, scale, point), bounds, false);
 }
 
 // A double-tap: into the tapped spot, or back to the full photo.
-export function toggleZoom(view: View, point: Point, frame: Size): View {
+export function toggleZoom(view: View, point: Point, bounds: Bounds): View {
   return isZoomedIn(view)
     ? unzoomed
-    : contain(zoomAround(view, doubleTapScale, point), frame, false);
+    : contain(zoomAround(view, doubleTapScale, point), bounds, false);
 }
 
 // After a flick, `velocity` in pixels per millisecond: on a little further,
-// then within the frame.
-export function glide(view: View, velocity: Point, frame: Size): View {
+// then within its area.
+export function glide(view: View, velocity: Point, bounds: Bounds): View {
   return contain(
     {
       scale: view.scale,
       x: view.x + velocity.x * glideTime,
       y: view.y + velocity.y * glideTime,
     },
-    frame,
+    bounds,
     false,
   );
 }

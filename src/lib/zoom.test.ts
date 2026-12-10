@@ -22,6 +22,11 @@ import {
 } from "./zoom.ts";
 
 const frame = { width: 400, height: 225 };
+// The desktop card: the photo is clipped to its frame.
+const card = { frame, area: { x: 0, y: 0, ...frame } };
+// A phone: the photo spreads past its frame into a taller area, the frame
+// centred in it.
+const phone = { frame, area: { x: 0, y: -150, width: 400, height: 525 } };
 
 // Where a point of the photo is on screen, from the frame's corner.
 function onScreen(view: View, point: { x: number; y: number }) {
@@ -137,7 +142,7 @@ test("fingers that start on the same spot don't move the photo", () => {
 });
 
 test("rubber banding passes values inside the range through", () => {
-  const reach = { below: 0.25, above: 0.6 };
+  const reach = { below: 0.2, above: 0.6 };
   assert.equal(rubberBand(2, 1, 4, reach), 2);
 });
 
@@ -159,50 +164,50 @@ test("undoing the rubber band gives back what it was given", () => {
 
 test("released past the limits, the photo springs back around the fingers", () => {
   const over = { scale: 5, x: -800, y: -400 };
-  const view = settle(over, { x: 200, y: 100 }, frame);
+  const view = settle(over, { x: 200, y: 100 }, card);
   near(view.scale, maxScale);
   assert.deepEqual(
-    settle({ scale: 0.7, x: 60, y: 30 }, { x: 0, y: 0 }, frame),
+    settle({ scale: 0.7, x: 60, y: 30 }, { x: 0, y: 0 }, card),
     unzoomed,
   );
 });
 
 test("zoomed in, the photo can't show past its edges", () => {
-  const view = contain({ scale: 2, x: 50, y: -1000 }, frame, false);
+  const view = contain({ scale: 2, x: 50, y: -1000 }, card, false);
   assert.deepEqual(view, { scale: 2, x: 0, y: -225 });
 });
 
 test("pushed against an edge, the photo resists, and levels off", () => {
-  const view = contain({ scale: 2, x: 100, y: 0 }, frame, true);
+  const view = contain({ scale: 2, x: 100, y: 0 }, card, true);
   assert.ok(view.x > 0 && view.x < 100);
-  const far = contain({ scale: 2, x: 5000, y: 0 }, frame, true);
+  const far = contain({ scale: 2, x: 5000, y: 0 }, card, true);
   assert.ok(far.x < 120);
 });
 
 test("a double-tap zooms into the tapped spot, and another returns", () => {
   const tapped = { x: 100, y: 60 };
-  const view = toggleZoom(unzoomed, tapped, frame);
+  const view = toggleZoom(unzoomed, tapped, card);
   near(view.scale, doubleTapScale);
   const spot = onScreen(view, tapped);
   near(spot.x, 100);
   near(spot.y, 60);
-  assert.deepEqual(toggleZoom(view, tapped, frame), unzoomed);
+  assert.deepEqual(toggleZoom(view, tapped, card), unzoomed);
 });
 
 test("a double-tap in a corner keeps that corner and shows no edge", () => {
   const corner = { x: frame.width, y: frame.height };
-  const view = toggleZoom(unzoomed, corner, frame);
+  const view = toggleZoom(unzoomed, corner, card);
   const spot = onScreen(view, corner);
   near(spot.x, frame.width);
   near(spot.y, frame.height);
-  assert.deepEqual(contain(view, frame, false), view);
+  assert.deepEqual(contain(view, card, false), view);
 });
 
 test("a flick glides on, but never past an edge", () => {
   const start = { scale: 2, x: -200, y: -100 };
-  const view = glide(start, { x: 0.5, y: 0 }, frame);
+  const view = glide(start, { x: 0.5, y: 0 }, card);
   assert.ok(view.x > start.x && view.x <= 0);
-  near(glide(start, { x: 10, y: 0 }, frame).x, 0);
+  near(glide(start, { x: 10, y: 0 }, card).x, 0);
 });
 
 test("the full photo isn't zoomed in", () => {
@@ -252,4 +257,30 @@ test("a single move isn't a flick", () => {
     undefined,
   );
   assert.equal(flickVelocity([], 12), undefined);
+});
+
+test("on a phone, a zoomed photo shorter than its area stays centred in it", () => {
+  // 2×: 450 tall in a 525 tall area, so no black strip above or below.
+  const view = contain({ scale: 2, x: -200, y: 0 }, phone, false);
+  near(view.y, -150 + (525 - 450) / 2);
+  // Dragged up or down, it comes back to the centre.
+  near(contain({ scale: 2, x: -200, y: -400 }, phone, false).y, view.y);
+});
+
+test("on a phone, a zoomed photo taller than its area keeps its edges at the area's", () => {
+  // 4×: 900 tall in a 525 tall area.
+  const top = contain({ scale: 4, x: 0, y: 500 }, phone, false);
+  near(top.y, -150);
+  const bottom = contain({ scale: 4, x: 0, y: -2000 }, phone, false);
+  near(bottom.y + 225 * 4, -150 + 525);
+  // Sideways the area is the frame's width: its edges stay at the frame's.
+  near(contain({ scale: 4, x: 50, y: -150 }, phone, false).x, 0);
+});
+
+test("pushed past a centred side, the photo gives a little either way", () => {
+  const centre = -150 + (525 - 450) / 2;
+  const down = contain({ scale: 2, x: -200, y: centre + 100 }, phone, true);
+  const up = contain({ scale: 2, x: -200, y: centre - 100 }, phone, true);
+  assert.ok(down.y > centre && down.y < centre + 100);
+  assert.ok(up.y < centre && up.y > centre - 100);
 });

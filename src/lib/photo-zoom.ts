@@ -21,6 +21,7 @@ import {
   settle,
   toggleZoom,
   unzoomed,
+  type Bounds,
   type Pinch,
   type Point,
   type Sample,
@@ -52,17 +53,54 @@ function attach(image: HTMLImageElement): Zoom {
   let focus: Point = { x: 0, y: 0 };
   let lastTap: { x: number; y: number; time: number } | undefined;
 
-  // The photo's frame: where the unzoomed photo sits. Its parent isn't
-  // transformed by the zoom.
-  const frame = () => {
-    const box = (image.parentElement ?? image).getBoundingClientRect();
+  // The photo's frame, where the unzoomed photo sits (its parent isn't
+  // transformed by the zoom), and the area the zoomed photo is clipped to,
+  // along each side: the nearest box that clips it, inside its border, where
+  // the clipping happens. That's the frame itself in the desktop card, and
+  // the space between the close button and the caption on a phone. Neither
+  // changes during a gesture, so they're measured as it starts.
+  const measure = () => {
+    const parent = image.parentElement ?? image;
+    const box = parent.getBoundingClientRect();
+    const clipping = (overflow: "overflowX" | "overflowY") => {
+      let element = parent;
+      while (
+        getComputedStyle(element)[overflow] === "visible" &&
+        element.parentElement !== null
+      ) {
+        element = element.parentElement;
+      }
+      const outer = element.getBoundingClientRect();
+      return {
+        left: outer.left + element.clientLeft,
+        top: outer.top + element.clientTop,
+        width: element.clientWidth,
+        height: element.clientHeight,
+      };
+    };
+    const across = clipping("overflowX");
+    const down = clipping("overflowY");
+    const bounds: Bounds = {
+      frame: { width: box.width, height: box.height },
+      area: {
+        x: across.left - box.left,
+        y: down.top - box.top,
+        width: across.width,
+        height: down.height,
+      },
+    };
     return {
       local: (point: Point) => ({
         x: point.x - box.left,
         y: point.y - box.top,
       }),
-      size: { width: box.width, height: box.height },
+      bounds,
     };
+  };
+  let measured: ReturnType<typeof measure> | undefined;
+  const frame = () => {
+    measured ??= measure();
+    return measured;
   };
 
   const fingersPinch = (): Pinch | undefined => {
@@ -128,6 +166,7 @@ function attach(image: HTMLImageElement): Zoom {
       const point = { x: event.clientX, y: event.clientY };
       fingers.set(event.pointerId, point);
       if (fingers.size === 1) {
+        measured = measure();
         start = point;
         tap = true;
         pinched = false;
@@ -186,7 +225,7 @@ function attach(image: HTMLImageElement): Zoom {
       // Pinched smaller than the full photo, it follows the finger as it is,
       // and grows back on release.
       draw(
-        zoomedIn(pan.view) ? contain(pan.view, frame().size, true) : pan.view,
+        zoomedIn(pan.view) ? contain(pan.view, frame().bounds, true) : pan.view,
         false,
       );
     },
@@ -208,7 +247,7 @@ function attach(image: HTMLImageElement): Zoom {
       startPan(rest, event.timeStamp);
       return;
     }
-    const { local, size } = frame();
+    const { local, bounds } = frame();
     const point = { x: event.clientX, y: event.clientY };
     const ended = pan;
     pan = undefined;
@@ -218,7 +257,7 @@ function attach(image: HTMLImageElement): Zoom {
       const thisTap = { ...point, time: event.timeStamp };
       if (isDoubleTap(lastTap, thisTap)) {
         lastTap = undefined;
-        draw(toggleZoom(view, local(point), size), true);
+        draw(toggleZoom(view, local(point), bounds), true);
         return;
       }
       lastTap = thisTap;
@@ -237,8 +276,8 @@ function attach(image: HTMLImageElement): Zoom {
       ended.view.scale <= maxScale;
     draw(
       velocity !== undefined && withinScale && zoomedIn(ended.view)
-        ? glide(ended.view, velocity, size)
-        : settle(view, focus, size),
+        ? glide(ended.view, velocity, bounds)
+        : settle(view, focus, bounds),
       true,
     );
   };
