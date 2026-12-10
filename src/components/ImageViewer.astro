@@ -718,25 +718,31 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
   }
 
   /* A share of the window, between a floor (where it fits) and a cap, and
-     never so tall that the caption and the key hints leave the screen. The
-     same size for every photo. */
+     never so tall that the caption and the key hints leave the screen. It
+     keeps about the same share of a large window, never smaller than on a
+     laptop. The same size for every photo: small ones stretch to fill it and
+     look a little soft on large windows, for one consistent card.
+     viewerImage.sizes in src/lib/attachment.ts follows these values. */
   .viewer {
     --viewer-scale: 0.98;
     --z-viewer-controls: 1;
     --dot-sm: 6px;
-    /* At most: wider, the talk photos would look soft. */
-    --viewer-w: 840px;
+    --viewer-max: 1200px;
+    /* The laptop size, which a larger window never goes below. */
+    --viewer-laptop: 840px;
+    --viewer-share-laptop: 70%;
+    --viewer-share: 60%;
     /* At least, where the window fits it. */
     --viewer-min: 560px;
-    --viewer-share: 70%;
     /* Around the photo: page padding, caption, key hints. */
     --viewer-chrome: 176px;
     --viewer-button: 40px;
 
     inline-size: min(
-      var(--viewer-w),
+      var(--viewer-max),
       max(
         var(--viewer-share),
+        min(var(--viewer-laptop), var(--viewer-share-laptop)),
         min(100% - 2 * var(--space-6), var(--viewer-min))
       ),
       (100dvh - var(--viewer-chrome)) * 16 / 9
