@@ -4,7 +4,7 @@ import type { Accent } from "./lib/accent.ts";
 // profile, in src/content/profile.yaml).
 export const site = {
   // Off, search, its button and ⌘K are left out of the build.
-  search: true,
+  search: false,
   // The accent palette, one of Tailwind's 17 colour palettes.
   // `npm run generate:accent` writes its values into tokens.css; the logo and
   // the icons follow it.

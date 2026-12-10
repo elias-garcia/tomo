@@ -125,13 +125,13 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 - `prose.mdx` is a draft with every element a post can use: open `/writing/prose` in `npm run dev`.
 - Topics aren't case sensitive.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
-- Writing appears in the header and on Home with the first published post. Then replace the last sentence of the profile's `description` with "Now I write about AI and software engineering."
+- Writing appears in the header and on Home with the first published post. Then replace the last sentence of the profile's `description` with "Now I write about AI and software engineering.", and turn search back on (`search: true` in `src/site.config.ts`).
 
 ## Site settings
 
 In `src/site.config.ts`:
 
-- `search` (on by default): the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
+- `search` (on or off; off until the first post is published): the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon and the app icons in it. Run `npm run generate:accent` to see a change in `npm run dev`.
 
 ## Deploying
