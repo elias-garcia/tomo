@@ -13,17 +13,24 @@ export const dragToClose = 80;
 // millisecond, over at least this distance.
 const flickSpeed = 0.11;
 const flickDistance = 16;
-// Past the first or last photo, and dragging the viewer up, the photo
-// follows less the further the finger goes.
-const edgeFriction = 120;
+// Past the first or last photo, dragging the viewer up, and pushing a zoomed
+// photo past its edge, the photo follows less the further the finger goes.
+export const edgeFriction = 120;
 const upFriction = 60;
 // The backdrop loses its full opacity over this distance of drag down,
 // stopping at `faintest`.
 const fadeDistance = 480;
 const faintest = 0.4;
 
-function damp(distance: number, friction: number): number {
+// Follows the finger at first, then less and less: however far it goes,
+// never more than `friction`.
+export function damp(distance: number, friction: number): number {
   return distance / (1 + Math.abs(distance) / friction);
+}
+
+// The distance the finger went for `damp` to give `damped`.
+export function undamp(damped: number, friction: number): number {
+  return damped / (1 - Math.abs(damped) / friction);
 }
 
 // Which way a gesture goes, once it has gone far enough to tell; undefined

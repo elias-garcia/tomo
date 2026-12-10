@@ -14,6 +14,7 @@ import {
   pinch,
   rubberBand,
   settle,
+  unRubberBand,
   toggleZoom,
   unzoomed,
   zoomAround,
@@ -73,13 +74,57 @@ test("past either limit the photo gives a little", () => {
     { midpoint: { x: 0, y: 0 }, distance: 100 },
     { midpoint: { x: 0, y: 0 }, distance: 50 },
   );
-  assert.ok(out.scale < minScale && out.scale > 0.5);
+  assert.ok(out.scale < minScale && out.scale > 0.8);
   const tight = pinch(
     { scale: maxScale, x: 0, y: 0 },
     { midpoint: { x: 0, y: 0 }, distance: 100 },
     { midpoint: { x: 0, y: 0 }, distance: 200 },
   );
-  assert.ok(tight.scale > maxScale && tight.scale < 2 * maxScale);
+  assert.ok(tight.scale > maxScale && tight.scale < 4.6);
+});
+
+test("however wide the pinch, the photo stays within about 0.8× and 4.6×", () => {
+  const wide = pinch(
+    unzoomed,
+    { midpoint: { x: 0, y: 0 }, distance: 10 },
+    { midpoint: { x: 0, y: 0 }, distance: 10_000 },
+  );
+  assert.ok(wide.scale > 4.5 && wide.scale < 4.6);
+  const tight = pinch(
+    unzoomed,
+    { midpoint: { x: 0, y: 0 }, distance: 10_000 },
+    { midpoint: { x: 0, y: 0 }, distance: 10 },
+  );
+  assert.ok(tight.scale > 0.8 && tight.scale < 0.81);
+});
+
+test("a pinch restarted past a limit carries on without a jump", () => {
+  const at = { x: 200, y: 100 };
+  const past = pinch(
+    { scale: maxScale, x: 0, y: 0 },
+    { midpoint: at, distance: 100 },
+    { midpoint: at, distance: 125 },
+  );
+  // A finger lands: the same fingers' spread, now the start of a new pinch.
+  const restarted = pinch(
+    past,
+    { midpoint: at, distance: 125 },
+    { midpoint: at, distance: 125 },
+  );
+  near(restarted.scale, past.scale);
+  near(restarted.x, past.x);
+  // And spreading further goes on as one long pinch would have.
+  const further = pinch(
+    past,
+    { midpoint: at, distance: 125 },
+    { midpoint: at, distance: 150 },
+  );
+  const inOne = pinch(
+    { scale: maxScale, x: 0, y: 0 },
+    { midpoint: at, distance: 100 },
+    { midpoint: at, distance: 150 },
+  );
+  near(further.scale, inOne.scale);
 });
 
 test("fingers that start on the same spot don't move the photo", () => {
@@ -92,9 +137,24 @@ test("fingers that start on the same spot don't move the photo", () => {
 });
 
 test("rubber banding passes values inside the range through", () => {
-  assert.equal(rubberBand(2, 1, 4, 0.4), 2);
-  near(rubberBand(0, 1, 4, 0.4), 0.6);
-  near(rubberBand(6, 1, 4, 0.4), 4.8);
+  const reach = { below: 0.25, above: 0.6 };
+  assert.equal(rubberBand(2, 1, 4, reach), 2);
+});
+
+test("rubber banding follows at first, then levels off", () => {
+  const reach = { below: 0.25, above: 0.6 };
+  // A small overshoot is followed almost fully.
+  assert.ok(rubberBand(4.01, 1, 4, reach) > 4.0098);
+  // A large one never reaches the limit's reach.
+  assert.ok(rubberBand(100, 1, 4, reach) < 4.6);
+  assert.ok(rubberBand(-100, 1, 4, reach) > 0.75);
+});
+
+test("undoing the rubber band gives back what it was given", () => {
+  const reach = { below: 0.25, above: 0.6 };
+  for (const value of [0.4, 0.9, 2, 4.3, 7]) {
+    near(unRubberBand(rubberBand(value, 1, 4, reach), 1, 4, reach), value);
+  }
 });
 
 test("released past the limits, the photo springs back around the fingers", () => {
@@ -112,9 +172,11 @@ test("zoomed in, the photo can't show past its edges", () => {
   assert.deepEqual(view, { scale: 2, x: 0, y: -225 });
 });
 
-test("pushed against an edge, the photo resists", () => {
+test("pushed against an edge, the photo resists, and levels off", () => {
   const view = contain({ scale: 2, x: 100, y: 0 }, frame, true);
-  near(view.x, 35);
+  assert.ok(view.x > 0 && view.x < 100);
+  const far = contain({ scale: 2, x: 5000, y: 0 }, frame, true);
+  assert.ok(far.x < 120);
 });
 
 test("a double-tap zooms into the tapped spot, and another returns", () => {

@@ -2,6 +2,8 @@
 // each step of a gesture. Points are in CSS pixels from the photo's frame's
 // top-left corner; the photo is scaled from that corner, then moved.
 
+import { damp, edgeFriction, undamp } from "./gestures.ts";
+
 export type View = { scale: number; x: number; y: number };
 export type Point = { x: number; y: number };
 export type Size = { width: number; height: number };
@@ -13,10 +15,13 @@ export const minScale = 1;
 export const maxScale = 4;
 // A double-tap on the full photo zooms this far into the tapped spot.
 export const doubleTapScale = 2.5;
-// Past a limit, the photo follows this share of the finger: it gives a
-// little, then springs back on release.
-const scaleGive = 0.4;
-const panGive = 0.35;
+// Past a limit the photo gives a little, tapering off, and springs back on
+// release: a pinch never passes about 4.6× or drops below 0.8× (a pinch
+// can't shrink past nothing, so the give below takes all of the way to 0),
+// and a zoomed photo dragged past an edge goes as far as a swipe past the
+// last photo does.
+const scaleOvershoot = { below: 0.25, above: 0.6 };
+const panOvershoot = { below: edgeFriction, above: edgeFriction };
 // A flick keeps the photo moving for as long as the finger's last speed
 // would carry it in this many milliseconds.
 const glideTime = 220;
@@ -30,20 +35,37 @@ export function isZoomedIn(view: View): boolean {
   return view.scale > minScale;
 }
 
-// Inside [low, high] as is; past either end, only `give` of the overshoot.
+// Inside [low, high] as is; past either end, the overshoot tapers off and
+// never goes `reach` or more past it.
 export function rubberBand(
   value: number,
   low: number,
   high: number,
-  give: number,
+  reach: { below: number; above: number },
 ): number {
   if (value < low) {
-    return low - (low - value) * give;
+    return low - damp(low - value, reach.below);
   }
   if (value > high) {
-    return high + (value - high) * give;
+    return high + damp(value - high, reach.above);
   }
   return value;
+}
+
+// The value `rubberBand` was given for it to return `shown`.
+export function unRubberBand(
+  shown: number,
+  low: number,
+  high: number,
+  reach: { below: number; above: number },
+): number {
+  if (shown < low) {
+    return low - undamp(low - shown, reach.below);
+  }
+  if (shown > high) {
+    return high + undamp(shown - high, reach.above);
+  }
+  return shown;
 }
 
 // Scaled to `scale`, with `point` staying where it is on screen.
@@ -58,17 +80,20 @@ export function zoomAround(view: View, scale: number, point: Point): View {
 
 // Proportional: twice the distance between the fingers, twice the size. The
 // spot that was between the fingers stays between them, so moving both pans
-// at the same time. Past the limits it gives a little. Fingers that started
-// on the same spot have no distance to compare: nothing moves.
+// at the same time. Past the limits it gives a little. A pinch that starts
+// past a limit (a finger lands mid-pinch) carries on from where the fingers
+// had taken it, so the photo doesn't jump. Fingers that started on the same
+// spot have no distance to compare: nothing moves.
 export function pinch(start: View, from: Pinch, to: Pinch): View {
   if (from.distance <= 0) {
     return start;
   }
+  const fingers = unRubberBand(start.scale, minScale, maxScale, scaleOvershoot);
   const scale = rubberBand(
-    (start.scale * to.distance) / from.distance,
+    (fingers * to.distance) / from.distance,
     minScale,
     maxScale,
-    scaleGive,
+    scaleOvershoot,
   );
   const ratio = scale / start.scale;
   return {
@@ -86,7 +111,7 @@ export function contain(view: View, frame: Size, soft: boolean): View {
   }
   const keep = (value: number, low: number) =>
     soft
-      ? rubberBand(value, low, 0, panGive)
+      ? rubberBand(value, low, 0, panOvershoot)
       : Math.min(0, Math.max(low, value));
   return {
     scale: view.scale,
