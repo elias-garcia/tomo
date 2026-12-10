@@ -38,7 +38,6 @@
   --viewer-control: rgb(255 255 255 / 0.12); /* round buttons: ×, ‹, › */
   --viewer-dot: rgb(255 255 255 / 0.32); /* inactive position dots */
 
-  --logo-shade: #000000; /* folds in the logo mark, drawn at low opacity */
   --photo-brightness: 1; /* photos are dimmed in dark mode */
 
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;

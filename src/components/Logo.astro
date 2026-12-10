@@ -1,5 +1,5 @@
 ---
-import { logoBox, logoFolds, logoMark } from "../lib/logo.ts";
+import { logoBox, logoShapes } from "../lib/logo.ts";
 
 type Props = {
   size: "md" | "sm";
@@ -13,15 +13,14 @@ const { size } = Astro.props;
   viewBox={`0 0 ${String(logoBox.width)} ${String(logoBox.height)}`}
   aria-hidden="true"
 >
-  <path class="mark" d={logoMark}></path>
-  {logoFolds.map(({ d, opacity }) => (
-    <path class="fold" d={d} opacity={opacity}></path>
+  {logoShapes.map(({ d, opacity }) => (
+    <path class="mark" d={d} opacity={opacity} />
   ))}
 </svg>
 
 <style>
   .logo {
-    --logo-h: 28px;
+    --logo-h: 24px;
     --logo-h-sm: 16px;
 
     flex: none;
@@ -38,9 +37,5 @@ const { size } = Astro.props;
 
   .mark {
     fill: var(--accent);
-  }
-
-  .fold {
-    fill: var(--logo-shade);
   }
 </style>

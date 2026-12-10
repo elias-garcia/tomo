@@ -25,7 +25,6 @@ async function lightIconColours() {
   const colour = await readTokenColours();
   return {
     mark: colour("light", "accent"),
-    fold: colour("light", "logo-shade"),
     background: colour("light", "bg"),
   };
 }
@@ -53,8 +52,5 @@ export async function renderFaviconIco(): Promise<Uint8Array<ArrayBuffer>> {
 // logo does.
 export async function renderFaviconSvg(): Promise<string> {
   const colour = await readTokenColours();
-  return logoSvg(
-    { mark: colour("light", "accent"), fold: colour("light", "logo-shade") },
-    colour("dark", "accent"),
-  );
+  return logoSvg(colour("light", "accent"), colour("dark", "accent"));
 }
