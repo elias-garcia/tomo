@@ -97,6 +97,10 @@
   --ease: ease-out; /* hover and colour changes only */
   /* Everything that enters, leaves or moves. */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The one exception: a zoomed photo coming to rest after a gesture, a
+     released object rather than feedback, slower and softer. */
+  --dur-zoom-settle: 450ms;
+  --ease-zoom-settle: cubic-bezier(0.3, 0.9, 0.4, 1);
   --dim-rest: 0.45; /* the other rows of a list while one is hovered */
   --dim-press: 0.6; /* a text link or list row pressed on a touch screen */
   --press-scale: 0.97;

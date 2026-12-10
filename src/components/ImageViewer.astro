@@ -875,7 +875,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
        once with reduced motion. */
     @media (prefers-reduced-motion: no-preference) {
       :global(.image[data-settling]) {
-        transition: transform var(--dur-move) var(--ease-settle);
+        transition: transform var(--dur-zoom-settle) var(--ease-zoom-settle);
       }
     }
 
