@@ -1,0 +1,34 @@
+name: Léa Moreau
+role: Software engineer
+city: Lyon
+country: FR
+timezone: Europe/Paris
+openToWork: true
+# Home's description in search results and shares.
+description: "I'm a software engineer with 8 years of experience building web products, most recently leading frontend work on design systems and data-heavy apps."
+about:
+  - "I build web products end to end, with a focus on the frontend: interfaces that are fast, accessible and easy to change. I like working closely with design and product, and owning a feature from the first sketch to production."
+  - "Lately I've been working on design systems and data visualisation, and writing about what I learn along the way."
+# Only the CV (PDF and /cv.md) shows these.
+skills:
+  - label: Frontend
+    text: TypeScript, React, Astro, CSS, accessibility, design systems.
+  - label: Backend
+    text: Node.js, PostgreSQL, REST APIs, webhooks.
+  - label: Tooling
+    text: Vite, Vitest, Playwright, GitHub Actions, Docker.
+  - label: Languages
+    text: French (native), English (fluent).
+contact:
+  - label: Email
+    text: hello@example.com
+    href: mailto:hello@example.com
+  - label: GitHub
+    text: github.com
+    href: https://github.com
+  - label: LinkedIn
+    text: linkedin.com
+    href: https://www.linkedin.com
+  - label: X
+    text: x.com
+    href: https://x.com
