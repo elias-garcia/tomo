@@ -249,6 +249,22 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       track.replaceChildren(...slides);
     };
 
+    // The page's strip follows the viewer, at once and out of sight behind
+    // it, so closing on another photo finds its thumbnail already in view:
+    // nothing slides as the viewer goes. Only the strip scrolls, not the
+    // page.
+    const showInStrip = (photo: HTMLElement | undefined) => {
+      const strip = photo?.closest("[data-viewer-entry]");
+      if (photo === undefined || strip === null || strip === undefined) {
+        return;
+      }
+      const box = photo.getBoundingClientRect();
+      const bounds = strip.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        strip.scrollBy({ left: box.left - bounds.left, behavior: "instant" });
+      }
+    };
+
     // `trackIndex` differs from `index` only mid-wrap.
     const show = (index: number, trackIndex?: number) => {
       resetZoom(images[current]);
@@ -267,6 +283,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       }
       if (dialog.open) {
         zoomable(images[current]);
+        showInStrip(photos[current]);
       }
       const values = {
         index: String(current + 1),
@@ -494,18 +511,13 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
       resetZoom(images[current]);
       entry.closed();
       // Safari doesn't focus a button on click, so the browser can't restore
-      // focus. Only the strip scrolls to the thumbnail, not the page. The
-      // ring shows only after a keyboard close: browsers otherwise guess,
-      // and iOS shows it after a tap on ×.
+      // focus. The strip followed the viewer, so its thumbnail is in view and
+      // nothing moves; it's shown again in case the strip changed layout
+      // while the viewer was open (a phone turned). The ring shows only after
+      // a keyboard close: browsers otherwise guess, and iOS shows it after a
+      // tap on ×.
       const photo = photos[current];
-      const strip = photo?.closest("[data-viewer-entry]");
-      if (photo !== undefined && strip !== null && strip !== undefined) {
-        const box = photo.getBoundingClientRect();
-        const bounds = strip.getBoundingClientRect();
-        if (box.left < bounds.left || box.right > bounds.right) {
-          strip.scrollBy({ left: box.left - bounds.left });
-        }
-      }
+      showInStrip(photo);
       photo?.focus({ preventScroll: true, focusVisible: closedByKey });
     });
 
