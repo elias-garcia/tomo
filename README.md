@@ -1,24 +1,16 @@
-# [example.com](https://example.com)
+# Tomo
 
-<a href="https://example.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/home-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-    <img src=".github/readme/home-light.png" alt="The home page of the site: a photo, a name, a short About and a list of jobs, in one column." width="840">
-  </picture>
-</a>
+A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on the home page, a blog, and a CV in PDF and Markdown made at build time. Static, with TypeScript, MDX and plain CSS, and no UI or CSS framework.
 
-The personal site of Léa Moreau: a CV on the home page and a blog. Built with [Astro](https://astro.build) as a static site, with TypeScript, MDX and plain CSS.
+- **Home is the CV:** about, work, projects, speaking, teaching, education and contact, each from its own content files.
+- **Writing:** posts in MDX with topics, an RSS feed, share images and a Markdown copy of each post.
+- **CV downloads:** a two-page PDF and a Markdown file, printed from the same content as Home.
+- **Light and dark:** follows the visitor's colour scheme.
+- **Search:** optional, with a keyboard shortcut.
+- **One accent colour:** any of Tailwind's 17 palettes; the logo, favicon and app icons follow it.
+- **Checked in CI:** HTML validation, accessibility with axe and Lighthouse on every page.
 
-<a href="https://pagespeed.web.dev/analysis?url=https://example.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/lighthouse-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/lighthouse-light.png">
-    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the site: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.2 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 1.3 s." width="840">
-  </picture>
-</a>
-
-Lighthouse scores 100 on mobile and desktop, and CI runs it on every page on every pull request.
+The content in this repository is a sample: a fictional engineer, with made-up companies and projects.
 
 ## Requirements
 
@@ -27,7 +19,11 @@ Lighthouse scores 100 on mobile and desktop, and CI runs it on every page on eve
 
 ## Getting started
 
+Fork this repository, or clone it and keep it as a remote, so you can merge later versions of the theme into your site:
+
 ```sh
+git clone https://github.com/<you>/<your-site>.git
+cd <your-site>
 npm install
 npm run generate:cv   # prints public/cv.pdf, which the dev server needs once
 npm run dev
@@ -61,7 +57,6 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - `interface/`: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
 - `src/site.config.ts`: site settings.
-- The design is a canvas, linked in `CLAUDE.md`: boards for how it looks, notes for how it behaves.
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
 
@@ -71,7 +66,7 @@ Everything about you on the site comes from `profile.yaml`:
 
 - `name`, `role`, `city`, `country` (a two-letter code, like `PT`) and `timezone`.
 - `openToWork`: shows "Open to work" on Home.
-- `description`: one sentence about you, for Home in search results and link previews. Keep it under about 155 characters, where search results cut it. It repeats About's years, so update both together.
+- `description`: one sentence about you, for Home in search results and link previews. Keep it under about 155 characters, where search results cut it.
 - `about`: About's paragraphs, on Home and in the CV.
 - `skills`: groups of skills, each a `label` and one line of `text`. Only the CV shows them.
 - `contact`: the links on Home and in the CV. Search uses the email one, so keep a `mailto:` link.
@@ -105,14 +100,14 @@ The description: paragraphs, bulleted lists, **bold**, _italic_ and links.
 
 ## Writing a post
 
-Add an MDX file to `writing/`. Its name is the post's address: `rebuilding-this-site.mdx` is `/writing/rebuilding-this-site`.
+Add an MDX file to `writing/`. Its name is the post's address: `my-first-post.mdx` is `/writing/my-first-post`.
 
 ```mdx
 ---
-title: Rebuilding this site
+title: My first post
 description: One sentence, shown under the title and in search.
 date: 2026-12-01
-topic: Design engineering
+topic: Notes
 draft: true # shows only in npm run dev; remove it to publish
 ---
 
@@ -122,10 +117,10 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 ```
 
 - Besides Markdown, a post can use `<Figure caption="…">`, `<Note>` and `<Quote>`, and highlight a code line with `// [!code highlight]`.
-- `prose.mdx` is a draft with every element a post can use: open `/writing/prose` in `npm run dev`.
+- `markdown-style-guide.mdx` is a sample post with every element a post can use.
 - Topics aren't case sensitive.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
-- Writing appears in the header and on Home with the first published post. Then replace the last sentence of the profile's `description` with "Now I write about AI and software engineering."
+- Writing appears in the header and on Home with the first published post.
 
 ## Site settings
 
