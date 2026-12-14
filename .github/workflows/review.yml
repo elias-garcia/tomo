@@ -1,0 +1,47 @@
+name: Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# A newer push replaces the review of an older commit.
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Pull requests from forks can't read the secrets.
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The workflow's own token, not the Claude app's: the app's token only
+      # runs a workflow that is already on main, and this one submits the
+      # review as github-actions, which the repository allows to approve.
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            1. Run `/code-review high --comment ${{ github.event.pull_request.number }}`, which posts each finding as an inline comment.
+            2. Then submit a review of the pull request with `gh pr review ${{ github.event.pull_request.number }}`:
+               - `--request-changes` if any finding is Important, with a body that lists them.
+               - `--approve` if none is.
+
+            Review every run's commit: an earlier review or comment from Claude is no reason to skip one. If the review couldn't run, submit nothing.
+
+            Never push, commit or merge.
+          # Only reading, commenting and reviewing: no tool here can push or
+          # merge.
+          claude_args: |
+            --allowedTools "Agent,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh pr review:*),mcp__github_inline_comment__create_inline_comment"
