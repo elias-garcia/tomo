@@ -70,7 +70,6 @@ For anything the canvas doesn't show yet:
 ## Process
 
 - Committing, pushing and deploying always need an explicit ask. Pushing to `main` deploys to production.
-- Before committing, run the `reviewer` agent on the changes, unless the commit only changes documents. Fix every "must fix" finding, or explain why not.
 - Changes reach `main` through a pull request.
 - Conventional commits, one logical change per commit.
 - New dependencies only when the task needs them. Always install the latest version.

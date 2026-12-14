@@ -1,0 +1,87 @@
+name: Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+# A newer push replaces the review of an older commit.
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Pull requests from forks can't read the secrets.
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    # Reading the contents only, the token can't push or merge.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    env:
+      REPOSITORY: ${{ github.repository }}
+      PULL_REQUEST: ${{ github.event.pull_request.number }}
+    steps:
+      # The verdict on the pull request is always the latest commit's: until
+      # its review is in, there is none.
+      - name: Dismiss earlier reviews
+        # With pipefail, a listing that fails fails the step.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$REPOSITORY/pulls/$PULL_REQUEST/reviews" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.state == "APPROVED" or .state == "CHANGES_REQUESTED")) | .id' |
+            while read -r review; do
+              gh api --method PUT "repos/$REPOSITORY/pulls/$PULL_REQUEST/reviews/$review/dismissals" \
+                -f message="Replaced by the review of a newer commit." -f event=DISMISS
+            done
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Claude only reviews and gives its verdict; the next step submits it,
+      # so a review that fails or doesn't finish submits nothing.
+      - id: review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # GitHub's own token, which "Allow GitHub Actions to create and
+          # approve pull requests" in the repository's settings lets approve.
+          github_token: ${{ github.token }}
+          # Comments are posted during the session, so the verdict is built on
+          # what is on the pull request.
+          classify_inline_comments: false
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} at its latest commit, ${{ github.event.pull_request.head.sha }}.
+
+            Run the code-review skill with the arguments `high --comment ${{ github.event.pull_request.number }}`, so each finding is posted as an inline comment. Comments this workflow left earlier are on older commits: review the pull request again all the same.
+
+            Don't submit a pull request review, push or merge: the workflow submits the review from your answer. Answer with:
+            - `completed`: true only if the review ran to the end and every finding was posted.
+            - `must_fix`: true if any finding is Important, as REVIEW.md defines it.
+            - `summary`: the findings in a few lines, for the review's body.
+          claude_args: |
+            --model claude-opus-5-5
+            --effort medium
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --json-schema '{"type":"object","properties":{"completed":{"type":"boolean"},"must_fix":{"type":"boolean"},"summary":{"type":"string","minLength":1}},"required":["completed","must_fix","summary"],"additionalProperties":false}'
+
+      - name: Submit the review
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONCLUSION: ${{ steps.review.outputs.conclusion }}
+          RESULT: ${{ steps.review.outputs.structured_output }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$CONCLUSION" = success || { echo "The review failed."; exit 1; }
+          test "$(jq -r '.completed' <<< "$RESULT")" = true || { echo "The review didn't finish."; exit 1; }
+          jq --arg commit "$COMMIT" \
+            '{commit_id: $commit, event: (if .must_fix then "REQUEST_CHANGES" else "APPROVE" end), body: .summary}' <<< "$RESULT" |
+            gh api --method POST "repos/$REPOSITORY/pulls/$PULL_REQUEST/reviews" --input -
