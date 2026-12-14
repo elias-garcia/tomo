@@ -4,6 +4,8 @@
 
 - A bug that breaks the site or its build
 - A change that breaks a rule in CLAUDE.md or .claude/rules/
+- A bug a visitor can hit: wrong behaviour, wrong content, or broken
+  accessibility
 
 Naming, style and refactoring suggestions are Nit at most.
 
