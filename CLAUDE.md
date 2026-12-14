@@ -31,6 +31,7 @@ For anything the canvas doesn't show yet:
 `npm run format && npm run lint && npm test && npm run build && npm run check:html`
 
 - Also run `npm run check:a11y` when a change touches what a visitor sees.
+- No review compares a change with the canvas: for UI work, check it against its board yourself.
 - The build needs Google Chrome, which prints the CV.
 - Lighthouse and the link checks run in CI only. Run Lighthouse here (`npm run check:lighthouse`, after a build) only to look into a failure there.
 
