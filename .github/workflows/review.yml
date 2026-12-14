@@ -37,6 +37,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # The code-review skill finds REVIEW.md through origin's default branch,
+      # and the checkout doesn't record which branch that is.
+      - run: git remote set-head origin --auto
       # The workflow's own token, not the Claude app's: the app's token only
       # runs a workflow that is already on main.
       # Claude runs on the owner's subscription (`claude setup-token`): the
