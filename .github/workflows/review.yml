@@ -25,9 +25,11 @@ jobs:
       # The workflow's own token, not the Claude app's: the app's token only
       # runs a workflow that is already on main, and this one submits the
       # review as github-actions, which the repository allows to approve.
+      # Claude runs on the owner's subscription (`claude setup-token`): the
+      # account's promotional API credit doesn't cover Claude Code.
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
