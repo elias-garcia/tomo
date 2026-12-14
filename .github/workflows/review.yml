@@ -25,7 +25,16 @@ jobs:
     env:
       REPOSITORY: ${{ github.repository }}
       PULL_REQUEST: ${{ github.event.pull_request.number }}
+      COMMIT: ${{ github.event.pull_request.head.sha }}
     steps:
+      # A re-run of an older run must not replace the latest commit's verdict.
+      - name: Check the commit is the latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh pr view "$PULL_REQUEST" --repo "$REPOSITORY" --json headRefOid --jq .headRefOid)" = "$COMMIT" ||
+            { echo "$COMMIT is no longer the pull request's latest commit."; exit 1; }
+
       # The verdict on the pull request is always the latest commit's: until
       # its review is in, there is none.
       - name: Dismiss earlier reviews
@@ -67,6 +76,8 @@ jobs:
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} at its latest commit, ${{ github.event.pull_request.head.sha }}.
 
+            First, read the issue the pull request's description closes ("Closes #N") with `gh issue view`: it holds the pull request's requirements. Code that doesn't do what the issue asks is a finding. A choice the issue asks for explicitly is intended: if you think it's wrong, say so as a Nit starting "Question for the owner", never as Important.
+
             Run the code-review skill with the arguments `high --comment ${{ github.event.pull_request.number }}`, so each finding is posted as an inline comment. Comments this workflow left earlier are on older commits: review the pull request again all the same.
 
             Don't submit a pull request review, push or merge: the workflow submits the review from your answer. Answer with:
@@ -75,8 +86,8 @@ jobs:
             - `summary`: the findings in a few lines, for the review's body.
           claude_args: |
             --model claude-opus-5-5
-            --effort medium
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --effort high
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*)"
             --json-schema '{"type":"object","properties":{"completed":{"type":"boolean"},"must_fix":{"type":"boolean"},"summary":{"type":"string","minLength":1}},"required":["completed","must_fix","summary"],"additionalProperties":false}'
 
       - name: Submit the review
@@ -85,10 +96,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CONCLUSION: ${{ steps.review.outputs.conclusion }}
           RESULT: ${{ steps.review.outputs.structured_output }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$CONCLUSION" = success || { echo "The review failed."; exit 1; }
           test "$(jq -r '.completed' <<< "$RESULT")" = true || { echo "The review didn't finish."; exit 1; }
+          # A push during the review makes this verdict an older commit's.
+          test "$(gh pr view "$PULL_REQUEST" --repo "$REPOSITORY" --json headRefOid --jq .headRefOid)" = "$COMMIT" ||
+            { echo "$COMMIT is no longer the pull request's latest commit."; exit 1; }
           jq --arg commit "$COMMIT" \
             '{commit_id: $commit, event: (if .must_fix then "REQUEST_CHANGES" else "APPROVE" end), body: .summary}' <<< "$RESULT" |
             gh api --method POST "repos/$REPOSITORY/pulls/$PULL_REQUEST/reviews" --input -
