@@ -68,11 +68,13 @@ jobs:
       # The verdict comes from the workflow, not the model. This step runs only
       # when Claude's step succeeded, and fails the job when the review didn't
       # finish, so a review that failed submits nothing. The review is
-      # submitted as github-actions, which the repository allows to approve.
+      # submitted as github-actions, which the repository allows to approve,
+      # on the commit that was reviewed: a later push gets its own review.
       - name: Submit the verdict
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           OUTPUT: ${{ steps.claude.outputs.structured_output }}
         run: |
           if ! jq -e '.reviewed == true' <<< "$OUTPUT" > /dev/null; then
@@ -80,11 +82,14 @@ jobs:
             exit 1
           fi
           if [ "$(jq '.important | length' <<< "$OUTPUT")" -gt 0 ]; then
+            event=REQUEST_CHANGES
             body="$(jq -r '"Important findings (details in the inline comments):\n" + (.important | map("- " + .) | join("\n"))' <<< "$OUTPUT")"
-            gh pr review "$NUMBER" --repo "$GITHUB_REPOSITORY" --request-changes --body "$body"
           else
-            gh pr review "$NUMBER" --repo "$GITHUB_REPOSITORY" --approve
+            event=APPROVE
+            body=""
           fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/reviews" \
+            -f commit_id="$HEAD_SHA" -f event="$event" -f body="$body" > /dev/null
       # The action's log leaves out why Claude stopped; its result says.
       - if: failure() && steps.claude.outcome == 'failure'
         run: |
