@@ -131,4 +131,6 @@ In `src/site.config.ts`:
 
 ## Deploying
 
-GitHub Actions runs every check on each pull request and on `main`, then deploys to Vercel: a preview for a pull request, production for `main`. Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
+GitHub Actions runs every check on each pull request and on `main`. Deploying to Vercel is optional: without its secrets, as in a fresh fork, the checks still run and the deploy is skipped.
+
+To deploy, create a Vercel project and add three repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. From then on, the workflow deploys a preview for each pull request from a branch in the repository, and production on every push to `main`. Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
