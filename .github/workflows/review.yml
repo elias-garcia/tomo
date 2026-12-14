@@ -51,7 +51,7 @@ jobs:
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.state == "APPROVED" or .state == "CHANGES_REQUESTED")) | .id' |
             while read -r review; do
               gh api --method PUT "repos/$REPOSITORY/pulls/$PULL_REQUEST/reviews/$review/dismissals" \
-                -f message="Replaced by the review of a newer commit." -f event=DISMISS
+                -f message="Dismissed before the review of commit $COMMIT." -f event=DISMISS
             done
 
       - uses: actions/checkout@v7
