@@ -132,3 +132,10 @@ In `src/site.config.ts`:
 ## Deploying
 
 GitHub Actions runs every check on each pull request and on `main`, then deploys to Vercel: a preview for a pull request, production for `main`. Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
+
+## Review
+
+Claude reviews each pull request from a branch in this repository (`.github/workflows/review.yml`), following `REVIEW.md`. It comments on each finding inline, then requests changes if any is Important and approves if none is. It needs:
+
+- a `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`;
+- Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests", turned on.
