@@ -132,3 +132,5 @@ In `src/site.config.ts`:
 ## Deploying
 
 GitHub Actions runs every check on each pull request and on `main`, then deploys to Vercel: a preview for a pull request, production for `main`. Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
+
+Claude reviews every pull request from a branch in this repository (`.github/workflows/review.yml`), following `REVIEW.md`, with the `ANTHROPIC_API_KEY` repository secret. It comments, and never approves, requests changes or pushes.

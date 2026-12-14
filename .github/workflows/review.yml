@@ -1,0 +1,56 @@
+name: Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+# A newer push replaces the review of an older one.
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Pull requests from forks can't read the secrets. A draft is reviewed
+    # once it's ready for review.
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    # Claude reviews with the workflow's own token: it can comment, and it
+    # can't push. It doesn't approve either, as long as the repository's
+    # Actions settings don't let GitHub Actions approve pull requests.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      # /code-review reads REVIEW.md from the default branch on origin.
+      - run: git fetch --depth=1 origin ${{ github.event.repository.default_branch }}
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            The pull request's branch is checked out in the working directory.
+
+            1. Run `/code-review high ${{ github.event.pull_request.number }}`.
+            2. Post each finding as an inline comment on its line with
+               `mcp__github_inline_comment__create_inline_comment`, with
+               `confirmed: true`.
+            3. Post one summary comment with `gh pr comment`. It starts with
+               `Review: no findings` when there are none, or otherwise
+               `Review: N must-fix findings`, where N counts the Important
+               findings, and then lists every finding in one line each.
+
+            Only post GitHub comments. Never approve, request changes, push
+            or merge.
+          # A strict list: what isn't allowed here is denied, not left to
+          # auto mode's safety review.
+          claude_args: |
+            --permission-mode default
+            --allowedTools "Skill(code-review),Agent,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Bash(gh pr review:*),Bash(gh pr merge:*),Bash(git push:*)"
