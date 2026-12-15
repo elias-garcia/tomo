@@ -27,9 +27,11 @@ const { status, error } = spawnSync(
   [
     lighthouseCli,
     "autorun",
-    // Without its sandbox, as Playwright launches it on every platform: on
-    // Ubuntu 23.10 and later, AppArmor stops an unpacked Chromium's sandbox
-    // from starting.
+    // Without its sandbox, as Playwright launches it for the CV and the
+    // accessibility check on every platform, so all three run one browser the
+    // same way. On Ubuntu 23.10 and later, AppArmor stops an unpacked
+    // Chromium's sandbox from starting; elsewhere, it only loads the local
+    // build.
     "--collect.settings.chromeFlags=--no-sandbox",
     ...process.argv.slice(2),
   ],
