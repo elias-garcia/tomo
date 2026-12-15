@@ -144,4 +144,4 @@ Every pull request from a branch in this repository, once it's out of draft, als
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the Inter fonts in `src/assets/fonts/`, which are under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt).
