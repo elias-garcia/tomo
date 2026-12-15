@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A personal site: Home (a CV) and a blog (Writing). The author's name, domain and every other fact about them come from the content, never from this file or the code. `README.md` says how the project is set up and how content is added.
+Tomo, a CV and blog theme for Astro: Home (a CV) and a blog (Writing). Its owner builds and maintains it; issues from anyone else are bug reports and suggestions. The content in this repository is a sample until a site built on the theme replaces it with its own: the author's name and every other fact about them come from the content, never from this file or the code. The site's domain is the `site` option of `defineConfig` in `astro.config.ts`. `README.md` says how the project is set up and how content is added.
 
 ## Sources of truth
 
@@ -65,7 +65,7 @@ For anything the canvas doesn't show yet:
 - Never store what can be derived, like topic counts or reading time.
 - The design doesn't specify content: every name, date, text and count on the canvas is an example. Match structure and styling, never the words. A design change never edits `src/content/`.
 - Never edit the link previews' saved data (`src/assets/link-previews/`) by hand; commit what a build changes in it.
-- Don't invent facts, numbers or links. Leave a clear TODO where something is missing.
+- Never invent facts, numbers or links about anyone or anything real; leave a clear TODO where one is missing. While this repository holds the sample, its person, companies and projects are made up (`README.md` says so), and the made-up projects link to `example.com`. What the sample says about anything real, like Astro, must be true.
 
 ## Process
 
