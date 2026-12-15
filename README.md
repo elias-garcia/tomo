@@ -34,7 +34,7 @@ npm run dev
 | Command                          | What it does                                                                                 |
 | -------------------------------- | -------------------------------------------------------------------------------------------- |
 | `npm run dev`                    | Writes the accent and starts the dev server                                                  |
-| `npm run build`                  | Writes the accent, fetches link previews, type-checks, prints the CV and builds `dist/`      |
+| `npm run build`                  | Fetches link previews, writes the accent and type-checks, prints the CV and builds `dist/`   |
 | `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every start |
 | `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes       |
 | `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages                               |
