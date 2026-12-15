@@ -16,7 +16,9 @@ const output = new URL("../public/cv.pdf", import.meta.url);
 const maximumPages = 2;
 // `npm run dev` passes --dev: there a CV that fails its checks is still
 // written, with a warning, so the dev server starts and the author can fix
-// it. A CV that can't be printed at all still stops dev.
+// it; `npm run build` prints it again, so that PDF never ships. A CV that
+// can't be printed at all still stops dev, and that includes any error that
+// fails the site's build, since the print builds the whole site.
 const { values: options } = parseArgs({
   options: { dev: { type: "boolean", default: false } },
 });
