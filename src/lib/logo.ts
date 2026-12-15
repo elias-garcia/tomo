@@ -20,14 +20,24 @@ const property = `(?<![\\w-])(${colourProperties.join("|")})`;
 const attribute = new RegExp(`${property}\\s*=\\s*(["'])(.*?)\\2`, "gi");
 const declaration = new RegExp(`${property}\\s*:\\s*([^;"'}]+)`, "gi");
 
+// The tags alone: comments and text, like a <title> or <desc>, say nothing
+// about how the logo is drawn.
+function tags(source: string): string {
+  return source
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "")
+    .replace(/>[^<]*</g, "><");
+}
+
 // Every colour the SVG sets other than currentColor, as attributes
 // (`fill="#000"`) and as CSS (`fill: #000`, in a style attribute).
 export function fixedColours(source: string): string[] {
-  const attributes = [...source.matchAll(attribute)].map((match) => ({
+  const markup = tags(source);
+  const attributes = [...markup.matchAll(attribute)].map((match) => ({
     written: match[0],
     value: match[3] ?? "",
   }));
-  const declarations = [...source.matchAll(declaration)].map((match) => ({
+  const declarations = [...markup.matchAll(declaration)].map((match) => ({
     written: match[0].trim(),
     value: match[2] ?? "",
   }));
@@ -44,24 +54,37 @@ export function fixedColours(source: string): string[] {
     .map(({ written }) => written);
 }
 
-// The page inlines the logo twice, in the header and the footer, so an id
-// would be duplicated; and the Content-Security-Policy blocks a <style>
-// element there, though not a style attribute.
+// favicon.svg is served as a file of its own, which needs the SVG namespace,
+// and the page scales the logo to its height, which needs a viewBox. The page
+// inlines the logo twice, in the header and the footer, so an id would be
+// duplicated; and the Content-Security-Policy blocks a <style> element, a
+// <script> and event handlers there, though not a style attribute.
 export function logoProblems(source: string): string[] {
-  if (!source.includes("</svg>")) {
+  const markup = tags(source);
+  const root = /<svg\b[^>]*>/i.exec(markup)?.[0];
+  if (root === undefined || !markup.includes("</svg>")) {
     return ["it isn't an SVG with a closing </svg> tag"];
   }
   const fixed = fixedColours(source);
   return [
+    ...(/\sxmlns\s*=\s*(["'])http:\/\/www\.w3\.org\/2000\/svg\1/.test(root)
+      ? []
+      : [`its <svg> has no xmlns="http://www.w3.org/2000/svg"; add it`]),
+    ...(/\sviewBox\s*=/.test(root)
+      ? []
+      : ["its <svg> has no viewBox; add one, so the logo scales to fit"]),
     ...(fixed.length > 0
       ? [
           `it uses a colour other than currentColor (${fixed.join(", ")}); draw it in currentColor alone, with opacity for its lighter parts`,
         ]
       : []),
-    ...(/<style[\s>]/i.test(source)
+    ...(/<style[\s>]/i.test(markup)
       ? ["it has a <style> element; use attributes instead"]
       : []),
-    ...(/(?<![\w-])id\s*=/i.test(source)
+    ...(/<script[\s>]/i.test(markup) || /(?<![\w:-])on\w+\s*=/i.test(markup)
+      ? ["it has a script or an event handler; remove it"]
+      : []),
+    ...(/(?<![\w:-])id\s*=/i.test(markup)
       ? [
           "it has an id; remove ids, and the clip paths, masks or gradients that use them",
         ]

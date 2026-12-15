@@ -34,9 +34,35 @@ test("fixedColours ignores properties that aren't colours", () => {
   assert.deepEqual(fixedColours(source), []);
 });
 
+const root = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">`;
+
+test("fixedColours and logoProblems ignore comments and text", () => {
+  const source = `${root}<title>id = 1</title><desc>Brand color: indigo, on="x"</desc><!-- fill="#000" id="a" --><path fill="currentColor"/></svg>`;
+  assert.deepEqual(fixedColours(source), []);
+  assert.deepEqual(logoProblems(source), []);
+});
+
+test("logoProblems needs the SVG namespace and a viewBox", () => {
+  const problems = logoProblems(`<svg width="24" height="24"><path/></svg>`);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0] ?? "", /xmlns/);
+  assert.match(problems[1] ?? "", /viewBox/);
+});
+
+test("logoProblems finds a script and event handlers", () => {
+  assert.equal(
+    logoProblems(`${root}<script>alert(1)</script></svg>`).length,
+    1,
+  );
+  assert.equal(
+    logoProblems(`${root}<path onclick="alert(1)"/></svg>`).length,
+    1,
+  );
+});
+
 test("logoProblems finds a <style> element and ids", () => {
   const problems = logoProblems(
-    `<svg><style>path{opacity:.5}</style><clipPath id="clip0"/><g clip-path="url(#clip0)"/></svg>`,
+    `${root}<style>path{opacity:.5}</style><clipPath id="clip0"/><g clip-path="url(#clip0)"/></svg>`,
   );
   assert.equal(problems.length, 2);
   assert.match(problems[0] ?? "", /<style> element/);
@@ -44,7 +70,7 @@ test("logoProblems finds a <style> element and ids", () => {
 });
 
 test("logoProblems needs a closing </svg> tag", () => {
-  assert.equal(logoProblems(`<svg/>`).length, 1);
+  assert.equal(logoProblems(`${root.replace(">", "/>")}`).length, 1);
 });
 
 test("checkLogo names the file and the fixed colour", () => {
