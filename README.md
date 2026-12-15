@@ -154,7 +154,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, `engines.node` and the `@types/node` major in `package.json`, and "Requirements" above, together.
 
-The build prints the CV with the Chromium that `npm install` brings. The included GitHub Actions workflow runs it, so that's the default. To build on another host, check that Chromium can run in its build step. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together.
+The build prints the CV with the Chromium that `npm install` brings. The included GitHub Actions workflow runs it, so that's the default. To build on another host, check that Chromium can run in its build step. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together. `allowScripts` in `package.json` approves `@playwright/browser-chromium`'s install script, at any version, because npm skips install scripts it doesn't approve and that one downloads Chromium.
 
 To deploy to Vercel:
 
