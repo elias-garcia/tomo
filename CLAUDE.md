@@ -5,7 +5,7 @@ Tomo, a CV and blog theme for Astro: Home (a CV) and a blog (Writing). Its owner
 ## Sources of truth
 
 - **The canvas** is the design: https://claude.ai/artifact/SRsF7j7jC3ZwBJ9Fn8Q9z5. Its boards show how every page and component looks, in both themes and at each width; the notes beside them say how things behave and why. Before any UI work, read the board and its notes, and take sizes from the board.
-- `src/styles/tokens.css`: the shared design values.
+- `src/styles/tokens.css`: the shared design values, except the accent's, which are generated into `src/styles/accent.css` (see Code).
 - `.claude/rules/`: the rules for one kind of work each (styles, accessibility, content, page metadata, the CV). They load with the files they cover.
 - The `modern-web-guidance` skill: general web platform practice. This file does not repeat it.
 - The Astro docs, through the `astro-docs` MCP server. Before building anything Astro is involved in, find how Astro does it and what that covers. Its documented way always wins over our plan; never work around it. If the docs don't cover the case, ask.
