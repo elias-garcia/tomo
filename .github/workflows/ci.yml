@@ -55,38 +55,44 @@ jobs:
       - run: npm run check:a11y
       - run: npm run check:lighthouse
 
-  # The lowest version of each range in package.json's engines, read from it
-  # so lowest-node always tests the versions engines promises. Only ranges
-  # like ^22.23.4 joined by || name their lowest version plainly; anything
-  # else fails here instead of testing the wrong version.
+  # The Node versions supported-node builds on, read from package.json's
+  # engines so they can't drift from what it promises: the lowest release of
+  # each range, and the line of each range, which setup-node resolves to its
+  # newest release. The line in .node-version is left out: checks already
+  # builds on its newest release. Only ranges like ^22.23.4 joined by || name
+  # their lowest version plainly; anything else fails here instead of testing
+  # the wrong version.
   engines:
     runs-on: ubuntu-latest
     outputs:
-      lowest-node-versions: ${{ steps.engines.outputs.lowest-node-versions }}
+      node-versions: ${{ steps.engines.outputs.node-versions }}
     steps:
       - uses: actions/checkout@v7
       - id: engines
         run: |
-          versions=$(jq --compact-output '.engines.node | split(" || ") | map(
+          versions=$(jq --compact-output --arg checked "$(cat .node-version)" '.engines.node | split(" || ") | map(
             if test("^\\^[0-9]+\\.[0-9]+\\.[0-9]+$") then ltrimstr("^")
             else error("engines.node must be ranges like ^22.23.4 joined by ||, not \(.)") end
-          )' package.json)
-          echo "lowest-node-versions=$versions" >> "$GITHUB_OUTPUT"
+          ) | . + (map(split(".")[0]) - [$checked])' package.json)
+          echo "node-versions=$versions" >> "$GITHUB_OUTPUT"
 
-  # Builds on the lowest version of each range in engines, so the site keeps
-  # running on every Node it supports.
-  lowest-node:
+  # Builds on the lowest and the newest release of each range in engines, so
+  # the site keeps running on every Node it supports.
+  supported-node:
     needs: engines
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        node-version: ${{ fromJSON(needs.engines.outputs.lowest-node-versions) }}
+        node-version: ${{ fromJSON(needs.engines.outputs.node-versions) }}
     steps:
       - uses: actions/checkout@v7
+      # check-latest resolves a line to its newest release, not an older one
+      # the runner has cached.
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+          check-latest: true
           cache: npm
       - run: npm ci
       # The build prints the CV with Google Chrome, and the accessibility
@@ -132,10 +138,10 @@ jobs:
 
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
   # which prints the CV (vercel.json turns them off). It waits for
-  # lowest-node too, so nothing that breaks a supported Node reaches
+  # supported-node too, so nothing that breaks a supported Node reaches
   # production.
   deploy:
-    needs: [checks, lowest-node, vercel]
+    needs: [checks, supported-node, vercel]
     if: needs.vercel.outputs.configured == 'true'
     runs-on: ubuntu-latest
     # Shows a "View deployment" button on the pull request. Pull requests
