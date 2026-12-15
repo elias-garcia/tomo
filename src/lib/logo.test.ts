@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import {
+  checkLogo,
+  colouredLogo,
+  fixedColours,
+  logoPath,
+  logoProblems,
+} from "./logo.ts";
+
+test("the sample logo has no problems", () => {
+  assert.deepEqual(logoProblems(readFileSync(logoPath, "utf8")), []);
+});
+
+test("fixedColours allows currentColor in any case, none and inherit", () => {
+  const source = `<svg><path fill="currentColor"/><path fill='CURRENTCOLOR' stroke="none"/><path style="fill: currentcolor !important; stroke:inherit"/></svg>`;
+  assert.deepEqual(fixedColours(source), []);
+});
+
+test("fixedColours finds colours in attributes and style attributes", () => {
+  const source = `<svg><path fill="#000"/><path style="stroke:rgb(0 0 0);opacity:0.5"/><text color='blue'/><stop stop-color="red"/></svg>`;
+  assert.deepEqual(fixedColours(source), [
+    `fill="#000"`,
+    `color='blue'`,
+    `stop-color="red"`,
+    "stroke:rgb(0 0 0)",
+  ]);
+});
+
+test("fixedColours ignores properties that aren't colours", () => {
+  const source = `<svg><path fill-rule="evenodd" fill-opacity="0.5" style="stroke-width: 2" fill="currentColor"/></svg>`;
+  assert.deepEqual(fixedColours(source), []);
+});
+
+test("logoProblems finds a <style> element and ids", () => {
+  const problems = logoProblems(
+    `<svg><style>path{opacity:.5}</style><clipPath id="clip0"/><g clip-path="url(#clip0)"/></svg>`,
+  );
+  assert.equal(problems.length, 2);
+  assert.match(problems[0] ?? "", /<style> element/);
+  assert.match(problems[1] ?? "", /an id/);
+});
+
+test("logoProblems needs a closing </svg> tag", () => {
+  assert.equal(logoProblems(`<svg/>`).length, 1);
+});
+
+test("checkLogo names the file and the fixed colour", () => {
+  assert.throws(
+    () => checkLogo(`<svg><path fill="#4f46e5"/></svg>`),
+    (error: unknown) =>
+      error instanceof Error &&
+      error.message.includes(logoPath) &&
+      error.message.includes(`fill="#4f46e5"`) &&
+      error.message.includes("currentColor"),
+  );
+});
+
+test("colouredLogo sets the colour, and the dark one in dark mode", () => {
+  assert.equal(
+    colouredLogo(`<svg><path/></svg>\n`, "#111111", "#eeeeee"),
+    `<svg><path/><style>:root{fill:currentColor;color:#111111}@media (prefers-color-scheme: dark){:root{color:#eeeeee}}</style></svg>\n`,
+  );
+  assert.equal(
+    colouredLogo(`<svg><path/></svg>`, "#111111"),
+    `<svg><path/><style>:root{fill:currentColor;color:#111111}</style></svg>`,
+  );
+});

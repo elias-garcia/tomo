@@ -1,53 +1,97 @@
-// The logo mark, drawn by the Logo component, the favicon and the app icons.
+// The logo is src/assets/logo.svg, which the site's owner replaces. The Logo
+// component inlines it in the page; the favicon and the app icons colour it
+// here. Both set its colour, so the file must draw in currentColor alone.
 
-export const logoBox = { width: 36.6, height: 36 } as const;
+export const logoPath = "src/assets/logo.svg";
 
-// Each shape is drawn in the mark's colour, at its own opacity.
-export const logoShapes = [
-  {
-    d: "M2,4L7,4A2,2,0,0,1,9,6L9,34A2,2,0,0,1,7,36L2,36A2,2,0,0,1,0,34L0,6A2,2,0,0,1,2,4Z",
-    opacity: 1,
-  },
-  {
-    d: "M14,0L19,0A2,2,0,0,1,21,2L21,34A2,2,0,0,1,19,36L14,36A2,2,0,0,1,12,34L12,2A2,2,0,0,1,14,0Z",
-    opacity: 0.55,
-  },
-  {
-    d: "M30.65,3.44L34.59,4.14A2,2,0,0,1,36.21,6.46L31.35,34.03A2,2,0,0,1,29.03,35.65L25.09,34.96A2,2,0,0,1,23.47,32.64L28.33,5.07A2,2,0,0,1,30.65,3.44Z",
-    opacity: 0.3,
-  },
-] as const;
+const colourProperties = [
+  "fill",
+  "stroke",
+  "color",
+  "stop-color",
+  "flood-color",
+  "lighting-color",
+];
 
-function shapes(mark: string): string {
-  return logoShapes
-    .map(
-      ({ d, opacity }) =>
-        `<path class="mark" fill="${mark}" opacity="${String(opacity)}" d="${d}"/>`,
+// `none` paints nothing and `inherit` takes the colour the site sets.
+const allowedValues = new Set(["currentcolor", "none", "inherit"]);
+
+const property = `(?<![\\w-])(${colourProperties.join("|")})`;
+const attribute = new RegExp(`${property}\\s*=\\s*(["'])(.*?)\\2`, "gi");
+const declaration = new RegExp(`${property}\\s*:\\s*([^;"'}]+)`, "gi");
+
+// Every colour the SVG sets other than currentColor, as attributes
+// (`fill="#000"`) and as CSS (`fill: #000`, in a style attribute).
+export function fixedColours(source: string): string[] {
+  const attributes = [...source.matchAll(attribute)].map((match) => ({
+    written: match[0],
+    value: match[3] ?? "",
+  }));
+  const declarations = [...source.matchAll(declaration)].map((match) => ({
+    written: match[0].trim(),
+    value: match[2] ?? "",
+  }));
+  return [...attributes, ...declarations]
+    .filter(
+      ({ value }) =>
+        !allowedValues.has(
+          value
+            .replace(/!important/i, "")
+            .trim()
+            .toLowerCase(),
+        ),
     )
-    .join("");
+    .map(({ written }) => written);
 }
 
-// With a dark mark, it follows the visitor's colour scheme.
-export function logoSvg(mark: string, darkMark?: string): string {
-  const scheme =
-    darkMark === undefined
-      ? ""
-      : `<style>@media (prefers-color-scheme: dark){.mark{fill:${darkMark}}}</style>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(logoBox.width)} ${String(logoBox.height)}">${scheme}${shapes(mark)}</svg>`;
+// The page inlines the logo twice, in the header and the footer, so an id
+// would be duplicated; and the Content-Security-Policy blocks a <style>
+// element there, though not a style attribute.
+export function logoProblems(source: string): string[] {
+  if (!source.includes("</svg>")) {
+    return ["it isn't an SVG with a closing </svg> tag"];
+  }
+  const fixed = fixedColours(source);
+  return [
+    ...(fixed.length > 0
+      ? [
+          `it uses a colour other than currentColor (${fixed.join(", ")}); draw it in currentColor alone, with opacity for its lighter parts`,
+        ]
+      : []),
+    ...(/<style[\s>]/i.test(source)
+      ? ["it has a <style> element; use attributes instead"]
+      : []),
+    ...(/(?<![\w-])id\s*=/i.test(source)
+      ? [
+          "it has an id; remove ids, and the clip paths, masks or gradients that use them",
+        ]
+      : []),
+  ];
 }
 
-// `markHeight` and `radius` are shares of the side.
-export function iconSvg(
-  colours: { mark: string; background: string },
-  {
-    size,
-    markHeight,
-    radius = 0,
-  }: { size: number; markHeight: number; radius?: number },
+export function checkLogo(source: string): string {
+  const problems = logoProblems(source);
+  if (problems.length > 0) {
+    throw new Error(
+      `${logoPath} can't be the logo: ${problems.join("; and ")}. The site colours the logo in the accent.`,
+    );
+  }
+  return source;
+}
+
+// With a dark colour, it follows the visitor's colour scheme. A shape with
+// no fill of its own takes currentColor too. A <style> applies to the whole
+// SVG wherever it sits, so it goes before the root's closing tag.
+export function colouredLogo(
+  logo: string,
+  colour: string,
+  darkColour?: string,
 ): string {
-  const height = size * markHeight;
-  const scale = height / logoBox.height;
-  const x = (size - logoBox.width * scale) / 2;
-  const y = (size - height) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size)}" height="${String(size)}" viewBox="0 0 ${String(size)} ${String(size)}"><rect width="${String(size)}" height="${String(size)}" rx="${String(size * radius)}" fill="${colours.background}"/><g transform="translate(${String(x)} ${String(y)}) scale(${String(scale)})">${shapes(colours.mark)}</g></svg>`;
+  const dark =
+    darkColour === undefined
+      ? ""
+      : `@media (prefers-color-scheme: dark){:root{color:${darkColour}}}`;
+  const style = `<style>:root{fill:currentColor;color:${colour}}${dark}</style>`;
+  const end = logo.lastIndexOf("</svg>");
+  return `${logo.slice(0, end)}${style}${logo.slice(end)}`;
 }
