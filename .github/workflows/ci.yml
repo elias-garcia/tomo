@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # package.json's engines holds the lowest Node the site supports; CI
+      # package.json's engines lists the Node versions the site supports; CI
       # builds on the one in .node-version.
       - uses: actions/setup-node@v7
         with:
@@ -48,6 +48,30 @@ jobs:
             'dist/**/*.html'
       - run: npm run check:a11y
       - run: npm run check:lighthouse
+
+  # Builds on the lowest version of each range in package.json's engines, so
+  # the site keeps running on every Node it supports. Change these with
+  # engines and the README's Requirements. Deploys don't wait for it: they
+  # build on the Node above.
+  lowest-node:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.23.4, 24.16.0, 26.3.0]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      # The build prints the CV with Google Chrome.
+      - run: npx playwright install chrome
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:html
 
   # A deploy needs all three secrets: none, as in a fresh fork, skips it, and
   # only some fails, naming the missing ones.
