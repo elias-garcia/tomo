@@ -10,6 +10,8 @@ import {
   logoProblems,
 } from "./logo.ts";
 
+const root = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">`;
+
 test("the sample logo has no problems", () => {
   assert.deepEqual(
     logoProblems(
@@ -19,32 +21,37 @@ test("the sample logo has no problems", () => {
   );
 });
 
+test("logoProblems allows an XML declaration, comments, text and an outline logo", () => {
+  const source = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generator: a design tool, fill="#000" id="a" -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+  <desc>Brand color: indigo, id = 1, on="x"</desc>
+  <path d="M4 4h16v16H4z" style="stroke-linecap: round; opacity: .5"/>
+  <text x="2" y="20" font-size="4" fill="currentColor">Acme <tspan>Co</tspan></text>
+</svg>
+`;
+  assert.deepEqual(logoProblems(source), []);
+});
+
 test("fixedColours allows currentColor in any case, none and inherit", () => {
   const source = `<svg><path fill="currentColor"/><path fill='CURRENTCOLOR' stroke="none"/><path style="fill: currentcolor !important; stroke:inherit"/></svg>`;
   assert.deepEqual(fixedColours(source), []);
 });
 
 test("fixedColours finds colours in attributes and style attributes", () => {
-  const source = `<svg><path fill="#000"/><path style="stroke:rgb(0 0 0);opacity:0.5"/><text color='blue'/><stop stop-color="red"/></svg>`;
+  const source = `<svg><path fill="#000"/><path style="stroke:rgb(0 0 0);opacity:0.5"/><text color='blue'/><path fill="
+    #fff"/></svg>`;
   assert.deepEqual(fixedColours(source), [
     `fill="#000"`,
-    `color='blue'`,
-    `stop-color="red"`,
     "stroke:rgb(0 0 0)",
+    `color='blue'`,
+    `fill="\n    #fff"`,
   ]);
 });
 
 test("fixedColours ignores properties that aren't colours", () => {
   const source = `<svg><path fill-rule="evenodd" fill-opacity="0.5" style="stroke-width: 2" fill="currentColor"/></svg>`;
   assert.deepEqual(fixedColours(source), []);
-});
-
-const root = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">`;
-
-test("fixedColours and logoProblems ignore comments and text", () => {
-  const source = `${root}<desc>Brand color: indigo, id = 1, on="x"</desc><!-- fill="#000" id="a" --><path fill="currentColor"/></svg>`;
-  assert.deepEqual(fixedColours(source), []);
-  assert.deepEqual(logoProblems(source), []);
 });
 
 test("logoProblems needs the SVG namespace and a viewBox", () => {
@@ -59,45 +66,6 @@ test("logoProblems reads a > inside an attribute's value as part of it", () => {
     logoProblems(`${root}<path aria-label="a > b" fill="#000"/></svg>`).length,
     1,
   );
-});
-
-test("logoProblems finds a <title>, xml:id and solid-color", () => {
-  assert.equal(logoProblems(`${root}<title>Logo</title></svg>`).length, 1);
-  assert.equal(logoProblems(`${root}<path xml:id="a"/></svg>`).length, 1);
-  assert.deepEqual(fixedColours(`${root}<path solid-color="red"/></svg>`), [
-    `solid-color="red"`,
-  ]);
-});
-
-test("colouredLogo puts its style inside the root, past a comment after it", () => {
-  assert.equal(
-    colouredLogo(`<svg><path/></svg >`, "#111111"),
-    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg >`,
-  );
-  assert.equal(
-    colouredLogo(`<svg><path/></svg><!-- see </svg> -->`, "#111111"),
-    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg>`,
-  );
-});
-
-test("logoProblems finds a root that takes its colour from outside", () => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"`;
-  assert.equal(logoProblems(`${svg} fill="inherit"><path/></svg>`).length, 1);
-  assert.equal(
-    logoProblems(`${svg} style="color: currentColor"><path/></svg>`).length,
-    1,
-  );
-  assert.equal(
-    logoProblems(`${svg} style="color:inherit"><path/></svg>`).length,
-    1,
-  );
-  assert.deepEqual(
-    logoProblems(`${svg} color="currentColor"><path fill="inherit"/></svg>`),
-    [],
-  );
-});
-
-test("logoProblems reads a root with a > in a value and a spaced closing tag", () => {
   assert.deepEqual(
     logoProblems(
       `<svg aria-label="a > b" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path/></svg >`,
@@ -106,8 +74,31 @@ test("logoProblems reads a root with a > in a value and a spaced closing tag", (
   );
 });
 
-test("logoProblems finds animation, embedded images and HTML, and links", () => {
+test("logoProblems finds a root that takes its colour from outside", () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"`;
+  for (const setting of [
+    `fill="inherit"`,
+    `style="fill: inherit"`,
+    `style="color: currentColor"`,
+    `style="color:inherit"`,
+  ]) {
+    assert.equal(
+      logoProblems(`${svg} ${setting}><path/></svg>`).length,
+      1,
+      setting,
+    );
+  }
+  assert.deepEqual(
+    logoProblems(`${svg} color="currentColor"><path fill="inherit"/></svg>`),
+    [],
+  );
+});
+
+test("logoProblems names the elements a one-colour logo can't use", () => {
   for (const inside of [
+    `<title>Logo</title>`,
+    `<style>path{opacity:.5}</style>`,
+    `<script>alert(1)</script>`,
     `<path><animate attributeName="fill" values="red;blue"/></path>`,
     `<path><set attributeName="fill" to="red"/></path>`,
     `<image href="logo.png"/>`,
@@ -115,31 +106,57 @@ test("logoProblems finds animation, embedded images and HTML, and links", () => 
     `<a href="/"><path/></a>`,
     `<svg:a href="/"><path/></svg:a>`,
     `<use href="sprite.svg#mark"/>`,
-    `<path filter="drop-shadow(0 0 1px red)"/>`,
-    `<path style="filter:drop-shadow(0 0 1px red)"/>`,
+    `<linearGradient><stop stop-color="red"/></linearGradient>`,
+    `<img href="x.png"/>`,
+    `<font color="red">A</font>`,
   ]) {
-    assert.equal(logoProblems(`${root}${inside}</svg>`).length, 1, inside);
+    assert.ok(
+      logoProblems(`${root}${inside}</svg>`).some((problem) =>
+        problem.includes("elements"),
+      ),
+      inside,
+    );
   }
 });
 
-test("logoProblems finds a script and event handlers", () => {
-  assert.equal(
-    logoProblems(`${root}<script>alert(1)</script></svg>`).length,
-    1,
-  );
-  assert.equal(
-    logoProblems(`${root}<path onclick="alert(1)"/></svg>`).length,
-    1,
+test("logoProblems names the attributes a one-colour logo can't use", () => {
+  for (const inside of [
+    `<path id="a"/>`,
+    `<path xml:id="a"/>`,
+    `<path onclick="alert(1)"/>`,
+    `<path class="mark"/>`,
+    `<path filter="drop-shadow(0 0 1px red)"/>`,
+    `<path style="filter:drop-shadow(0 0 1px red)"/>`,
+    `<g clip-path="url(#clip0)"/>`,
+    `<path solid-color="red"/>`,
+  ]) {
+    const problems = logoProblems(`${root}${inside}</svg>`);
+    assert.equal(problems.length, 1, inside);
+    assert.match(problems[0] ?? "", /attributes/, inside);
+  }
+  assert.match(
+    logoProblems(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="background-color: rgb(255, 255, 255)"><path/></svg>`,
+    )[0] ?? "",
+    /background-color in a style/,
   );
 });
 
-test("logoProblems finds a <style> element and ids", () => {
-  const problems = logoProblems(
-    `${root}<style>path{opacity:.5}</style><clipPath id="clip0"/><g clip-path="url(#clip0)"/></svg>`,
+test("logoProblems finds processing instructions, a DOCTYPE and CDATA", () => {
+  for (const before of [
+    `<?xml-stylesheet href="logo.css"?>`,
+    `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">`,
+  ]) {
+    assert.equal(
+      logoProblems(`${before}${root}<path/></svg>`).length,
+      1,
+      before,
+    );
+  }
+  assert.equal(
+    logoProblems(`${root}<text><![CDATA[Acme]]></text></svg>`).length,
+    1,
   );
-  assert.equal(problems.length, 2);
-  assert.match(problems[0] ?? "", /<style> element/);
-  assert.match(problems[1] ?? "", /an id/);
 });
 
 test("logoProblems reads tag names case-sensitively, as XML does", () => {
@@ -152,12 +169,12 @@ test("logoProblems reads tag names case-sensitively, as XML does", () => {
 });
 
 test("logoProblems needs a closing </svg> tag", () => {
-  assert.equal(logoProblems(`${root.replace(">", "/>")}`).length, 1);
+  assert.equal(logoProblems(root.replace(">", "/>")).length, 1);
 });
 
 test("checkLogo names the file and the fixed colour", () => {
   assert.throws(
-    () => checkLogo(`<svg><path fill="#4f46e5"/></svg>`),
+    () => checkLogo(`${root}<path fill="#4f46e5"/></svg>`),
     (error: unknown) =>
       error instanceof Error &&
       error.message.includes(logoPath) &&
@@ -177,7 +194,18 @@ test("colouredLogo sets the colour, and the dark one in dark mode", () => {
   );
 });
 
-async function centreAlpha(svg: string): Promise<number | undefined> {
+test("colouredLogo puts its style inside the root, past a comment after it", () => {
+  assert.equal(
+    colouredLogo(`<svg><path/></svg >`, "#111111"),
+    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg >`,
+  );
+  assert.equal(
+    colouredLogo(`<svg><path/></svg><!-- see </svg> -->`, "#111111"),
+    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg>`,
+  );
+});
+
+async function centrePixel(svg: string): Promise<number[]> {
   const { data, info } = await sharp(Buffer.from(svg))
     .ensureAlpha()
     .raw()
@@ -185,19 +213,24 @@ async function centreAlpha(svg: string): Promise<number | undefined> {
   const centre =
     (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) *
     info.channels;
-  return data[centre + 3];
+  return [...data.subarray(centre, centre + 4)];
 }
 
-test("colouredLogo fills a shape with no fill, but not inside an outline logo", async () => {
+test("colouredLogo paints a shape with no fill in the colour, but not inside an outline logo", async () => {
   const square = `<rect x="10" y="10" width="80" height="80" stroke-width="4"/>`;
   const filled = colouredLogo(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${square}</svg>`,
-    "#111111",
+    "#336699",
+  );
+  const drawn = colouredLogo(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" fill="currentColor"/></svg>`,
+    "#336699",
   );
   const outline = colouredLogo(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="currentColor">${square}</svg>`,
-    "#111111",
+    "#336699",
   );
-  assert.equal(await centreAlpha(filled), 255);
-  assert.equal(await centreAlpha(outline), 0);
+  assert.deepEqual(await centrePixel(filled), [0x33, 0x66, 0x99, 255]);
+  assert.deepEqual(await centrePixel(drawn), [0x33, 0x66, 0x99, 255]);
+  assert.equal((await centrePixel(outline))[3], 0);
 });
