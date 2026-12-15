@@ -152,10 +152,13 @@ const sections = defineCollection({
     .strict(),
 });
 
-// Each entry is checked against its section's shape by
+// Each entry's folder and shape are checked against its section by
 // src/lib/entry-sections.ts, since a schema can't read another collection.
 const sectionEntries = defineCollection({
-  loader: glob({ pattern: "*/*.mdx", base: `./src/content/${sectionsFolder}` }),
+  loader: glob({
+    pattern: "**/*.mdx",
+    base: `./src/content/${sectionsFolder}`,
+  }),
   schema: ({ image }) => z.union([dated(image), period(image)]),
 });
 

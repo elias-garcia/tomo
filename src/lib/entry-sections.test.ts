@@ -19,9 +19,18 @@ test("groupSections orders sections, sorts their entries and drops empty ones", 
   const grouped = groupSections(
     [talks, awards, studies],
     [
-      { id: "talks/older", data: { title: "Older", date: "2023-01" } },
-      { id: "talks/newer", data: { title: "Newer", date: "2024-05" } },
-      { id: "studies/degree", data: { title: "Degree", start: "2012" } },
+      {
+        id: "talks/older",
+        data: { title: "Older", date: "2023-01", cv: true },
+      },
+      {
+        id: "talks/newer",
+        data: { title: "Newer", date: "2024-05", cv: true },
+      },
+      {
+        id: "studies/degree",
+        data: { title: "Degree", start: "2012", end: "2016", cv: true },
+      },
     ],
   );
   assert.deepEqual(
@@ -45,7 +54,7 @@ test("groupSections fails on an entry outside any section", () => {
           {
             id: "prizes/one",
             filePath: "src/content/sections/prizes/one.mdx",
-            data: { title: "One", date: "2024" },
+            data: { title: "One", date: "2024", cv: true },
           },
         ],
       ),
@@ -58,8 +67,26 @@ test("groupSections fails on an entry with the wrong kind of date", () => {
     () =>
       groupSections(
         [talks],
-        [{ id: "talks/long", data: { title: "Long", start: "2020" } }],
+        [
+          {
+            id: "talks/long",
+            data: { title: "Long", start: "2020", end: "now", cv: true },
+          },
+        ],
       ),
     /has a period, but its section's entries have a date/,
   );
+});
+
+test("groupSections fails on an entry outside a section's folder", () => {
+  for (const id of ["loose", "talks/2024/nested"]) {
+    assert.throws(
+      () =>
+        groupSections(
+          [talks],
+          [{ id, data: { title: "Stray", date: "2024", cv: true } }],
+        ),
+      /is not in a section's folder/,
+    );
+  }
 });

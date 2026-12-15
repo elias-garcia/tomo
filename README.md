@@ -114,7 +114,7 @@ entries: date # each entry has a date; "period" for a start and an end
 - **Add one:** add its YAML file and its folder, then [add its entries](#adding-a-home-entry). It shows once it has an entry.
 - **Rename one:** change its `title`. The file and folder names never show, so they can stay.
 - **Remove one:** delete its YAML file and its folder.
-- An entry in a folder without a YAML file, or with a date in a section of periods (or the other way round), fails the build.
+- An entry outside a section's folder, in a folder without a YAML file, or with a date in a section of periods (or the other way round), fails the build.
 - Every entry's description shows on Home and in the CV.
 
 ## Writing a post

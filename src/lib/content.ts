@@ -6,8 +6,8 @@ import {
   type CollectionKey,
 } from "astro:content";
 import { z } from "astro/zod";
-import type { entryFolders } from "./entries.ts";
-import { byStartThenTitle, groupSections } from "./entry-sections.ts";
+import { byStartThenTitle, type entryFolders } from "./entries.ts";
+import { groupSections } from "./entry-sections.ts";
 import { compareText } from "./format.ts";
 import { fill } from "./template.ts";
 
@@ -49,18 +49,13 @@ export async function getProjects() {
   return projects.sort((a, b) => byStartThenTitle(a.data, b.data));
 }
 
-// The sections after Writing that have entries, with their descriptions.
+// The sections after Writing that have entries.
 export async function getSectionsAfterWriting() {
   const [sections, entries] = await Promise.all([
     getCollection("sections"),
     getCollection("sectionEntries"),
   ]);
-  return Promise.all(
-    groupSections(sections, entries).map(async ({ title, entries }) => ({
-      title,
-      entries: await withDescriptions(entries),
-    })),
-  );
+  return groupSections(sections, entries);
 }
 
 export async function withDescriptions<

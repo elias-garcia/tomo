@@ -40,7 +40,14 @@ const [copy, writingPage, profile, posts, work, projects, sections] =
     getPosts(),
     getWork().then(withDescriptions),
     getProjects().then(withDescriptions),
-    getSectionsAfterWriting(),
+    getSectionsAfterWriting().then((sections) =>
+      Promise.all(
+        sections.map(async ({ title, entries }) => ({
+          title,
+          entries: await withDescriptions(entries),
+        })),
+      ),
+    ),
   ]);
 const siteUrl = requireSite(Astro.site, "structured data");
 const websiteData = website(profile, siteUrl);

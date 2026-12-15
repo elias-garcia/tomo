@@ -99,7 +99,14 @@ export async function getCv(site: URL) {
     getProfile(),
     getWork().then(onCv).then(withDescriptions),
     getProjects().then(onCv).then(withDescriptions),
-    getSectionsAfterWriting(),
+    getSectionsAfterWriting().then((sections) =>
+      Promise.all(
+        sections.map(async ({ title, entries }) => ({
+          title,
+          entries: await withDescriptions(onCv(entries)),
+        })),
+      ),
+    ),
   ]);
   const isEmail = (href: string) => href.startsWith("mailto:");
 
@@ -140,7 +147,7 @@ export async function getCv(site: URL) {
     },
     sections: sections.map(({ title, entries }) => ({
       title,
-      entries: onCv(entries).map((entry) => oneLine(site, entry, copy.present)),
+      entries: entries.map((entry) => oneLine(site, entry, copy.present)),
     })),
     skills: { title: cvCopy.skills, groups: profile.skills },
   };
