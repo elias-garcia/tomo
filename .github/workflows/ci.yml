@@ -24,6 +24,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: npx playwright install-deps chromium
       - run: npm run format:check
       - run: npm run lint
       - run: npm test
@@ -103,6 +104,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: npx playwright install-deps chromium
       - run: npm install --global vercel@68.2.0
       # The Vercel token can deploy to production, so only the two steps that
       # talk to Vercel name it. That keeps it out of the other steps, not off

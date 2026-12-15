@@ -20,6 +20,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: npx playwright install-deps chromium
       - run: npm run build
       # The domain is set once, as `url` in src/site.config.ts: read it from
       # the build's robots.txt, as a pattern (its dots escaped).
