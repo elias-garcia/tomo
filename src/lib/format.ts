@@ -1,6 +1,13 @@
 import { countFormat } from "./count.ts";
 import { siteLocale } from "./site-locale.ts";
 
+// Text in a fixed order, by UTF-16 code unit as `<` compares it, for what
+// must sort the same in every language: entry dates ("2024", "2024-01") and
+// saved addresses.
+export function compareCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 // Every value the site formats for its language, in the locale given: the
 // site's is `locale` in site.config.ts, and the tests try others. Dates are
 // in the Gregorian calendar, the content's, whatever the locale's default.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  compareCodeUnits,
   formatEntryDate,
   formatEntryRange,
   hyphenated,
@@ -95,6 +96,11 @@ test("localeFormat writes numbers and counts in the locale's digits", () => {
 test("formatFileSize capitalizes only the Latin kB", () => {
   assert.equal(localeFormat("en-US").formatFileSize(12_400), "12 KB");
   assert.match(localeFormat("fr").formatFileSize(12_400), /^12\sko$/);
+});
+
+test("compareCodeUnits sorts the same in every language", () => {
+  assert.deepEqual(["z", "aa", "Z"].sort(compareCodeUnits), ["Z", "aa", "z"]);
+  assert.ok(compareCodeUnits("2024-01", "2024") > 0);
 });
 
 test("openGraphLocale writes language_TERRITORY", () => {

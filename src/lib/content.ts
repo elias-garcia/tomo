@@ -7,7 +7,7 @@ import {
 } from "astro:content";
 import { z } from "astro/zod";
 import type { entryFolders } from "./entries.ts";
-import { compareText } from "./format.ts";
+import { compareCodeUnits, compareText } from "./format.ts";
 import { fill } from "./template.ts";
 
 async function requireEntry<Collection extends CollectionKey>(
@@ -39,24 +39,20 @@ export function requireEmail(
 }
 
 // Entries go newest first, by their date or the start of their range, then
-// by title. Dates are "2024" or "2024-01", which sort by their characters,
-// however the site's language collates text.
-function compareDates(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
+// by title.
 
 function byDateThenTitle(
   a: { readonly date: string; readonly title: string },
   b: { readonly date: string; readonly title: string },
 ): number {
-  return compareDates(b.date, a.date) || compareText(a.title, b.title);
+  return compareCodeUnits(b.date, a.date) || compareText(a.title, b.title);
 }
 
 function byStartThenTitle(
   a: { readonly start: string; readonly title: string },
   b: { readonly start: string; readonly title: string },
 ): number {
-  return compareDates(b.start, a.start) || compareText(a.title, b.title);
+  return compareCodeUnits(b.start, a.start) || compareText(a.title, b.title);
 }
 
 export async function getWork() {

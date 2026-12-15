@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { entryFolders } from "../src/lib/entries.ts";
-import { compareText } from "../src/lib/format.ts";
+import { compareCodeUnits } from "../src/lib/format.ts";
 import {
   imageType,
   linkAddressSchema,
@@ -178,7 +178,7 @@ const saved = savedSchema.parse(JSON.parse(savedText));
 
 // Sorted: the folders list their files in a different order on each system,
 // and the saved file keeps this order.
-const addresses = [...new Set(attachmentAddresses)].sort(compareText);
+const addresses = [...new Set(attachmentAddresses)].sort(compareCodeUnits);
 
 const previews: Saved = {};
 for (const address of addresses) {
