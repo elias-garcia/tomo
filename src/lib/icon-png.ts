@@ -23,10 +23,11 @@ export async function iconPng(
     width: Math.round(size * markWidth),
     height: Math.round(size * markHeight),
   };
-  const { width, height } = await sharp(Buffer.from(markSvg)).metadata();
+  const markBuffer = Buffer.from(markSvg);
+  const { width, height } = await sharp(markBuffer).metadata();
   const density =
     72 * oversampling * Math.min(box.width / width, box.height / height);
-  const mark = await sharp(Buffer.from(markSvg), {
+  const mark = await sharp(markBuffer, {
     density: Math.min(Math.max(density, densityRange.min), densityRange.max),
   })
     .resize({ ...box, fit: "inside" })

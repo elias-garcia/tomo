@@ -40,13 +40,11 @@ export async function renderAppIcon(icon: AppIcon): Promise<Buffer> {
 
 export async function renderFaviconIco(): Promise<Uint8Array<ArrayBuffer>> {
   const colours = await lightIconColours();
+  const mark = colouredLogo(logo, colours.mark);
   const images = await Promise.all(
     icoSizes.map(async (size) => ({
       size,
-      png: await iconPng(colouredLogo(logo, colours.mark), colours.background, {
-        size,
-        ...icoTile,
-      }),
+      png: await iconPng(mark, colours.background, { size, ...icoTile }),
     })),
   );
   return icoFromPngs(images);
