@@ -137,7 +137,7 @@ The logo is `src/assets/logo.svg`: replace that file and the header, the footer,
 
 Draw it in one colour, `currentColor` (a shape with no `fill` takes it too, unless the `<svg>` sets one, like an outline logo's `fill="none"`), and make lighter parts with `opacity` rather than a lighter colour. The site paints it in the accent, and in the dark theme's accent where the page is dark. Give the `<svg>` a `viewBox` and `xmlns="http://www.w3.org/2000/svg"`, as design tools export it; the mark is then scaled to fit, at any size and shape.
 
-The build fails, saying why, if the SVG lacks either of those, sets any other colour, has a `<style>` element (use attributes instead), a `<title>`, a script or an event handler, or has an `id`: the page shows the logo twice, in the header and the footer, so remove ids and the clip paths, masks or gradients that use them.
+The build fails, saying why, if the SVG lacks either of those, sets any other colour or takes its colour from outside (`inherit` on the `<svg>`), is animated, embeds an image, HTML or a link, has a `<style>` element (use attributes instead), a `<title>`, a script or an event handler, or has an `id`: the page shows the logo twice, in the header and the footer, so remove ids and the clip paths, masks or gradients that use them.
 
 ## Deploying
 

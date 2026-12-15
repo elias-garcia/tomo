@@ -14,7 +14,8 @@ const colourProperties = [
   "solid-color",
 ];
 
-// `none` paints nothing and `inherit` takes the colour the site sets.
+// `none` paints nothing and, below the root, `inherit` takes the colour the
+// site sets.
 const allowedValues = new Set(["currentcolor", "none", "inherit"]);
 
 const property = `(?<![\\w-])(${colourProperties.join("|")})`;
@@ -29,6 +30,8 @@ function withoutComments(source: string): string {
 
 // A tag ends at the first `>` outside quotes: an attribute's value may hold one.
 const tag = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+const rootTag = /<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/i;
+const closingTag = /<\/svg\s*>/gi;
 
 // The tags alone: comments and text, like a <desc>, say nothing about how
 // the logo is drawn.
@@ -38,27 +41,43 @@ function tags(source: string): string {
     .join("");
 }
 
-// Every colour the SVG sets other than currentColor, as attributes
-// (`fill="#000"`) and as CSS (`fill: #000`, in a style attribute).
-export function fixedColours(source: string): string[] {
-  const markup = tags(source);
+// Every colour the markup sets, as attributes (`fill="#000"`) and as CSS
+// (`fill: #000`, in a style attribute).
+function colourSettings(markup: string) {
   const attributes = [...markup.matchAll(attribute)].map((match) => ({
+    property: (match[1] ?? "").toLowerCase(),
     written: match[0],
     value: match[3] ?? "",
   }));
   const declarations = [...markup.matchAll(declaration)].map((match) => ({
+    property: (match[1] ?? "").toLowerCase(),
     written: match[0].trim(),
     value: match[2] ?? "",
   }));
-  return [...attributes, ...declarations]
+  return [...attributes, ...declarations].map((setting) => ({
+    ...setting,
+    value: setting.value
+      .replace(/!important/i, "")
+      .trim()
+      .toLowerCase(),
+  }));
+}
+
+// Every colour the SVG sets other than currentColor.
+export function fixedColours(source: string): string[] {
+  return colourSettings(tags(source))
+    .filter(({ value }) => !allowedValues.has(value))
+    .map(({ written }) => written);
+}
+
+// On the root, `inherit` and a `color` of currentColor take the colour from
+// outside the logo, the link around it or nothing, instead of the accent.
+function rootColoursFromOutside(root: string): string[] {
+  return colourSettings(root)
     .filter(
-      ({ value }) =>
-        !allowedValues.has(
-          value
-            .replace(/!important/i, "")
-            .trim()
-            .toLowerCase(),
-        ),
+      ({ property, value }) =>
+        value === "inherit" ||
+        (property === "color" && value === "currentcolor"),
     )
     .map(({ written }) => written);
 }
@@ -68,14 +87,16 @@ export function fixedColours(source: string): string[] {
 // inlines the logo twice, in the header and the footer, so an id would be
 // duplicated, a <style> element would style the whole page, a <title> would
 // show as a tooltip over a logo that's only decoration, and the
-// Content-Security-Policy blocks a <script> and event handlers.
+// Content-Security-Policy blocks a <script> and event handlers. The logo sits
+// inside the header's link, which can't hold another.
 export function logoProblems(source: string): string[] {
   const markup = tags(source);
-  const root = /<svg\b[^>]*>/i.exec(markup)?.[0];
-  if (root === undefined || !markup.includes("</svg>")) {
+  const root = rootTag.exec(markup)?.[0];
+  if (root === undefined || !markup.match(closingTag)) {
     return ["it isn't an SVG with a closing </svg> tag"];
   }
   const fixed = fixedColours(source);
+  const fromOutside = rootColoursFromOutside(root);
   return [
     ...(/\sxmlns\s*=\s*(["'])http:\/\/www\.w3\.org\/2000\/svg\1/.test(root)
       ? []
@@ -87,6 +108,22 @@ export function logoProblems(source: string): string[] {
       ? [
           `it uses a colour other than currentColor (${fixed.join(", ")}); draw it in currentColor alone, with opacity for its lighter parts`,
         ]
+      : []),
+    ...(fromOutside.length > 0
+      ? [
+          `its <svg> takes its colour from outside (${fromOutside.join(", ")}); remove that`,
+        ]
+      : []),
+    ...(/<(animate\w*|set)[\s/>]/i.test(markup)
+      ? ["it's animated; remove the animation"]
+      : []),
+    ...(/<(image|foreignObject)[\s/>]/i.test(markup)
+      ? [
+          "it embeds an image or HTML, which can't take the accent; draw it in shapes",
+        ]
+      : []),
+    ...(/<a[\s/>]/i.test(markup)
+      ? ["it has a link, which the header's link can't hold; remove it"]
       : []),
     ...(/<style[\s>]/i.test(markup)
       ? ["it has a <style> element; use attributes instead"]
@@ -131,6 +168,6 @@ export function colouredLogo(
       : `@media (prefers-color-scheme: dark){:root{color:${darkColour}}}`;
   const style = `<style>:root:not([fill]){fill:currentColor}:root{color:${colour}}${dark}</style>`;
   const logo = withoutComments(source);
-  const end = logo.lastIndexOf("</svg>");
+  const end = [...logo.matchAll(closingTag)].at(-1)?.index ?? logo.length;
   return `${logo.slice(0, end)}${style}${logo.slice(end)}`;
 }
