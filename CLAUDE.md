@@ -74,6 +74,7 @@ For anything the canvas doesn't show yet:
 - Before pushing, run `/code-review medium` on your changes, and fix its must-fix findings and nits.
 - Changes reach `main` through a pull request.
 - Conventional commits, one logical change per commit.
+- Every change a site's owner would notice gets a line in `CHANGELOG.md`, under "Unreleased". A change to a content field or a setting also says what to change in their own files.
 - New dependencies only when the task needs them. Always install the latest version.
 - No secrets in the repo, and no third-party scripts without a clear reason.
 - Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys stay off.
