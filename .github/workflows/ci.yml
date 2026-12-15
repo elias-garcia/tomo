@@ -131,9 +131,11 @@ jobs:
           fi
 
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
-  # which prints the CV (vercel.json turns them off).
+  # which prints the CV (vercel.json turns them off). It waits for
+  # lowest-node too, so nothing that breaks a supported Node reaches
+  # production.
   deploy:
-    needs: [checks, vercel]
+    needs: [checks, lowest-node, vercel]
     if: needs.vercel.outputs.configured == 'true'
     runs-on: ubuntu-latest
     # Shows a "View deployment" button on the pull request. Pull requests
