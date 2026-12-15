@@ -8,19 +8,19 @@ import { readTokenColours } from "./tokens.ts";
 // accent's tokens. The app icons have no dark version: the mark in the light
 // accent on the light page's background.
 
-// The mark's height is a share of the icon's side; the maskable icon's
-// stays inside the safe zone launchers crop to.
+// The logo fits a square whose side is a share of the icon's, so a logo of
+// any shape stays inside the maskable icon's safe zone launchers crop to.
 export const appIcons = [
-  { name: "apple-touch-icon", size: 180, markHeight: 0.5625 },
-  { name: "icon-192", size: 192, markHeight: 0.5625 },
-  { name: "icon-512", size: 512, markHeight: 0.5625 },
-  { name: "icon-maskable-512", size: 512, markHeight: 0.46 },
+  { name: "apple-touch-icon", size: 180, markSide: 0.5625 },
+  { name: "icon-192", size: 192, markSide: 0.5625 },
+  { name: "icon-512", size: 512, markSide: 0.5625 },
+  { name: "icon-maskable-512", size: 512, markSide: 0.46 },
 ] as const;
 
 export type AppIcon = (typeof appIcons)[number];
 
 const icoSizes = [16, 32, 48];
-const icoTile = { markHeight: 0.79, radius: 0.125 };
+const icoTile = { markSide: 0.79, radius: 0.125 };
 const faviconSize = 32;
 
 async function lightIconColours(): Promise<IconColours> {
@@ -57,6 +57,6 @@ export async function renderFaviconSvg(): Promise<string> {
   return iconSvg(
     logo,
     { mark: colour("light", "accent"), darkMark: colour("dark", "accent") },
-    { size: faviconSize, markHeight: 1 },
+    { size: faviconSize, markSide: 1 },
   );
 }

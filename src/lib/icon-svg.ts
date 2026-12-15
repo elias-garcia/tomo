@@ -1,4 +1,4 @@
-// An icon drawn from the logo: the logo fits a square of `markHeight` of the
+// An icon drawn from the logo: the logo fits a square of `markSide` of the
 // icon's side, centred, and its `currentColor` is the icon's `color`. A dark
 // mark follows the visitor's colour scheme.
 
@@ -8,16 +8,16 @@ export type IconColours = {
   darkMark?: string;
 };
 
-export type IconBox = { size: number; markHeight: number; radius?: number };
+export type IconBox = { size: number; markSide: number; radius?: number };
 
 export function iconSvg(
   logo: string,
   colours: IconColours,
-  { size, markHeight, radius = 0 }: IconBox,
+  { size, markSide, radius = 0 }: IconBox,
 ): string {
   const side = String(size);
-  const height = size * markHeight;
-  const offset = String((size - height) / 2);
+  const markLength = size * markSide;
+  const offset = String((size - markLength) / 2);
   const scheme =
     colours.darkMark === undefined
       ? ""
@@ -26,5 +26,5 @@ export function iconSvg(
     colours.background === undefined
       ? ""
       : `<rect width="${side}" height="${side}" rx="${String(size * radius)}" fill="${colours.background}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" color="${colours.mark}">${scheme}${background}<svg x="${offset}" y="${offset}" width="${String(height)}" height="${String(height)}">${logo}</svg></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${side} ${side}" color="${colours.mark}">${scheme}${background}<svg x="${offset}" y="${offset}" width="${String(markLength)}" height="${String(markLength)}">${logo}</svg></svg>`;
 }
