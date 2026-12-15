@@ -41,7 +41,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.16.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^22.20.8",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "html-validate": "^11.24.0",
