@@ -55,7 +55,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - `work/`, `projects/`, `speaking/`, `teaching/`, `education/`: Home's sections, one MDX file per entry.
   - `writing/`: the blog's posts.
   - `interface/`: the interface's text, one file per part of the site.
-- `src/assets/`: images used by entries and posts.
+- `src/assets/`: images used by entries and posts, and the logo, `logo.svg`.
 - `src/site.config.ts`: the site's settings, its address included.
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
@@ -121,6 +121,14 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 - Topics aren't case sensitive.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
 - Writing appears in the header and on Home with the first published post.
+
+## Replacing the logo
+
+Replace `src/assets/logo.svg` with your own SVG. The header and the footer show it inline, and the build draws the favicon and the app icons from it.
+
+- Draw the parts that should take the accent in `currentColor`, as the sample does. They follow the `accent` setting and the dark mode; an `opacity` gives lighter shades.
+- Any other colour stays as you drew it, so a logo with its own colours keeps them.
+- Give the root `<svg>` a `viewBox` and no `width` or `height`: the logo is sized from its height, and the icons fit it in a square. Remove anything before the `<svg>`, like the `<?xml …?>` line some editors export.
 
 ## Site settings
 
