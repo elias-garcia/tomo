@@ -109,8 +109,9 @@ const colourProperties = new Set(["fill", "stroke", "color"]);
 // site sets.
 const allowedColours = new Set(["currentcolor", "none", "inherit"]);
 
-// The file as it is written: attribute values and text as they are, and
-// comments, CDATA and processing instructions kept, so each can be checked.
+// The file as it is written: attribute values and text as they are, with
+// entities unresolved so they can be checked, and comments, CDATA and
+// processing instructions kept, so colouredLogo writes the file back whole.
 const xmlOptions = {
   preserveOrder: true,
   ignoreAttributes: false,
@@ -139,8 +140,9 @@ type XmlNode =
       children: XmlNode[];
     }
   | { kind: "instruction"; name: string }
+  | { kind: "text"; value: string }
   | { kind: "cdata" }
-  | { kind: "other" };
+  | { kind: "comment" };
 
 type Element = Extract<XmlNode, { kind: "element" }>;
 
@@ -162,8 +164,11 @@ function toNodes(tree: unknown): XmlNode[] {
     if (name === "#cdata") {
       return { kind: "cdata" };
     }
+    if (name === "#text") {
+      return { kind: "text", value: String(entry[name]) };
+    }
     if (name.startsWith("#")) {
-      return { kind: "other" };
+      return { kind: "comment" };
     }
     const attributeEntries = entry[":@"];
     return {
@@ -222,7 +227,7 @@ function settings(element: Element): Setting[] {
 
 function colour({ value }: Setting): string {
   return value
-    .replace(/!important$/i, "")
+    .replace(/!\s*important$/i, "")
     .trim()
     .toLowerCase();
 }
@@ -245,18 +250,52 @@ function takesColourFromOutside(setting: Setting): boolean {
     : colourProperties.has(setting.property) && value === "inherit";
 }
 
+const svgNumber = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+
 function isViewBox(value: string | undefined): boolean {
-  const numbers = (value ?? "")
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  const [, , width = 0, height = 0] = numbers;
+  const parts = (value ?? "").trim().split(/\s*,\s*|\s+/);
+  const [, , width = 0, height = 0] = parts.map(Number);
   return (
-    numbers.length === 4 &&
-    numbers.every((number) => Number.isFinite(number)) &&
+    parts.length === 4 &&
+    parts.every((part) => svgNumber.test(part)) &&
     width > 0 &&
     height > 0
   );
+}
+
+// XML's own entities and character references; any other `&` is an error.
+const entity = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/;
+
+// fast-xml-parser lets through what XML doesn't: a < in an attribute's
+// value, an `&` that starts no entity XML knows, and an XML declaration
+// anywhere but at the start.
+function laxXml(nodes: XmlNode[]): string[] {
+  const all = descendants(nodes);
+  const values = all.flatMap((node) =>
+    node.kind === "element"
+      ? node.attributes.map(([, value]) => value)
+      : node.kind === "text"
+        ? [node.value]
+        : [],
+  );
+  return [
+    ...(all.some(
+      (node) =>
+        node.kind === "element" &&
+        node.attributes.some(([, value]) => value.includes("<")),
+    )
+      ? ["an attribute's value has a <"]
+      : []),
+    ...(values.some((value) => entity.test(value))
+      ? ["an & starts no entity XML knows; write &amp;"]
+      : []),
+    ...(all.some(
+      (node, index) =>
+        node.kind === "instruction" && node.name === "xml" && index > 0,
+    )
+      ? ["the <?xml ?> declaration isn't at the start"]
+      : []),
+  ];
 }
 
 function unique(values: string[]): string[] {
@@ -293,15 +332,9 @@ export function logoProblems(source: string): string[] {
   }
   const nodes = parse(source);
   const all = descendants(nodes);
-  // fast-xml-parser lets a < through in an attribute's value; XML doesn't.
-  if (
-    all.some(
-      (node) =>
-        node.kind === "element" &&
-        node.attributes.some(([, value]) => value.includes("<")),
-    )
-  ) {
-    return ["it isn't well-formed XML (an attribute's value has a <)"];
+  const lax = laxXml(nodes);
+  if (lax.length > 0) {
+    return [`it isn't well-formed XML (${listed(lax)})`];
   }
   const roots = nodes.filter((node) => node.kind === "element");
   const [root] = roots;
@@ -343,11 +376,17 @@ export function logoProblems(source: string): string[] {
   const fromOutside = rootSettings
     .filter(takesColourFromOutside)
     .map(({ written }) => written);
+  // fast-xml-parser drops a DOCTYPE from its tree. Once no attribute's value
+  // holds a <, one can only be in a comment, which is taken out first.
   const declarations = [
-    ...(/<!DOCTYPE/i.test(source) ? ["a DOCTYPE"] : []),
-    ...all
-      .filter((node) => node.kind === "instruction" && node.name !== "xml")
-      .map((node) => (node.kind === "instruction" ? `<?${node.name}?>` : "")),
+    ...(/<!DOCTYPE/i.test(source.replace(/<!--[\s\S]*?-->/g, ""))
+      ? ["a DOCTYPE"]
+      : []),
+    ...all.flatMap((node) =>
+      node.kind === "instruction" && node.name !== "xml"
+        ? [`<?${node.name}?>`]
+        : [],
+    ),
     ...(all.some((node) => node.kind === "cdata") ? ["CDATA"] : []),
   ];
   const rootValue = new Map(root.attributes);

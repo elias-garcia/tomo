@@ -169,13 +169,16 @@ test("logoProblems needs well-formed XML with a single <svg>", () => {
     `${root}<path aria-label="<!--"/><rect fill="red"/><path aria-label="-->"/></svg>`,
     `${root}<path/></svg>${root}<path/></svg>`,
     `${root}<path>`,
+    `${root}<text>A&nbsp;B</text></svg>`,
+    `${root}<path aria-label="A & B"/></svg>`,
+    `${root}<?xml version="1.0"?><path/></svg>`,
   ]) {
     assert.equal(logoProblems(source).length, 1, source);
   }
 });
 
 test("logoProblems needs a viewBox of four numbers", () => {
-  for (const viewBox of ["", "0 0 24", "0 0 0 24", "a b c d"]) {
+  for (const viewBox of ["", "0 0 24", "0 0 0 24", "a b c d", "0x0 0 24 24"]) {
     assert.match(
       logoProblems(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"/>`,
@@ -184,6 +187,15 @@ test("logoProblems needs a viewBox of four numbers", () => {
       viewBox,
     );
   }
+});
+
+test("logoProblems allows XML's entities, a viewBox with commas and a spaced !important", () => {
+  assert.deepEqual(
+    logoProblems(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,0, 24 2.4e1"><text aria-label="A &amp; B">A &#169; &#xA9; &lt;B&gt;</text><path style="fill: currentColor ! important"/><!-- <!DOCTYPE svg> --></svg>`,
+    ),
+    [],
+  );
 });
 
 test("logoProblems allows the namespaces only on the root", () => {
