@@ -3,6 +3,7 @@ import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { photoImage, viewerImage } from "../lib/attachment.ts";
 import { getViewerCopy } from "../lib/content.ts";
+import { formatNumber } from "../lib/format.ts";
 import { fill } from "../lib/template.ts";
 
 // ImageViewer.astro reads each photo's larger copy and the entry's caption
@@ -25,8 +26,8 @@ const photos = await Promise.all(
       widths: [...viewerImage.widths],
     });
     const label = fill(count === 1 ? copy.openOne : copy.open, {
-      index: String(index + 1),
-      count: String(count),
+      index: formatNumber(index + 1),
+      count: formatNumber(count),
       title,
     });
     return { src, alt, large, label };

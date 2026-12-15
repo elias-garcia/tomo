@@ -1,4 +1,5 @@
 import { routes } from "./routes.ts";
+import { siteLocale } from "./site-locale.ts";
 
 export function leavesSite(href: string | undefined): href is string {
   return href !== undefined && !href.startsWith("/");
@@ -42,7 +43,7 @@ export function writtenAddress(href: string): string {
   return `${domain(href)}${path}${url.search}${url.hash}`;
 }
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const graphemes = new Intl.Segmenter(siteLocale, { granularity: "grapheme" });
 
 // Keeps the external arrow off the start of a line. Split by grapheme, so an
 // emoji made of several code points is never cut.
