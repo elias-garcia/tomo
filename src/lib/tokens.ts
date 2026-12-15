@@ -42,8 +42,8 @@ export function colourIn(
   return value;
 }
 
-// accent.css's blocks come after tokens.css's, so in the dark block a token's
-// first hex value is still its dark one.
+// Joined per theme, not as whole files, so accent.css's light values never land
+// in the dark block, and a token's first hex value there is its dark one.
 export function joinThemeBlocks(
   tokens: Record<Theme, string>,
   accent: Record<Theme, string>,
