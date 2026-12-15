@@ -5,7 +5,7 @@ Tomo, a CV and blog theme for Astro: Home (a CV) and a blog (Writing). Its owner
 ## Sources of truth
 
 - **The canvas** is the design: https://claude.ai/artifact/SRsF7j7jC3ZwBJ9Fn8Q9z5. Its boards show how every page and component looks, in both themes and at each width; the notes beside them say how things behave and why. Before any UI work, read the board and its notes, and take sizes from the board.
-- `src/styles/tokens.css`: the shared design values.
+- `src/styles/tokens.css`: the shared design values, except the accent's, which are generated into `src/styles/accent.css` (see Code).
 - `.claude/rules/`: the rules for one kind of work each (styles, accessibility, content, page metadata, the CV). They load with the files they cover.
 - The `modern-web-guidance` skill: general web platform practice. This file does not repeat it.
 - The Astro docs, through the `astro-docs` MCP server. Before building anything Astro is involved in, find how Astro does it and what that covers. Its documented way always wins over our plan; never work around it. If the docs don't cover the case, ask.
@@ -56,7 +56,7 @@ For anything the canvas doesn't show yet:
 - Images go through `astro:assets`. Dates, units and other locale-dependent values are formatted with `Intl`.
 - No trailing slash. Build the addresses of pages and generated files with `routes` (`src/lib/routes.ts`), never by hand.
 - Every page sets its `<title>`, description, canonical address and share data through the base layout.
-- The accent's five tokens in `tokens.css` are written by `npm run generate:accent` from the `accent` setting, and the favicon and app icons are drawn from them: change the setting, never those values.
+- The accent's five tokens are written to `src/styles/accent.css` (not in git) from the `accent` setting by an integration (`src/lib/accent-file.ts`) each time Astro builds or the dev server starts or restarts; `astro preview` serves `dist/` as built, and `npm run generate:accent` writes the file without Astro. The favicon and app icons are drawn from these tokens: change the setting, never that file.
 
 ## Content
 

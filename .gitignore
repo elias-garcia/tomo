@@ -8,6 +8,9 @@ dist/
 # printed by `npm run generate:cv` on every build
 public/cv.pdf
 
+# written from the `accent` setting whenever Astro starts (src/lib/accent-file.ts)
+src/styles/accent.css
+
 # Vercel
 .vercel/
 

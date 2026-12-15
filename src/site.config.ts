@@ -7,7 +7,7 @@ export const site = {
   url: "https://example.com",
   // Off, search, its button and ⌘K are left out of the build.
   search: true,
-  // A Tailwind palette for tokens.css, the logo and the icons; see README.
+  // A Tailwind palette for the accent colour, the logo and the icons; see README.
   accent: "indigo",
   // A Google Fonts family, for the pages, the CV and the share images; see
   // README. It needs weights 400 to 600, upright and italic.

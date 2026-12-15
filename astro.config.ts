@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
 import { defineConfig, fontProviders } from "astro/config";
+import { accentFile } from "./src/lib/accent-file.ts";
 import {
   arrivalScript,
   searchShortcutScript,
@@ -91,6 +92,7 @@ export default defineConfig({
     },
   },
   integrations: [
+    accentFile(),
     cvPrintRoute((command) => command === "dev"),
     {
       // Scripts that run before the first render, in this order: the Writing
