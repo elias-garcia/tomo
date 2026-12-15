@@ -23,3 +23,15 @@ Naming, style and refactoring suggestions are Nit at most.
 
 A claim about behaviour needs a file:line citation in the source, not
 an inference from a name.
+
+## Earlier rounds
+
+When reviewing a pull request, first read its earlier review comments and
+their replies, with exactly
+`gh api --paginate repos/OWNER/REPO/pulls/NUMBER/comments`. Don't
+report again a finding that was already raised and answered in a
+thread, unless the new code brings it back.
+
+## Nits
+
+Report at most three nits: the ones that matter most.
