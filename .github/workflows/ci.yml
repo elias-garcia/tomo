@@ -69,12 +69,14 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
-      # The build prints the CV with Google Chrome.
+      # The build prints the CV with Google Chrome, and the accessibility
+      # check runs in it.
       - run: npx playwright install chrome
       - run: npm run lint
       - run: npm test
       - run: npm run build
       - run: npm run check:html
+      - run: npm run check:a11y
 
   # A deploy needs all three secrets: none, as in a fresh fork, skips it, and
   # only some fails, naming the missing ones.
