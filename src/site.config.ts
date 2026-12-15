@@ -7,8 +7,6 @@ export const site = {
   url: "https://example.com",
   // Off, search, its button and ⌘K are left out of the build.
   search: true,
-  // The accent palette, one of Tailwind's 17 colour palettes.
-  // `npm run generate:accent` writes its values into tokens.css; the logo and
-  // the icons follow it.
+  // A Tailwind palette for tokens.css, the logo and the icons; see README.
   accent: "indigo",
 } satisfies { url: string; search: boolean; accent: Accent };
