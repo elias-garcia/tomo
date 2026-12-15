@@ -5,9 +5,25 @@ on:
     types: [opened, synchronize, ready_for_review, reopened]
 
 jobs:
-  review:
+  # A job's `if` can't read secrets, so the review job reads this output. It
+  # has a job of its own because naming a secret hands its value to the
+  # runner, and this one runs no code from the repository. Dependabot's pull
+  # requests can't read the secret either.
+  claude:
     # Pull requests from forks can't read the secrets.
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      CONFIGURED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    outputs:
+      configured: ${{ env.CONFIGURED }}
+    steps:
+      - if: env.CONFIGURED != 'true'
+        run: echo "::notice::No review by Claude. It needs the CLAUDE_CODE_OAUTH_TOKEN repository secret, and this run can't read it."
+
+  review:
+    needs: claude
+    if: needs.claude.outputs.configured == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
