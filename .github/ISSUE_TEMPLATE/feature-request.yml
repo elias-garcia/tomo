@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest something Tomo could do.
+labels: ["triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you're trying to do, and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Your suggestion
+      description: What you'd like Tomo to do.
+    validations:
+      required: true

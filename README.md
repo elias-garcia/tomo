@@ -162,6 +162,10 @@ From then on the workflow deploys on every push to `main` (production) and on ea
 
 Every pull request from a branch in this repository, once it's out of draft, also gets a review from Claude (`.github/workflows/review.yml`): its findings come as inline comments, or as one summary comment when there are none, and it follows `REVIEW.md`. It never approves, requests changes, pushes or merges. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`, so it runs on that Claude subscription. Without it, as in a fresh fork and on Dependabot's pull requests, the review is skipped. It's also skipped on a pull request that changes `review.yml`, since Claude's action only runs the workflow as it is on the default branch. Both of these skips say why in a notice on the run's summary, and a review that ends without running Claude fails.
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md): open an issue first, then a pull request that links it.
+
 ## License
 
 Tomo is released under the [MIT License](LICENSE). One part comes from elsewhere and keeps its own license, with its text beside it: the `modern-web-guidance` skill in `.agents/skills/`, under the [Apache License 2.0](.agents/skills/modern-web-guidance-LICENSE).
