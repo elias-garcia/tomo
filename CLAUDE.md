@@ -73,6 +73,6 @@ For anything the canvas doesn't show yet:
 - Before pushing, run `/code-review` on your changes, and fix its must-fix findings and nits.
 - Changes reach `main` through a pull request.
 - Conventional commits, one logical change per commit.
-- New dependencies only when the task needs them. Always install the latest version.
+- New dependencies only when the task needs them. Always install the latest version, except `@types/node`: it stays on the line of the lowest Node in `package.json`'s engines, so the types match the oldest runtime the site supports.
 - No secrets in the repo, and no third-party scripts without a clear reason.
 - Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys stay off.
