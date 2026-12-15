@@ -146,7 +146,7 @@ Every pull request from a branch in this repository, once it's out of draft, als
 
 ## License
 
-Tomo is released under the [MIT License](LICENSE). Two parts come from elsewhere and keep their own licence, with its text beside them:
+Tomo is released under the [MIT License](LICENSE). Two parts come from elsewhere and keep their own license, with its text beside them:
 
 - Inter's fonts in `src/assets/fonts/`: the [SIL Open Font License 1.1](src/assets/fonts/LICENSE.txt).
 - The `modern-web-guidance` skill in `.agents/skills/`: the [Apache License 2.0](.agents/skills/modern-web-guidance-LICENSE).
