@@ -73,6 +73,18 @@ test("localeFormat picks a count's template by the locale's plural rules", () =>
   assert.equal(localeFormat("fr").formatCount(0, templates), "0 entrada");
 });
 
+test("localeFormat writes dates in the Gregorian calendar, whatever the locale's default", () => {
+  const date = new Date("2024-03-05T00:00:00Z");
+  const persian = localeFormat("fa");
+  assert.equal(persian.formatEntryDate("2024"), "۲۰۲۴");
+  assert.equal(persian.formatEntryDate("2024-01"), "ژانویه ۲۰۲۴");
+  assert.equal(localeFormat("th").formatEntryDate("2024"), "2024");
+  assert.equal(
+    localeFormat("ja-JP-u-ca-japanese").formatLongDate(date),
+    "2024年3月5日",
+  );
+});
+
 test("openGraphLocale writes language_TERRITORY", () => {
   assert.equal(openGraphLocale("en-US"), "en_US");
   assert.equal(openGraphLocale("pt-BR"), "pt_BR");

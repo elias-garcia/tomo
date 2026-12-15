@@ -2,19 +2,22 @@ import { siteLocale } from "./site-locale.ts";
 import { fill } from "./template.ts";
 
 // Every value the site formats for its language, in the locale given: the
-// site's is `locale` in site.config.ts, and the tests try others.
+// site's is `locale` in site.config.ts, and the tests try others. Dates are
+// in the Gregorian calendar, the content's, whatever the locale's default.
 export function localeFormat(locale: string) {
   const collator = new Intl.Collator(locale);
 
   const year = new Intl.DateTimeFormat(locale, {
     year: "numeric",
     timeZone: "UTC",
+    calendar: "gregory",
   });
 
   const monthYear = new Intl.DateTimeFormat(locale, {
     month: "short",
     year: "numeric",
     timeZone: "UTC",
+    calendar: "gregory",
   });
 
   // No fallback: an unknown code gives no name, instead of the code itself.
@@ -34,17 +37,20 @@ export function localeFormat(locale: string) {
   const longDate = new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
     timeZone: "UTC",
+    calendar: "gregory",
   });
 
   const mediumDate = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeZone: "UTC",
+    calendar: "gregory",
   });
 
   const monthDay = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
+    calendar: "gregory",
   });
 
   const plural = new Intl.PluralRules(locale);
