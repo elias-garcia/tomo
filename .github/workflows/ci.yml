@@ -47,32 +47,43 @@ jobs:
       - run: npm run check:a11y
       - run: npm run check:lighthouse
 
-  # A job's `if` can't read secrets, so the deploy job reads this output. It
-  # has a job of its own because naming a secret hands its value to the
-  # runner, and this one runs no code from the repository. Environment secrets
-  # don't count: this job has no environment.
+  # A deploy needs all three secrets: none, as in a fresh fork, skips it, and
+  # only some fails, naming the missing ones.
   vercel:
+    # Never for a fork's pull request, even where a repository sends it
+    # secrets: the deploy's install and build run untrusted code in the same
+    # job as the steps that hold the token.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    env:
-      CONFIGURED: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
+    permissions: {}
     outputs:
-      configured: ${{ env.CONFIGURED }}
+      configured: ${{ steps.secrets.outputs.configured }}
     steps:
-      - if: env.CONFIGURED != 'true'
-        run: echo "::notice::No deploy to Vercel. It needs three repository secrets, VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID, and this run can't read them all."
+      - id: secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID != '' }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID != '' }}
+        run: |
+          missing=()
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ "${!name}" = true ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -eq 0 ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          elif [ ${#missing[@]} -eq 3 ]; then
+            echo "::notice::No deploy to Vercel: the repository secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID aren't set."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Vercel is half set up. Missing repository secrets: ${missing[*]}."
+            exit 1
+          fi
 
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
-  # which prints the CV (vercel.json turns them off). Its project and token are
-  # repository secrets: VERCEL_ORG_ID, VERCEL_PROJECT_ID and VERCEL_TOKEN.
-  # Without all three, as in a fresh fork, the job is skipped.
+  # which prints the CV (vercel.json turns them off).
   deploy:
     needs: [checks, vercel]
-    # Never for a fork's pull request, even where a repository sends it
-    # secrets: its install and build run untrusted code in the same job as the
-    # steps that hold the token.
-    if: >-
-      needs.vercel.outputs.configured == 'true' &&
-      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.vercel.outputs.configured == 'true'
     runs-on: ubuntu-latest
     # Shows a "View deployment" button on the pull request. Pull requests
     # share `preview`: a newer deploy marks an older one inactive (it still
