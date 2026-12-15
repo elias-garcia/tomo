@@ -49,7 +49,7 @@ jobs:
 
   # A deploy needs all three secrets: none, as in a fresh fork, skips it, and
   # only some fails, naming the missing ones.
-  vercel:
+  prepare-deploy:
     # Never for a fork's pull request, even where a repository sends it
     # secrets: the deploy's install and build run untrusted code in the same
     # job as the steps that hold the token.
@@ -82,8 +82,8 @@ jobs:
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
   # which prints the CV (vercel.json turns them off).
   deploy:
-    needs: [checks, vercel]
-    if: needs.vercel.outputs.configured == 'true'
+    needs: [checks, prepare-deploy]
+    if: needs.prepare-deploy.outputs.configured == 'true'
     runs-on: ubuntu-latest
     # Shows a "View deployment" button on the pull request. Pull requests
     # share `preview`: a newer deploy marks an older one inactive (it still
