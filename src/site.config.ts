@@ -12,4 +12,12 @@ export const site = {
   // The language dates and other values are formatted in, and the pages'
   // `lang`: a BCP 47 tag, like "en-US" or "es".
   locale: "en-US",
-} satisfies { url: string; search: boolean; accent: Accent; locale: string };
+  // Vercel Web Analytics, only for a site deployed to Vercel; see README.
+  analytics: false,
+} satisfies {
+  url: string;
+  search: boolean;
+  accent: Accent;
+  locale: string;
+  analytics: boolean;
+};

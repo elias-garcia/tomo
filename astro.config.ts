@@ -3,7 +3,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
-import { defineConfig, envField, fontProviders } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import {
   arrivalScript,
   searchShortcutScript,
@@ -20,18 +20,6 @@ import { site } from "./src/site.config.ts";
 export default defineConfig({
   site: siteAddress(site.url),
   trailingSlash: "never",
-  env: {
-    schema: {
-      // Set to "1" by Vercel's builds, previews included. Any other value
-      // stops the build: it would mean the check below is out of date.
-      VERCEL: envField.enum({
-        context: "server",
-        access: "public",
-        values: ["1"],
-        optional: true,
-      }),
-    },
-  },
   build: {
     format: "file",
     // The CSS is small and all of it is needed for the first paint. Pages no
