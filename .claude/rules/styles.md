@@ -8,7 +8,7 @@ paths:
 
 How the code expresses the design. What the design is: the canvas (`CLAUDE.md`, Sources of truth).
 
-- **Tokens only.** No raw colours, sizes, radii, durations or z-indexes in a component's rules. Shared values come from `tokens.css`, the accent's from `accent.css`, which `npm run generate:accent` writes from the `accent` setting.
+- **Tokens only.** No raw colours, sizes, radii, durations or z-indexes in a component's rules. Shared values come from `tokens.css`, the accent's from `accent.css`, which Astro writes from the `accent` setting (`src/lib/accent-file.ts`).
 - **A value only one component uses** is a custom property at the top of that component's root rule, used through `var()`, with the value the canvas gives. It moves to `tokens.css` when a second component needs it. Every colour, every member of a scale (type, spacing, layers) and any value read outside the component (a `::view-transition-*` rule, a script) is in `tokens.css` even with one user, except the accent's five, which `accent.css` holds and nobody writes by hand.
 - **Type:** font-size tokens only, in `rem`. Never a font size on `html` or `:root`: text follows the reader's system text size. Elements that hold text get a minimum size, not a fixed height.
 - **Wrapping** is set once on the site root (`text-wrap: pretty`, `overflow-wrap: break-word`); standalone headings add `balance`. No `hyphens`, except in search rows at the largest text sizes. A grid or flex column that holds text must be able to shrink, or a long word widens the page.

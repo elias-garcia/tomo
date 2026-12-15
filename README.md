@@ -31,20 +31,20 @@ npm run dev
 
 ## Commands
 
-| Command                          | What it does                                                                            |
-| -------------------------------- | --------------------------------------------------------------------------------------- |
-| `npm run dev`                    | Writes the accent and starts the dev server                                             |
-| `npm run build`                  | Writes the accent, fetches link previews, type-checks, prints the CV and builds `dist/` |
-| `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, which git ignores       |
-| `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes  |
-| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages                          |
-| `npm run format`                 | Formats with Prettier                                                                   |
-| `npm run lint`                   | Lints with ESLint                                                                       |
-| `npm test`                       | Runs the unit tests                                                                     |
-| `npm run check:html`             | Validates the built pages                                                               |
-| `npm run check:a11y`             | Checks every page and state with axe, in both themes                                    |
-| `npm run check:lighthouse`       | Runs Lighthouse on every page; CI runs it on every pull request                         |
-| `npm run check:lighthouse:open`  | Opens the last Lighthouse report                                                        |
+| Command                          | What it does                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run dev`                    | Writes the accent and starts the dev server                                                  |
+| `npm run build`                  | Writes the accent, fetches link previews, type-checks, prints the CV and builds `dist/`      |
+| `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every start |
+| `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes       |
+| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages                               |
+| `npm run format`                 | Formats with Prettier                                                                        |
+| `npm run lint`                   | Lints with ESLint                                                                            |
+| `npm test`                       | Runs the unit tests                                                                          |
+| `npm run check:html`             | Validates the built pages                                                                    |
+| `npm run check:a11y`             | Checks every page and state with axe, in both themes                                         |
+| `npm run check:lighthouse`       | Runs Lighthouse on every page; CI runs it on every pull request                              |
+| `npm run check:lighthouse:open`  | Opens the last Lighthouse report                                                             |
 
 Before pushing, run `npm run format && npm run lint && npm test && npm run build && npm run check:html`, and `npm run check:a11y` when the change touches what a visitor sees.
 
@@ -144,7 +144,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 - `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
-- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). `npm run dev` and the build write its shades to `src/styles/accent.css` and draw the logo's `currentColor` parts (see [Replacing the logo](#replacing-the-logo)), the favicon and the app icons in it. Restart `npm run dev`, or run `npm run generate:accent`, to see a change.
+- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). Astro writes its shades to `src/styles/accent.css` whenever it starts, and restarts `npm run dev` when the setting changes; the logo's `currentColor` parts (see [Replacing the logo](#replacing-the-logo)), the favicon and the app icons are drawn in them.
 - `font` (`"Inter"` by default): the font of the pages, the CV and the share images (see [Changing the font](#changing-the-font)).
 - `locale` (`"en-US"` by default): the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
 - `analytics` (`false` by default): [Vercel Web Analytics](https://vercel.com/docs/analytics), cookieless page views. Turn it on only for a site deployed to Vercel with Web Analytics enabled in the project. Only Vercel serves its script, so with it on, pages served anywhere else request a missing file and log an error: in `npm run dev`, `astro preview` and CI's checks, Lighthouse included.

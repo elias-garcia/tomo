@@ -7,8 +7,8 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "npm run generate:accent && astro dev",
-    "build": "npm run generate:accent && npm run generate:link-previews && astro check && npm run generate:cv && astro build",
+    "dev": "astro dev",
+    "build": "npm run generate:link-previews && astro check && npm run generate:cv && astro build",
     "generate:accent": "node scripts/accent.ts",
     "generate:cv": "node scripts/cv-pdf.ts",
     "generate:link-previews": "node scripts/link-previews.ts",

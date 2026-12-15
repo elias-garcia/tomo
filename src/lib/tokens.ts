@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 
-// The colours in tokens.css and in accent.css (the accent's, which
-// `npm run generate:accent` writes), for every colour the build writes outside
-// the CSS (images, icons, the page's theme colour, the web app manifest). The
-// paths are relative to the project root, where Astro and the scripts run:
-// bundling moves this module.
+// The colours in tokens.css and in accent.css (the accent's, which Astro
+// writes from the setting before anything reads it: src/lib/accent-file.ts),
+// for every colour the build writes outside the CSS (images, icons, the page's
+// theme colour, the web app manifest). The paths are relative to the project
+// root, where Astro and the scripts run: bundling moves this module.
 
 export const tokensPath = "src/styles/tokens.css";
 export const accentPath = "src/styles/accent.css";
@@ -39,6 +39,18 @@ export function colourIn(
   return value;
 }
 
+// accent.css's blocks come after tokens.css's, so in the dark block a token's
+// first hex value is still its dark one.
+export function joinThemeBlocks(
+  tokens: Record<Theme, string>,
+  accent: Record<Theme, string>,
+): Record<Theme, string> {
+  return {
+    light: tokens.light + accent.light,
+    dark: tokens.dark + accent.dark,
+  };
+}
+
 async function readBlocks(path: string): Promise<Record<Theme, string>> {
   return themeBlocks(await readFile(path, "utf8"), path);
 }
@@ -50,10 +62,7 @@ export async function readTokenColours(): Promise<
     readBlocks(tokensPath),
     readBlocks(accentPath),
   ]);
-  const blocks: Record<Theme, string> = {
-    light: tokens.light + accent.light,
-    dark: tokens.dark + accent.dark,
-  };
+  const blocks = joinThemeBlocks(tokens, accent);
   return (theme, name) =>
     colourIn(blocks[theme], theme, name, `${tokensPath} or ${accentPath}`);
 }

@@ -56,7 +56,7 @@ For anything the canvas doesn't show yet:
 - Images go through `astro:assets`. Dates, units and other locale-dependent values are formatted with `Intl`.
 - No trailing slash. Build the addresses of pages and generated files with `routes` (`src/lib/routes.ts`), never by hand.
 - Every page sets its `<title>`, description, canonical address and share data through the base layout.
-- The accent's five tokens are written to `src/styles/accent.css` (not in git) by `npm run generate:accent` from the `accent` setting, before `npm run dev` and every build, and the favicon and app icons are drawn from them: change the setting, never that file.
+- The accent's five tokens are written to `src/styles/accent.css` (not in git) from the `accent` setting by an integration (`src/lib/accent-file.ts`) whenever Astro starts or restarts, the build and `npm run dev` included (`npm run generate:accent` does the same alone), and the favicon and app icons are drawn from them: change the setting, never that file.
 
 ## Content
 

@@ -1,6 +1,6 @@
 /* Shared design values. --font-sans comes from Astro's Fonts API, and the
-   accent's five tokens from accent.css, which `npm run generate:accent` writes
-   from the `accent` setting: --accent, --tint, --tint-strong and
+   accent's five tokens from accent.css, which Astro writes from the `accent`
+   setting (src/lib/accent-file.ts): --accent, --tint, --tint-strong and
    --accent-line, only for state, and --code-literal. Syntax colours reuse the
    palette (each ≥4.5:1 on --surface); only literals have their own. */
 
