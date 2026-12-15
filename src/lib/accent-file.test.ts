@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { accentValues } from "./accent.ts";
 import { accentCss } from "./accent-file.ts";
-import { colourIn, themeBlocks } from "./tokens.ts";
+import { colourIn, darkRoot, darkStart, themeBlocks } from "./tokens.ts";
 
 const values = accentValues("indigo", { bg: "#ffffff", surface: "#fafafa" });
 const css = accentCss("indigo", values);
@@ -18,9 +18,6 @@ test("accentCss writes every token's value in its theme's block", () => {
 
 test("accentCss uses tokens.css's selectors and names each shade", () => {
   assert.match(css, /^:root \{$/m);
-  assert.match(
-    css,
-    /^@media \(prefers-color-scheme: dark\) \{\n {2}:root:where\(:not\(\[data-palette="light"\]\)\) \{$/m,
-  );
+  assert.ok(css.includes(`\n${darkStart} {\n  ${darkRoot} {\n`));
   assert.match(css, /--accent: #[0-9a-f]{6}; \/\* indigo-\d+ \*\//);
 });
