@@ -88,8 +88,10 @@ jobs:
 
             Run the code-review skill with the arguments `high --comment ${{ github.event.pull_request.number }}`, so each finding is posted as an inline comment. Pass `commit_id` ${{ github.event.pull_request.head.sha }} with every inline comment, so it stays on the commit you reviewed even if a newer one is pushed meanwhile. Review the whole pull request again, even where this workflow commented before. Before posting, list the inline comments already on the pull request with exactly `gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments --jq '.[] | {user: .user.login, path, line, body}'`. Don't post a finding that already has a comment from `github-actions[bot]` about the same problem on the same file and line with the same label (a comment whose `line` is null is outdated and doesn't count); post the others, including one whose earlier comment has a different label.
 
+            The skill must come back with its findings, or with a statement that it found none. If it returns without either, for example with only a note that it completed, nothing was reviewed: do the review yourself the same way, at the same level and posting the same inline comments. If you can't, answer `completed: false`.
+
             Don't submit a pull request review, push or merge: the workflow submits the review from your answer. Answer with:
-            - `completed`: true only if the review ran to the end and every finding was posted, already had a comment, or is in `unplaced`.
+            - `completed`: true only if a review, the skill's or yours, ran to the end and every finding was posted, already had a comment, or is in `unplaced`.
             - `must_fix`: the number of findings labelled Important, posted now, already commented or in `unplaced`.
             - `unplaced`: each finding that can't be placed on a line of the diff, with its label, in Markdown; empty if there are none.
           # The `gh api` rule has no `:*`, so it allows that exact read and
