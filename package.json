@@ -7,7 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "npm run generate:cv && astro dev",
     "build": "npm run generate:link-previews && astro check && npm run generate:cv && astro build",
     "generate:accent": "node scripts/accent.ts",
     "generate:cv": "node scripts/cv-pdf.ts",
@@ -19,7 +19,7 @@
     "test": "node --test \"src/lib/*.test.ts\"",
     "check:html": "html-validate dist",
     "check:a11y": "node scripts/a11y.ts",
-    "check:lighthouse": "lhci autorun",
+    "check:lighthouse": "node scripts/lighthouse.ts",
     "check:lighthouse:open": "lhci open"
   },
   "dependencies": {
@@ -41,6 +41,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.16.1",
+    "@playwright/browser-chromium": "^1.66.0",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
@@ -48,7 +49,7 @@
     "htmlparser2": "^12.0.0",
     "jiti": "^2.7.0",
     "pdfjs-dist": "^6.5.438",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "schema-dts": "^2.1.0",

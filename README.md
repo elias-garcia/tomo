@@ -15,7 +15,6 @@ The content in this repository is a sample: a fictional engineer, with made-up c
 ## Requirements
 
 - Node 26 or later
-- Google Chrome, which prints the CV to PDF during the build
 
 ## Getting started
 
@@ -25,7 +24,6 @@ Fork this repository, or clone it and keep it as a remote, so you can merge late
 git clone https://github.com/<you>/<your-site>.git
 cd <your-site>
 npm install
-npm run generate:cv   # prints public/cv.pdf, which the dev server needs once
 npm run dev
 ```
 
@@ -154,6 +152,8 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 ## Deploying
 
 GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, `engines.node` and the `@types/node` major in `package.json`, and "Requirements" above, together.
+
+The build prints the CV with the Chromium that `npm install` brings. The included GitHub Actions workflow runs it, so that's the default. To build on another host, check that Chromium can run in its build step.
 
 To deploy to Vercel:
 

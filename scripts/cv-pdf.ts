@@ -25,7 +25,7 @@ function compact(text: string): string {
 async function checkPdf(pdf: Buffer, pageText: string) {
   // The static fonts embed as TrueType. A Type 3 font, which some parsers read
   // badly, means they didn't load or a character fell back to another font.
-  // Chrome writes font dictionaries uncompressed, so the marker is plain text.
+  // Chromium writes font dictionaries uncompressed, so the marker is plain text.
   if (pdf.includes("/Type3")) {
     throw new Error(
       "The CV's PDF has a font embedded as Type 3: the print page's static fonts didn't load, or a character fell back to another font.",
@@ -81,12 +81,11 @@ try {
   });
   const server = await preview({ outDir, logLevel: "warn" });
   try {
-    // Chrome writes its user agent into the PDF as the Creator: given one at
-    // launch, the field names the program rather than the machine. A page's
-    // own user agent doesn't reach the PDF.
+    // Chromium writes its user agent into the PDF as the Creator: given one
+    // at launch, the field names the program rather than the machine. A
+    // page's own user agent doesn't reach the PDF.
     const browser = await chromium.launch({
-      channel: "chrome",
-      args: ["--user-agent=Google Chrome"],
+      args: ["--user-agent=Chromium"],
     });
     try {
       const page = await browser.newPage();

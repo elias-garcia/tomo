@@ -242,7 +242,7 @@ const failures: string[] = [];
 const skipped = new Set<string>();
 const server = await preview({ logLevel: "warn" });
 const origin = `http://localhost:${String(server.port)}`;
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch();
 
 async function checkVariant(
   path: string,
