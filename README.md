@@ -133,7 +133,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 ## Deploying
 
-GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so moving to a newer Node is a deliberate change to that file.
+GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version` and to `engines.node` in `package.json` together.
 
 To deploy to Vercel:
 
