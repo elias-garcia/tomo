@@ -76,4 +76,4 @@ For anything the canvas doesn't show yet:
 - Conventional commits, one logical change per commit.
 - New dependencies only when the task needs them. Always install the latest version.
 - No secrets in the repo, and no third-party scripts without a clear reason.
-- Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys stay off.
+- Vercel only hosts what GitHub Actions builds: its own builds can't run Chromium, so its Git deploys stay off.

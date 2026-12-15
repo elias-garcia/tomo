@@ -76,7 +76,7 @@ jobs:
             exit 1
           fi
 
-  # Vercel only hosts what this job uploads: its own builds can't run Chrome,
+  # Vercel only hosts what this job uploads: its own builds can't run Chromium,
   # which prints the CV (vercel.json turns them off).
   deploy:
     needs: [checks, prepare-deploy]
