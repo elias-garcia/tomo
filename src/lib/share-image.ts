@@ -116,7 +116,7 @@ async function lineCount(
   text: string,
   fontSize: number,
   width: number,
-  fontData: Fonts,
+  satoriFonts: Fonts,
 ): Promise<number> {
   const svg = await satori(
     element(
@@ -129,7 +129,7 @@ async function lineCount(
       },
       text,
     ),
-    { width, fonts: fontData },
+    { width, fonts: satoriFonts },
   );
   const height = Number(/height="([\d.]+)"/.exec(svg)?.[1]);
   if (!Number.isFinite(height) || height <= 0) {
@@ -146,10 +146,10 @@ async function fewestLines(
   fontSize: number,
   width: (lines: number) => number,
   maxLines: number,
-  fontData: Fonts,
+  satoriFonts: Fonts,
 ): Promise<{ lines: number; fits: boolean }> {
   for (let lines = 1; lines <= maxLines; lines += 1) {
-    const taken = await lineCount(text, fontSize, width(lines), fontData);
+    const taken = await lineCount(text, fontSize, width(lines), satoriFonts);
     if (taken <= lines) {
       return { lines: taken, fits: true };
     }
@@ -164,14 +164,14 @@ async function fitHeading(
   size: PerSize,
   width: (fontSize: number, lines: number) => number,
   lines: PerSize,
-  fontData: Fonts,
+  satoriFonts: Fonts,
 ): Promise<{ fontSize: number; lines: number }> {
   const regular = await fewestLines(
     text,
     size.regular,
     (count) => width(size.regular, count),
     lines.regular,
-    fontData,
+    satoriFonts,
   );
   if (regular.fits) {
     return { fontSize: size.regular, lines: regular.lines };
@@ -181,7 +181,7 @@ async function fitHeading(
     size.long,
     (count) => width(size.long, count),
     lines.long,
-    fontData,
+    satoriFonts,
   );
   return { fontSize: size.long, lines: long.lines };
 }
@@ -189,9 +189,12 @@ async function fitHeading(
 type Colour = Awaited<ReturnType<typeof readTokenColours>>;
 
 async function render(
-  content: (fontData: Fonts, colour: Colour) => Promise<SatoriElement>,
+  content: (satoriFonts: Fonts, colour: Colour) => Promise<SatoriElement>,
 ): Promise<Buffer> {
-  const [colour, fontData] = await Promise.all([readTokenColours(), fonts()]);
+  const [colour, satoriFonts] = await Promise.all([
+    readTokenColours(),
+    fonts(),
+  ]);
   const frame = element(
     "div",
     {
@@ -207,9 +210,9 @@ async function render(
       color: colour("dark", "text"),
       fontFamily: settings.font,
     },
-    await content(fontData, colour),
+    await content(satoriFonts, colour),
   );
-  const svg = await satori(frame, { ...shareImageSize, fonts: fontData });
+  const svg = await satori(frame, { ...shareImageSize, fonts: satoriFonts });
   // Opaque, so the picture carries no alpha channel it doesn't use.
   return sharp(Buffer.from(svg))
     .flatten({ background: colour("dark", "bg") })
@@ -233,14 +236,14 @@ export async function renderSiteImage(options: {
         site.nameToRole +
         site.secondary * secondaryLineHeight,
     );
-  return render(async (fontData, colour) => {
+  return render(async (satoriFonts, colour) => {
     const name = await fitHeading(
       options.name,
       site.heading,
       (fontSize, lines) =>
         contentWidth - site.photoGap - photoBeside(fontSize, lines),
       { regular: 1, long: 2 },
-      fontData,
+      satoriFonts,
     );
     const photo = photoBeside(name.fontSize, name.lines);
     return element(
@@ -286,13 +289,13 @@ export async function renderPostImage(options: {
   title: string;
   description: string;
 }): Promise<Buffer> {
-  return render(async (fontData, colour) => {
+  return render(async (satoriFonts, colour) => {
     const title = await fitHeading(
       options.title,
       post.heading,
       () => contentWidth,
       { regular: 2, long: 3 },
-      fontData,
+      satoriFonts,
     );
     return element(
       "div",
