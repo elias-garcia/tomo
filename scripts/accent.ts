@@ -1,22 +1,24 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { accents, accentValues, type AccentValue } from "../src/lib/accent.ts";
-import { colourIn, themeBlocks, tokensPath } from "../src/lib/tokens.ts";
+import {
+  accentPath,
+  colourIn,
+  themeBlocks,
+  tokensPath,
+} from "../src/lib/tokens.ts";
 import { site } from "../src/site.config.ts";
 
-// Writes the accent palette's values (site.config.ts) into tokens.css, in the
-// light and the dark block. Runs before every build, so the file can't keep an
-// accent the setting no longer names.
+// Writes the accent palette's values (site.config.ts) to accent.css, which
+// tokens.css imports. Runs before `npm run dev` and every build, so the file
+// can't keep an accent the setting no longer names.
 
-// Each token's line is `--token: #hex; /* palette-step…`: the value and the
-// palette and step in its comment change, the rest of the comment stays.
-function write(block: string, values: AccentValue[]): string {
-  return values.reduce((text, { token, step, hex }) => {
-    const line = new RegExp(`(--${token}: )#[0-9a-f]{6}(; /\\* )[a-z]+-\\d+`);
-    if (!line.test(text)) {
-      throw new Error(`No --${token} line to write in ${tokensPath}.`);
-    }
-    return text.replace(line, `$1${hex}$2${site.accent}-${step}`);
-  }, block);
+function declarations(values: AccentValue[], indent: string): string {
+  return values
+    .map(
+      ({ token, step, hex }) =>
+        `${indent}--${token}: ${hex}; /* ${site.accent}-${step} */`,
+    )
+    .join("\n");
 }
 
 // The build runs this before type-checking, so a misspelt name stops here.
@@ -26,15 +28,31 @@ if (!accents.includes(site.accent)) {
   );
 }
 
-const tokens = await readFile(tokensPath, "utf8");
-const blocks = themeBlocks(tokens);
+const light = themeBlocks(await readFile(tokensPath, "utf8"), tokensPath).light;
 const values = accentValues(site.accent, {
-  bg: colourIn(blocks.light, "light", "bg"),
-  surface: colourIn(blocks.light, "light", "surface"),
+  bg: colourIn(light, "light", "bg", tokensPath),
+  surface: colourIn(light, "light", "surface", tokensPath),
 });
-const written =
-  write(blocks.light, values.light) + write(blocks.dark, values.dark);
-if (written !== tokens) {
-  await writeFile(tokensPath, written);
+
+// The selectors are tokens.css's own, so tokens.css's forced colours, which
+// come after this file, still win.
+const css = `/* Written by \`npm run generate:accent\` from the \`accent\` setting in
+   src/site.config.ts: change the setting, never this file. */
+
+:root {
+${declarations(values.light, "  ")}
 }
-console.log(`Wrote the ${site.accent} accent into ${tokensPath}.`);
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-palette="light"])) {
+${declarations(values.dark, "    ")}
+  }
+}
+`;
+
+// Left alone when nothing changed, so a running dev server doesn't reload.
+const current = await readFile(accentPath, "utf8").catch(() => undefined);
+if (current !== css) {
+  await writeFile(accentPath, css);
+}
+console.log(`Wrote the ${site.accent} accent into ${accentPath}.`);
