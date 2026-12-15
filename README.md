@@ -131,6 +131,13 @@ In `src/site.config.ts`:
 
 ## Deploying
 
-GitHub Actions runs every check on each pull request and on `main`, then deploys to Vercel: a preview for a pull request, production for `main`. Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
+GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes.
 
-Every pull request from a branch in this repository, once it's out of draft, also gets a review from Claude (`.github/workflows/review.yml`): its findings come as inline comments, or as one summary comment when there are none, and it follows `REVIEW.md`. It never approves, requests changes, pushes or merges. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`, so it runs on that Claude subscription.
+To deploy to Vercel:
+
+1. Create a Vercel project and link it with `npx vercel link`, which writes its IDs to `.vercel/project.json`.
+2. Add three repository secrets in GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, a token made in Vercel's account settings; `VERCEL_ORG_ID`, the `orgId` from `.vercel/project.json`; and `VERCEL_PROJECT_ID`, its `projectId`. They must be repository secrets, not environment secrets. With none of them, every run skips the deploy and says so in a notice on its summary; with only some, the run fails and names the missing ones.
+
+From then on the workflow deploys on every push to `main` (production) and on each pull request from a branch in this repository (a preview; Dependabot's pull requests can't read these secrets, so they get none). Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
+
+Every pull request from a branch in this repository, once it's out of draft, also gets a review from Claude (`.github/workflows/review.yml`): its findings come as inline comments, or as one summary comment when there are none, and it follows `REVIEW.md`. It never approves, requests changes, pushes or merges. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`, so it runs on that Claude subscription. Without it, as in a fresh fork and on Dependabot's pull requests, the review is skipped.

@@ -5,9 +5,22 @@ on:
     types: [opened, synchronize, ready_for_review, reopened]
 
 jobs:
-  review:
+  claude:
     # Pull requests from forks can't read the secrets.
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      CONFIGURED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    outputs:
+      configured: ${{ env.CONFIGURED }}
+    steps:
+      - if: env.CONFIGURED != 'true'
+        run: echo "::notice::No review by Claude. It needs the CLAUDE_CODE_OAUTH_TOKEN repository secret, and this run can't read it."
+
+  review:
+    needs: claude
+    if: needs.claude.outputs.configured == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
