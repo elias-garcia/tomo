@@ -116,7 +116,7 @@ jobs:
                 else
                   ([$issue.timelineItems.nodes[] | select(.label.name == "triage") | .createdAt] | max) as $approved
                   | if $approved == null or any($issue.labels.nodes[]; .name == "triage") then
-                      {number: $issue.number, reason: "issue #\($issue.number) was opened by someone else and hasn't left triage"}
+                      {number: $issue.number, reason: "issue #\($issue.number) was opened by someone else and has not left triage"}
                     elif any($issue.userContentEdits.nodes[]; .editedAt > $approved and .editor.login != $owner)
                       or any($issue.timelineItems.nodes[]; .__typename == "RenamedTitleEvent" and .createdAt > $approved and .actor.login != $owner) then
                       {number: $issue.number, reason: "issue #\($issue.number) was edited by someone else after triage"}
