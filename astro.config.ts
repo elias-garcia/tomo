@@ -17,6 +17,13 @@ import { accentMinimal } from "./src/lib/shiki-theme.ts";
 import { siteAddress } from "./src/lib/site-address.ts";
 import { site } from "./src/site.config.ts";
 
+// The site's font, which both families below draw from.
+const siteFont = {
+  provider: fontProviders.google(),
+  name: site.font,
+  fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
+};
+
 export default defineConfig({
   site: siteAddress(site.url),
   trailingSlash: "never",
@@ -108,8 +115,7 @@ export default defineConfig({
   ],
   fonts: [
     {
-      provider: fontProviders.google(),
-      name: site.font,
+      ...siteFont,
       cssVariable: "--font-sans",
       // Each weight, not a range: Google gives a family without a variable
       // font only the range's ends. A variable font's weights share its file.
@@ -122,7 +128,6 @@ export default defineConfig({
       // the italic and the extended Latin only for a page that uses them
       // (their unicode-range).
       styles: ["normal", "italic"],
-      fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // `fallback`, not `swap`: a cached font (moving between pages) draws
       // without the fallback's shift, and a first visit still gets it.
       display: "fallback",
@@ -132,13 +137,11 @@ export default defineConfig({
       // print page and the share images: Chrome embeds a variable font in a
       // PDF as Type 3, which some parsers read badly, and Satori reads no
       // woff2. Google sends each weight whole, every subset in one file.
-      provider: fontProviders.google(),
-      name: site.font,
+      ...siteFont,
       cssVariable: "--font-static",
       weights: [400, 500, 600],
       styles: ["normal"],
       formats: ["ttf"],
-      fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // No size-matched local fallback (Arial) first: a character the font
       // lacks falls to the system font, and where Chrome embeds that one as
       // Type 3 (a variable font, like macOS's), the CV's print check fails. A
