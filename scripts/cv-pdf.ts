@@ -28,8 +28,7 @@ function compact(text: string): string {
 
 // The PDF must read back as the page's whole text, in order: a parser reads
 // a glyph without a character code of its own (one of the font's alternates)
-// as nothing, which drops digits, dots and dashes. Returns the page count and
-// what fails the checks.
+// as nothing, which drops digits, dots and dashes.
 async function checkPdf(pdf: Buffer, pageText: string) {
   const problems: string[] = [];
   // The static fonts embed as TrueType. A Type 3 font, which some parsers read
@@ -118,18 +117,22 @@ try {
         pdf,
         await page.locator("main").innerText(),
       );
-      if (problems.length > 0 && !options.dev) {
+      if (options.dev) {
+        for (const problem of problems) {
+          console.warn(`Warning: ${problem}`);
+        }
+      } else if (problems.length > 0) {
         throw new Error(problems.join("\n"));
-      }
-      for (const problem of problems) {
-        console.warn(`Warning: ${problem}`);
       }
       // public/ holds only cv.pdf, which git doesn't keep, so a fresh clone
       // has no public/ to write into.
       await mkdir(new URL(".", output), { recursive: true });
       await writeFile(output, pdf);
+      const summary = `${String(pages)} pages, ${String(pdf.length)} bytes`;
       console.log(
-        `Printed the CV: ${String(pages)} pages, ${String(pdf.length)} bytes.`,
+        problems.length > 0
+          ? `Printed the CV, with the warnings above, which fail \`npm run build\`: ${summary}.`
+          : `Printed the CV: ${summary}.`,
       );
     } finally {
       await release("close the browser", browser.close());

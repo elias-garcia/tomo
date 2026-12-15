@@ -35,7 +35,7 @@ npm run dev
 | `npm run build`                  | Fetches link previews, writes the accent and type-checks, prints the CV and builds `dist/`                 |
 | `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every build and dev start |
 | `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes                     |
-| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages                                             |
+| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages or doesn't read back                        |
 | `npm run format`                 | Formats with Prettier                                                                                      |
 | `npm run lint`                   | Lints with ESLint                                                                                          |
 | `npm test`                       | Runs the unit tests                                                                                        |
@@ -136,7 +136,7 @@ Set `font` in `src/site.config.ts` to the name of a [Google Fonts](https://fonts
 
 - The family needs weights 400, 500 and 600, and an italic for the pages. Astro warns about any it doesn't have, and the build stops without a 400 or a 600, which the share images use.
 - The CV and the share images use its static files, one per weight; the pages use the variable font where the family has one.
-- A font with fewer characters than Inter may leave some names in a fallback font, on the pages and in the CV. The CV's print fails only where that fallback is embedded in a format parsers read badly (Type 3), as macOS's system font is; on most Linux machines, CI's included, it isn't, and the print passes.
+- A font with fewer characters than Inter may leave some names in a fallback font, on the pages and in the CV. The CV's print fails (in `npm run dev`, it warns) only where that fallback is embedded in a format parsers read badly (Type 3), as macOS's system font is; on most Linux machines, CI's included, it isn't, and the print passes.
 
 ## Site settings
 
