@@ -124,9 +124,9 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 
 ## Site settings
 
-All of them are in `src/site.config.ts`; `astro.config.ts` holds none:
+The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never needs editing:
 
-- `url`: the site's address, an `https://` address with no path, like `"https://example.com"`. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, from the canonical addresses, share images, sitemap, `robots.txt` and RSS feed to the structured data, the posts' Markdown copies, `security.txt` and the CV's website line.
+- `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon and the app icons in it. Run `npm run generate:accent` to see a change in `npm run dev`.
 
