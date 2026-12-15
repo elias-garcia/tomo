@@ -7,20 +7,30 @@ import { chromium } from "playwright";
 // browser installed on the machine. The CLI runs in this Node, not through
 // `node_modules/.bin`, so the script works outside `npm run` and on Windows.
 const packageAddress = import.meta.resolve("@lhci/cli/package.json");
-const { bin }: { bin: { lhci: string } } = JSON.parse(
+const manifest: unknown = JSON.parse(
   readFileSync(new URL(packageAddress), "utf8"),
 );
-const lighthouseCli = fileURLToPath(new URL(bin.lhci, packageAddress));
+if (
+  typeof manifest !== "object" ||
+  manifest === null ||
+  !("bin" in manifest) ||
+  typeof manifest.bin !== "object" ||
+  manifest.bin === null ||
+  !("lhci" in manifest.bin) ||
+  typeof manifest.bin.lhci !== "string"
+) {
+  throw new Error("@lhci/cli's package.json names no lhci command in bin.");
+}
+const lighthouseCli = fileURLToPath(new URL(manifest.bin.lhci, packageAddress));
 const { status, error } = spawnSync(
   process.execPath,
   [
     lighthouseCli,
     "autorun",
-    // Without its sandbox on Linux, as Playwright launches it: on Ubuntu 23.10
-    // and later, AppArmor stops an unpacked Chromium's sandbox from starting.
-    ...(process.platform === "linux"
-      ? ["--collect.settings.chromeFlags=--no-sandbox"]
-      : []),
+    // Without its sandbox, as Playwright launches it on every platform: on
+    // Ubuntu 23.10 and later, AppArmor stops an unpacked Chromium's sandbox
+    // from starting.
+    "--collect.settings.chromeFlags=--no-sandbox",
   ],
   // CHROME_PATH, not --collect.chromePath: autorun's healthcheck, which runs
   // first, only reads the variable.
