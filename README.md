@@ -87,7 +87,7 @@ title: Talk title
 subtitle: Event, city # the grey line under the title
 link: https://example.com/talk # optional
 images: # optional: 1 to 3 photos, or one link card (attachment), never both
-  - src: ../../assets/photo.jpg
+  - src: ../../../assets/photo.jpg # relative to this file: ../../assets/ from work/ or projects/
     alt: What the photo shows
 ---
 
