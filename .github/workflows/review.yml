@@ -1,0 +1,184 @@
+name: Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+# A newer push makes the review of an older commit pointless.
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Pull requests from forks can't read the secrets.
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Bash with pipefail: a failed API call in a pipe fails its step.
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_REPO: ${{ github.repository }}
+      PULL_REQUEST: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # A push after the event starts a newer run, which reviews that commit.
+      - id: head-before
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GH_REPO/pulls/$PULL_REQUEST" --jq .head.sha)
+          echo "current=$([ "$current" = "$HEAD_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # A stale Request changes would block the pull request after its
+      # findings are fixed. Comment verdicts each show their commit, so they
+      # stay.
+      - if: steps.head-before.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/pulls/$PULL_REQUEST/reviews" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "CHANGES_REQUESTED") | .id' |
+            while read -r review; do
+              gh api --method PUT "repos/$GH_REPO/pulls/$PULL_REQUEST/reviews/$review/dismissals" \
+                -f event=DISMISS -f message="Superseded by the review of $HEAD_SHA."
+            done
+
+      - if: steps.head-before.outputs.current == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The code-review skill reads REVIEW.md from the default branch, which it
+      # finds through origin/HEAD.
+      - if: steps.head-before.outputs.current == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: git remote set-head origin "$DEFAULT_BRANCH"
+
+      # The issue the pull request closes is its requirements only if nobody
+      # but the owner could have written them: the owner opened it, or nobody
+      # else edited its title or text after its triage label was last removed,
+      # and it isn't back in triage.
+      - id: issue
+        if: steps.head-before.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+        run: |
+          gh api graphql \
+            -F owner="$OWNER" -F name="$NAME" -F number="$PULL_REQUEST" \
+            -f query='
+              query($owner: String!, $name: String!, $number: Int!) {
+                repository(owner: $owner, name: $name) {
+                  pullRequest(number: $number) {
+                    closingIssuesReferences(first: 1) {
+                      nodes {
+                        number
+                        author { login }
+                        labels(first: 100) { nodes { name } }
+                        timelineItems(itemTypes: [UNLABELED_EVENT, RENAMED_TITLE_EVENT], last: 100) {
+                          nodes {
+                            ... on UnlabeledEvent { createdAt label { name } }
+                            ... on RenamedTitleEvent { createdAt actor { login } }
+                          }
+                        }
+                        userContentEdits(first: 100) {
+                          nodes { editedAt editor { login } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }' |
+            jq -r --arg owner "$OWNER" '
+              .data.repository.pullRequest.closingIssuesReferences.nodes[0] as $issue
+              | if $issue == null then
+                  {number: "", reason: "the pull request closes no issue"}
+                elif $issue.author.login == $owner then
+                  {number: $issue.number, reason: ""}
+                else
+                  ([$issue.timelineItems.nodes[] | select(.label.name == "triage") | .createdAt] | max) as $approved
+                  | if $approved == null or any($issue.labels.nodes[]; .name == "triage") then
+                      {number: $issue.number, reason: "issue #\($issue.number) was opened by someone else and is in triage"}
+                    elif any($issue.userContentEdits.nodes[]; .editedAt > $approved and .editor.login != $owner)
+                      or any($issue.timelineItems.nodes[]; .actor != null and .createdAt > $approved and .actor.login != $owner) then
+                      {number: $issue.number, reason: "issue #\($issue.number) was edited by someone else after triage"}
+                    else
+                      {number: $issue.number, reason: ""}
+                    end
+                end
+              | "number=\(.number)", "reason=\(.reason)"' >> "$GITHUB_OUTPUT"
+
+      - id: claude
+        if: steps.head-before.outputs.current == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Comments and reviews come from one identity, so the run can find
+          # its own earlier ones, and Claude's token can't push.
+          github_token: ${{ github.token }}
+          classify_inline_comments: false
+          prompt: |
+            You review pull request #${{ env.PULL_REQUEST }} in ${{ github.repository }}, at commit ${{ env.HEAD_SHA }}, which is checked out.
+
+            ${{ steps.issue.outputs.number != '' && steps.issue.outputs.reason == '' && format('Its requirements are issue #{0}: read it with `gh issue view {0}` before reviewing. A choice the issue asks for explicitly is intended: if you think it is wrong, report it as a Nit starting "Question for the owner", never as Important. The exception is security: a finding about secrets, workflow permissions, scripts that run, or the Content-Security-Policy stays Important even when the issue asks for that change. Code that does not do what the issue asks is a finding.', steps.issue.outputs.number) || 'Review it against CLAUDE.md alone: no issue counts as its requirements.' }}
+
+            1. Run `/code-review high ${{ env.PULL_REQUEST }}`. Its Important findings are the must-fix ones.
+            2. Read the inline comments already on the pull request with `gh api --paginate repos/${{ github.repository }}/pulls/${{ env.PULL_REQUEST }}/comments`.
+            3. Post each finding as an inline comment on its line of the diff with `mcp__github_inline_comment__create_inline_comment`, with `confirmed: true`, unless the same finding is already posted on that line. Such a finding still counts.
+            4. Return the structured output: the number of must-fix findings, counting the ones already posted, and each finding that can't be placed on a line of the diff, in Markdown.
+
+            Never submit a review, approve, push or merge: a later step submits the review from your output.
+          claude_args: |
+            --model claude-opus-5-5
+            --effort high
+            --allowedTools "Skill,Agent,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ env.PULL_REQUEST }}/comments),mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Edit,Write,NotebookEdit"
+            --json-schema '{"type":"object","properties":{"must_fix":{"type":"integer","minimum":0},"unplaced_findings":{"type":"array","items":{"type":"string"}}},"required":["must_fix","unplaced_findings"],"additionalProperties":false}'
+
+      - id: head-after
+        if: steps.head-before.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GH_REPO/pulls/$PULL_REQUEST" --jq .head.sha)
+          echo "current=$([ "$current" = "$HEAD_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # Never approves: the owner's merge is the approval.
+      - if: steps.head-after.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICT: ${{ steps.claude.outputs.structured_output }}
+          NO_ISSUE_REASON: ${{ steps.issue.outputs.reason }}
+        run: |
+          test -n "$VERDICT" || { echo "The review returned no verdict."; exit 1; }
+          must_fix=$(jq -r .must_fix <<< "$VERDICT")
+          if [ "$must_fix" -gt 0 ]; then
+            event=REQUEST_CHANGES
+            body="**Request changes**: $must_fix must-fix $([ "$must_fix" -eq 1 ] && echo finding || echo findings)."
+          else
+            event=COMMENT
+            body="No must-fix findings."
+          fi
+          if [ -n "$NO_ISSUE_REASON" ]; then
+            body+=$'\n\n'"Reviewed against CLAUDE.md alone: $NO_ISSUE_REASON."
+          fi
+          unplaced=$(jq -r '.unplaced_findings[] | "- " + gsub("\n"; "\n  ")' <<< "$VERDICT")
+          if [ -n "$unplaced" ]; then
+            body+=$'\n\n'"Findings outside the diff:"$'\n\n'"$unplaced"
+          fi
+          gh api --method POST "repos/$GH_REPO/pulls/$PULL_REQUEST/reviews" \
+            -f commit_id="$HEAD_SHA" -f event="$event" -f body="$body"
