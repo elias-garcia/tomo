@@ -97,10 +97,15 @@ export function localeFormat(locale: string) {
       return monthYear.format(date);
     },
 
+    // "12 KB": the Latin "kB" in capitals, as the design writes it; other
+    // languages keep their own unit ("12 ko" in French).
     formatFileSize(bytes: number): string {
       return kilobytes
-        .format(Math.max(1, Math.round(bytes / 1000)))
-        .toUpperCase();
+        .formatToParts(Math.max(1, Math.round(bytes / 1000)))
+        .map(({ type, value }) =>
+          type === "unit" && value === "kB" ? "KB" : value,
+        )
+        .join("");
     },
 
     formatEntryDate,

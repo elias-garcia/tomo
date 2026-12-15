@@ -92,6 +92,11 @@ test("localeFormat writes numbers and counts in the locale's digits", () => {
   assert.equal(egyptian.formatNumber(12), "١٢");
 });
 
+test("formatFileSize capitalizes only the Latin kB", () => {
+  assert.equal(localeFormat("en-US").formatFileSize(12_400), "12 KB");
+  assert.match(localeFormat("fr").formatFileSize(12_400), /^12\sko$/);
+});
+
 test("openGraphLocale writes language_TERRITORY", () => {
   assert.equal(openGraphLocale("en-US"), "en_US");
   assert.equal(openGraphLocale("pt-BR"), "pt_BR");
