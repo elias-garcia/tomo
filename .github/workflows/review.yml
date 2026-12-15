@@ -95,7 +95,7 @@ jobs:
           NAME: ${{ github.event.repository.name }}
         run: |
           gh api graphql \
-            -F owner="$OWNER" -F name="$NAME" -F number="$PULL_REQUEST" \
+            -f owner="$OWNER" -f name="$NAME" -F number="$PULL_REQUEST" \
             -f query='
               query($owner: String!, $name: String!, $number: Int!) {
                 repository(owner: $owner, name: $name) {
