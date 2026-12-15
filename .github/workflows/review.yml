@@ -71,6 +71,24 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: git remote set-head origin "$DEFAULT_BRANCH"
 
+      # Anyone can open an issue and edit its text, so only the owner's issue
+      # holds the requirements, and the session may read no other.
+      - id: issue
+        name: Find the owner's issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          number=$(gh pr view "$PULL_REQUEST" --repo "$REPOSITORY" --json closingIssuesReferences \
+            --jq '[.closingIssuesReferences[] | select("\(.repository.owner.login)/\(.repository.name)" == $ENV.REPOSITORY)][0].number // empty')
+          if [ -z "$number" ]; then
+            echo "The pull request closes no issue in $REPOSITORY."
+          elif [ "$(gh issue view "$number" --repo "$REPOSITORY" --json author --jq .author.login)" = "$OWNER" ]; then
+            echo "number=$number" >> "$GITHUB_OUTPUT"
+          else
+            echo "Issue #$number wasn't opened by $OWNER."
+          fi
+
       # Claude only reviews and gives its verdict; the next step submits it,
       # so a review that fails or doesn't finish submits nothing.
       - id: review
@@ -84,7 +102,7 @@ jobs:
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} at its latest commit, ${{ github.event.pull_request.head.sha }}.
 
-            First, find the issue the pull request's description closes ("Closes #N") and check who opened it with `gh issue view N --json author`, without reading its text. Only if its author is ${{ github.repository_owner }}, read it with `gh issue view N --json title,body`: it holds the pull request's requirements. Otherwise, review without it and don't read it. Code that doesn't do what the issue asks is a finding. A choice the issue asks for explicitly is intended: if you think it's wrong, say so as a Nit starting "Question for the owner", never as Important. The exception is security: a finding about secrets, workflow permissions, scripts that run, or the Content-Security-Policy stays Important even when the issue asks for that change.
+            ${{ steps.issue.outputs.number && format('First, read issue #{0}, which the pull request closes, with exactly `gh issue view {0} --json title,body`: it holds the pull request''s requirements. Code that doesn''t do what the issue asks is a finding. A choice the issue asks for explicitly is intended: if you think it''s wrong, say so as a Nit starting "Question for the owner", never as Important. The exception is security: a finding about secrets, workflow permissions, scripts that run, or the Content-Security-Policy stays Important even when the issue asks for that change.', steps.issue.outputs.number) || 'The pull request closes no issue opened by the repository''s owner: review it without one.' }}
 
             Run the code-review skill with the arguments `high --comment ${{ github.event.pull_request.number }}`, so each finding is posted as an inline comment. Pass `commit_id` ${{ github.event.pull_request.head.sha }} with every inline comment, so it stays on the commit you reviewed even if a newer one is pushed meanwhile. Review the whole pull request again, even where this workflow commented before. Before posting, list the inline comments already on the pull request with exactly `gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments --jq '.[] | {user: .user.login, path, line, body}'`. Don't post a finding that already has a comment from `github-actions[bot]` about the same problem on the same file and line with the same label (a comment whose `line` is null is outdated and doesn't count); post the others, including one whose earlier comment has a different label.
 
@@ -94,13 +112,38 @@ jobs:
             - `completed`: true only if a review, the skill's or yours, ran to the end and every finding was posted, already had a comment, or is in `unplaced`.
             - `must_fix`: the number of findings labelled Important, posted now, already commented or in `unplaced`.
             - `unplaced`: each finding that can't be placed on a line of the diff, with its label, in Markdown; empty if there are none.
-          # The `gh api` rule has no `:*`, so it allows that exact read and
-          # nothing that adds a method or fields to it. Its `--jq` keeps each
-          # comment small; the full listing is too big to read inline.
+          # A permission mode the settings choose replaces the action's default,
+          # auto mode, which can run what no rule allows; dontAsk denies it.
+          # The rules are a JSON list because the action splits --allowedTools
+          # at every comma, the `gh api` rule's included. That rule allows that
+          # exact read; its `--jq` keeps each comment small, since the full
+          # listing is too big to read inline. Comments and reviews on the pull
+          # request are other people's text, so its reads leave them out.
+          settings: |
+            {
+              "permissions": {
+                "defaultMode": "dontAsk",
+                "allow": [
+                  "Bash(gh pr diff ${{ github.event.pull_request.number }})",
+                  "Bash(gh pr diff ${{ github.event.pull_request.number }} *)",
+                  "Bash(gh pr view ${{ github.event.pull_request.number }} --json *)",
+                  "Bash(git diff *)",
+                  "Bash(git log *)",
+                  "Bash(git show *)",
+                  "Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments --jq '.[] | {user: .user.login, path, line, body}')"${{ steps.issue.outputs.number && format(', "Bash(gh issue view {0} --json title,body)"', steps.issue.outputs.number) || '' }}
+                ],
+                "deny": [
+                  "Bash(gh pr view *comments*)",
+                  "Bash(gh pr view *eviews*)",
+                  "Bash(gh pr view * -c*)"
+                ]
+              }
+            }
+          # The action starts the inline comment server only when this lists it.
           claude_args: |
             --model claude-opus-5-5
             --effort high
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments --jq '.[] | {user: .user.login, path, line, body}')"
+            --allowedTools mcp__github_inline_comment__create_inline_comment
             --json-schema '{"type":"object","properties":{"completed":{"type":"boolean"},"must_fix":{"type":"integer","minimum":0},"unplaced":{"type":"string"}},"required":["completed","must_fix","unplaced"],"additionalProperties":false}'
 
       - name: Submit the review
