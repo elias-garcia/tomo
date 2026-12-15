@@ -3,6 +3,7 @@ import { accents, accentValues, type AccentValue } from "../src/lib/accent.ts";
 import {
   accentPath,
   colourIn,
+  darkStart,
   themeBlocks,
   tokensPath,
 } from "../src/lib/tokens.ts";
@@ -43,7 +44,7 @@ const css = `/* Written by \`npm run generate:accent\` from the \`accent\` setti
 ${declarations(values.light, "  ")}
 }
 
-@media (prefers-color-scheme: dark) {
+${darkStart} {
   :root:where(:not([data-palette="light"])) {
 ${declarations(values.dark, "    ")}
   }
