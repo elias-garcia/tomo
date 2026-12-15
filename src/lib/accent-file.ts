@@ -57,7 +57,6 @@ async function readIfPresent(path: string): Promise<string | undefined> {
   });
 }
 
-// Left alone when nothing changed, so a running dev server doesn't reload.
 export async function writeIfChanged(
   path: string,
   content: string,
@@ -87,6 +86,7 @@ export async function writeAccentFile(): Promise<boolean> {
       surface: colourIn(light, "light", "surface", tokensPath),
     }),
   );
+  // Left alone when nothing changed, so a running dev server doesn't reload.
   return writeIfChanged(accentPath, css);
 }
 

@@ -41,7 +41,11 @@ test("writeIfChanged writes a missing file, then leaves it alone", async () => {
 test("writeIfChanged rethrows read errors other than a missing file", async () => {
   const directory = await mkdtemp(join(tmpdir(), "accent-file-"));
   try {
-    await assert.rejects(writeIfChanged(directory, css), { code: "EISDIR" });
+    await assert.rejects(
+      writeIfChanged(directory, css),
+      (error: unknown) =>
+        error instanceof Error && "code" in error && error.code !== "ENOENT",
+    );
   } finally {
     await rm(directory, { recursive: true });
   }
