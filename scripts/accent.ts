@@ -51,7 +51,12 @@ ${declarations(values.dark, "    ")}
 `;
 
 // Left alone when nothing changed, so a running dev server doesn't reload.
-const current = await readFile(accentPath, "utf8").catch(() => undefined);
+const current = await readFile(accentPath, "utf8").catch((error: unknown) => {
+  if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+    return undefined;
+  }
+  throw error;
+});
 if (current !== css) {
   await writeFile(accentPath, css);
 }
