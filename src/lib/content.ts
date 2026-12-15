@@ -49,13 +49,18 @@ export async function getProjects() {
   return projects.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
 
-// The sections after Writing that have entries.
+// The sections after Writing that have entries, with their descriptions.
 export async function getSectionsAfterWriting() {
   const [sections, entries] = await Promise.all([
     getCollection("sections"),
     getCollection("sectionEntries"),
   ]);
-  return groupSections(sections, entries);
+  return Promise.all(
+    groupSections(sections, entries).map(async ({ title, entries }) => ({
+      title,
+      entries: await withDescriptions(entries),
+    })),
+  );
 }
 
 export async function withDescriptions<

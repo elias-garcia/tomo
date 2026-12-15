@@ -100,12 +100,7 @@ export async function getCv(site: URL) {
     getWork().then(onCv).then(withDescriptions),
     getProjects().then(onCv).then(withDescriptions),
     getSectionsAfterWriting().then((sections) =>
-      Promise.all(
-        sections.map(async ({ title, entries }) => ({
-          title,
-          entries: await withDescriptions(onCv(entries)),
-        })),
-      ),
+      sections.map(({ title, entries }) => ({ title, entries: onCv(entries) })),
     ),
   ]);
   const isEmail = (href: string) => href.startsWith("mailto:");
