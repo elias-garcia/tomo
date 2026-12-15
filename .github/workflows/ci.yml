@@ -17,9 +17,6 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    # A job's `if` can't read secrets, so the deploy job reads this instead.
-    outputs:
-      vercel-configured: ${{ secrets.VERCEL_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,16 +47,27 @@ jobs:
       - run: npm run check:a11y
       - run: npm run check:lighthouse
 
+  # A job's `if` can't read secrets, so the deploy job reads this output. It
+  # has a job of its own because naming a secret hands its value to the
+  # runner, and this one runs no code from the repository.
+  vercel:
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ secrets.VERCEL_TOKEN != '' }}
+    steps:
+      - run: "true"
+
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
   # which prints the CV (vercel.json turns them off). Its project and token are
   # repository secrets: VERCEL_ORG_ID, VERCEL_PROJECT_ID and VERCEL_TOKEN.
   # Without VERCEL_TOKEN, as in a fresh fork, the job is skipped.
   deploy:
-    needs: checks
+    needs: [checks, vercel]
     # Never for a fork's pull request, even where a repository sends it
-    # secrets: its build runs before the steps that hold the token.
+    # secrets: its install and build run untrusted code in the same job as the
+    # steps that hold the token.
     if: >-
-      needs.checks.outputs.vercel-configured == 'true' &&
+      needs.vercel.outputs.configured == 'true' &&
       (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     # Shows a "View deployment" button on the pull request. Pull requests
