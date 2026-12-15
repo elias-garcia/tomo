@@ -80,7 +80,8 @@ export function checkLogo(source: string): string {
 }
 
 // With a dark colour, it follows the visitor's colour scheme. A shape with
-// no fill of its own takes currentColor too. A <style> applies to the whole
+// no fill of its own takes currentColor too, unless the root sets one, like
+// an outline logo's fill="none". A <style> applies to the whole
 // SVG wherever it sits, so it goes before the root's closing tag.
 export function colouredLogo(
   logo: string,
@@ -91,7 +92,7 @@ export function colouredLogo(
     darkColour === undefined
       ? ""
       : `@media (prefers-color-scheme: dark){:root{color:${darkColour}}}`;
-  const style = `<style>:root{fill:currentColor;color:${colour}}${dark}</style>`;
+  const style = `<style>:root:not([fill]){fill:currentColor}:root{color:${colour}}${dark}</style>`;
   const end = logo.lastIndexOf("</svg>");
   return `${logo.slice(0, end)}${style}${logo.slice(end)}`;
 }

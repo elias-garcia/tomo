@@ -22,6 +22,11 @@ checkLogo(logoSource);
     flex: none;
     inline-size: auto;
     color: var(--accent);
+  }
+
+  /* A shape with no fill of its own takes the accent too, unless the root
+     sets one, like an outline logo's fill="none". */
+  .logo:not([fill]) {
     fill: currentColor;
   }
 

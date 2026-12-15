@@ -135,7 +135,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 The logo is `src/assets/logo.svg`: replace that file and the header, the footer, the favicon and the app icons all change with it.
 
-Draw it in one colour, `currentColor` (a shape with no `fill` takes it too), and make lighter parts with `opacity` rather than a lighter colour. The site paints it in the accent, and in the dark theme's accent where the page is dark. The mark is scaled to fit the icons, at any size and shape.
+Draw it in one colour, `currentColor` (a shape with no `fill` takes it too, unless the `<svg>` sets one, like an outline logo's `fill="none"`), and make lighter parts with `opacity` rather than a lighter colour. The site paints it in the accent, and in the dark theme's accent where the page is dark. The mark is scaled to fit the icons, at any size and shape.
 
 The build fails, saying why, if the SVG sets any other colour, has a `<style>` element (use attributes instead) or has an `id`: the page shows the logo twice, in the header and the footer, so remove ids and the clip paths, masks or gradients that use them.
 

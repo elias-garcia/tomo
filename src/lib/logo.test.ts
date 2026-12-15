@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import sharp from "sharp";
 import {
   checkLogo,
   colouredLogo,
@@ -60,10 +61,35 @@ test("checkLogo names the file and the fixed colour", () => {
 test("colouredLogo sets the colour, and the dark one in dark mode", () => {
   assert.equal(
     colouredLogo(`<svg><path/></svg>\n`, "#111111", "#eeeeee"),
-    `<svg><path/><style>:root{fill:currentColor;color:#111111}@media (prefers-color-scheme: dark){:root{color:#eeeeee}}</style></svg>\n`,
+    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}@media (prefers-color-scheme: dark){:root{color:#eeeeee}}</style></svg>\n`,
   );
   assert.equal(
     colouredLogo(`<svg><path/></svg>`, "#111111"),
-    `<svg><path/><style>:root{fill:currentColor;color:#111111}</style></svg>`,
+    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg>`,
   );
+});
+
+async function centreAlpha(svg: string): Promise<number | undefined> {
+  const { data, info } = await sharp(Buffer.from(svg))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const centre =
+    (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) *
+    info.channels;
+  return data[centre + 3];
+}
+
+test("colouredLogo fills a shape with no fill, but not inside an outline logo", async () => {
+  const square = `<rect x="10" y="10" width="80" height="80" stroke-width="4"/>`;
+  const filled = colouredLogo(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${square}</svg>`,
+    "#111111",
+  );
+  const outline = colouredLogo(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="currentColor">${square}</svg>`,
+    "#111111",
+  );
+  assert.equal(await centreAlpha(filled), 255);
+  assert.equal(await centreAlpha(outline), 0);
 });
