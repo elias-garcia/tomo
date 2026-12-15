@@ -43,9 +43,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
-            /code-review high --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+            /code-review medium --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
             Review this commit even if Claude already commented on the pull request.
           claude_args: |
             --model claude-opus-5-5
-            --effort high
+            --effort medium
             --allowedTools "mcp__github_inline_comment__create_inline_comment"
