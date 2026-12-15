@@ -20,7 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # package.json's engines lists the Node versions the site supports; CI
-      # builds on the one in .node-version.
+      # builds on the line in .node-version. That file is for CI and names only
+      # the line, so a version manager that reads it locally may pick a release
+      # below engines' minimum for that line.
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
