@@ -11,6 +11,7 @@ const colourProperties = [
   "stop-color",
   "flood-color",
   "lighting-color",
+  "solid-color",
 ];
 
 // `none` paints nothing and `inherit` takes the colour the site sets.
@@ -20,13 +21,21 @@ const property = `(?<![\\w-])(${colourProperties.join("|")})`;
 const attribute = new RegExp(`${property}\\s*=\\s*(["'])(.*?)\\2`, "gi");
 const declaration = new RegExp(`${property}\\s*:\\s*([^;"'}]+)`, "gi");
 
-// The tags alone: comments and text, like a <title> or <desc>, say nothing
-// about how the logo is drawn.
-function tags(source: string): string {
+function withoutComments(source: string): string {
   return source
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "")
-    .replace(/>[^<]*</g, "><");
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
+}
+
+// A tag ends at the first `>` outside quotes: an attribute's value may hold one.
+const tag = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+
+// The tags alone: comments and text, like a <desc>, say nothing about how
+// the logo is drawn.
+function tags(source: string): string {
+  return [...withoutComments(source).matchAll(tag)]
+    .map((match) => match[0])
+    .join("");
 }
 
 // Every colour the SVG sets other than currentColor, as attributes
@@ -57,8 +66,9 @@ export function fixedColours(source: string): string[] {
 // favicon.svg is served as a file of its own, which needs the SVG namespace,
 // and the page scales the logo to its height, which needs a viewBox. The page
 // inlines the logo twice, in the header and the footer, so an id would be
-// duplicated; and the Content-Security-Policy blocks a <style> element, a
-// <script> and event handlers there, though not a style attribute.
+// duplicated, a <style> element would style the whole page, a <title> would
+// show as a tooltip over a logo that's only decoration, and the
+// Content-Security-Policy blocks a <script> and event handlers.
 export function logoProblems(source: string): string[] {
   const markup = tags(source);
   const root = /<svg\b[^>]*>/i.exec(markup)?.[0];
@@ -81,10 +91,13 @@ export function logoProblems(source: string): string[] {
     ...(/<style[\s>]/i.test(markup)
       ? ["it has a <style> element; use attributes instead"]
       : []),
+    ...(/<title[\s>]/i.test(markup)
+      ? ["it has a <title>, which shows as a tooltip; remove it"]
+      : []),
     ...(/<script[\s>]/i.test(markup) || /(?<![\w:-])on\w+\s*=/i.test(markup)
       ? ["it has a script or an event handler; remove it"]
       : []),
-    ...(/(?<![\w:-])id\s*=/i.test(markup)
+    ...(/(?<![\w:-])(xml:)?id\s*=/i.test(markup)
       ? [
           "it has an id; remove ids, and the clip paths, masks or gradients that use them",
         ]
@@ -104,10 +117,11 @@ export function checkLogo(source: string): string {
 
 // With a dark colour, it follows the visitor's colour scheme. A shape with
 // no fill of its own takes currentColor too, unless the root sets one, like
-// an outline logo's fill="none". A <style> applies to the whole
-// SVG wherever it sits, so it goes before the root's closing tag.
+// an outline logo's fill="none". A <style> applies to the whole SVG
+// wherever it sits, so it goes before the root's closing tag, which a
+// comment can't then hide.
 export function colouredLogo(
-  logo: string,
+  source: string,
   colour: string,
   darkColour?: string,
 ): string {
@@ -116,6 +130,7 @@ export function colouredLogo(
       ? ""
       : `@media (prefers-color-scheme: dark){:root{color:${darkColour}}}`;
   const style = `<style>:root:not([fill]){fill:currentColor}:root{color:${colour}}${dark}</style>`;
+  const logo = withoutComments(source);
   const end = logo.lastIndexOf("</svg>");
   return `${logo.slice(0, end)}${style}${logo.slice(end)}`;
 }

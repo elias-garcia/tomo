@@ -11,7 +11,12 @@ import {
 } from "./logo.ts";
 
 test("the sample logo has no problems", () => {
-  assert.deepEqual(logoProblems(readFileSync(logoPath, "utf8")), []);
+  assert.deepEqual(
+    logoProblems(
+      readFileSync(new URL("../assets/logo.svg", import.meta.url), "utf8"),
+    ),
+    [],
+  );
 });
 
 test("fixedColours allows currentColor in any case, none and inherit", () => {
@@ -37,7 +42,7 @@ test("fixedColours ignores properties that aren't colours", () => {
 const root = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">`;
 
 test("fixedColours and logoProblems ignore comments and text", () => {
-  const source = `${root}<title>id = 1</title><desc>Brand color: indigo, on="x"</desc><!-- fill="#000" id="a" --><path fill="currentColor"/></svg>`;
+  const source = `${root}<desc>Brand color: indigo, id = 1, on="x"</desc><!-- fill="#000" id="a" --><path fill="currentColor"/></svg>`;
   assert.deepEqual(fixedColours(source), []);
   assert.deepEqual(logoProblems(source), []);
 });
@@ -47,6 +52,28 @@ test("logoProblems needs the SVG namespace and a viewBox", () => {
   assert.equal(problems.length, 2);
   assert.match(problems[0] ?? "", /xmlns/);
   assert.match(problems[1] ?? "", /viewBox/);
+});
+
+test("logoProblems reads a > inside an attribute's value as part of it", () => {
+  assert.equal(
+    logoProblems(`${root}<path aria-label="a > b" fill="#000"/></svg>`).length,
+    1,
+  );
+});
+
+test("logoProblems finds a <title>, xml:id and solid-color", () => {
+  assert.equal(logoProblems(`${root}<title>Logo</title></svg>`).length, 1);
+  assert.equal(logoProblems(`${root}<path xml:id="a"/></svg>`).length, 1);
+  assert.deepEqual(fixedColours(`${root}<path solid-color="red"/></svg>`), [
+    `solid-color="red"`,
+  ]);
+});
+
+test("colouredLogo puts its style inside the root, past a comment after it", () => {
+  assert.equal(
+    colouredLogo(`<svg><path/></svg><!-- see </svg> -->`, "#111111"),
+    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg>`,
+  );
 });
 
 test("logoProblems finds a script and event handlers", () => {
