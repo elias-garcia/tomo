@@ -23,8 +23,8 @@ jobs:
       # The build prints the CV with Google Chrome.
       - run: npx playwright install chrome
       - run: npm run build
-      # The domain is set once, in astro.config.ts: read it from the build's
-      # robots.txt, as a pattern (its dots escaped).
+      # The domain is set once, as `url` in src/site.config.ts: read it from
+      # the build's robots.txt, as a pattern (its dots escaped).
       - id: site
         run: |
           origin=$(sed -n 's|^Sitemap: \(https://[^/]*\)/.*|\1|p' dist/robots.txt)

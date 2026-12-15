@@ -6,11 +6,12 @@ export type Section = {
   readonly description: string;
 };
 
-// The deployed site's URL (`site` in astro.config.ts), which absolute links
-// need. `use` says what needed it, in the error.
+// The deployed site's URL (`url` in src/site.config.ts), which absolute links
+// need. astro.config.ts always sets it; this narrows Astro's optional type.
+// `use` says what needed it, in the error.
 export function requireSite(site: URL | undefined, use: string): URL {
   if (site === undefined) {
-    throw new Error(`Set \`site\` in astro.config.ts for ${use}.`);
+    throw new Error(`Set \`url\` in src/site.config.ts for ${use}.`);
   }
   return site;
 }

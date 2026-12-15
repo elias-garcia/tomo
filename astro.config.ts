@@ -17,7 +17,7 @@ import { accentMinimal } from "./src/lib/shiki-theme.ts";
 import { site } from "./src/site.config.ts";
 
 export default defineConfig({
-  site: "https://example.com",
+  site: site.url,
   trailingSlash: "never",
   env: {
     schema: {

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Tomo, a CV and blog theme for Astro: Home (a CV) and a blog (Writing). Its owner builds and maintains it; issues from anyone else are bug reports and suggestions. The content in this repository is a sample until a site built on the theme replaces it with its own: the author's name and every other fact about them come from the content, never from this file or the code. The site's domain is the `site` option of `defineConfig` in `astro.config.ts`. `README.md` says how the project is set up and how content is added.
+Tomo, a CV and blog theme for Astro: Home (a CV) and a blog (Writing). Its owner builds and maintains it; issues from anyone else are bug reports and suggestions. The content in this repository is a sample until a site built on the theme replaces it with its own: the author's name and every other fact about them come from the content, never from this file or the code. The site's domain is a setting, `url` in `src/site.config.ts`, with the theme's other settings. `README.md` says how the project is set up and how content is added.
 
 ## Sources of truth
 
