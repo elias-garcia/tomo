@@ -14,7 +14,7 @@ The content in this repository is a sample: a fictional engineer, with made-up c
 
 ## Requirements
 
-- Node 22.23.4 or a later 22, 24.16.0 or a later 24, or 26.3.0 or a later 26. `.node-version` names only the line CI builds on, not a minimum: a version manager that reads it may pick a release of that line below the one above, and `npm install` and `npm ci` then refuse to run (`.npmrc` sets `engine-strict`).
+- Node 22.23.4 or a later 22, 24.16.0 or a later 24, or 26.3.0 or a later 26. CI builds on the lowest of each and runs its full checks and the deploy on the newest release of the line in `.node-version`, which is not a minimum: a version manager that reads it may pick a release of that line below the one above, and `npm install` and `npm ci` then refuse to run (`.npmrc` sets `engine-strict`).
 - Google Chrome, which prints the CV to PDF during the build
 
 ## Getting started
