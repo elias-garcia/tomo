@@ -7,7 +7,7 @@ A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on
 - **CV downloads:** a two-page PDF and a Markdown file, printed from the same content as Home.
 - **Light and dark:** follows the visitor's colour scheme.
 - **Search:** optional, with a keyboard shortcut.
-- **One accent colour:** any of Tailwind's 17 palettes; the logo, favicon and app icons follow it.
+- **One accent colour:** any of Tailwind's 17 palettes; the logo's `currentColor` parts follow it, in the header, the footer, the favicon and the app icons.
 - **Checked in CI:** HTML validation, accessibility with axe and Lighthouse on every page.
 
 The content in this repository is a sample: a fictional engineer, with made-up companies and projects.
@@ -136,7 +136,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 - `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
-- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon and the app icons in it. Run `npm run generate:accent` to see a change in `npm run dev`.
+- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo's `currentColor` parts in it, in the header, the footer, the favicon and the app icons. Run `npm run generate:accent` to see a change in `npm run dev`.
 - `locale` (`"en-US"` by default): the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
 
 ## Deploying
