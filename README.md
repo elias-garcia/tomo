@@ -15,6 +15,7 @@ The content in this repository is a sample: a fictional engineer, with made-up c
 ## Requirements
 
 - Node 26 or later
+- On Linux, the system libraries Chromium needs: on Debian or Ubuntu, `npx playwright install-deps chromium` installs them
 
 ## Getting started
 
