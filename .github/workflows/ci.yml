@@ -51,8 +51,8 @@ jobs:
 
   # Builds on the lowest version of each range in package.json's engines, so
   # the site keeps running on every Node it supports. Change these with
-  # engines and the README's Requirements. Deploys don't wait for it: they
-  # build on the Node above.
+  # engines, @types/node and the README's Requirements. Deploys don't wait for
+  # it: they build on the Node above.
   lowest-node:
     runs-on: ubuntu-latest
     strategy:
