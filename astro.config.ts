@@ -140,7 +140,9 @@ export default defineConfig({
       formats: ["ttf"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // No size-matched local fallback (Arial) first: a character the font
-      // lacks must fall to a system font, which the CV's print check catches.
+      // lacks falls to the system font, and where Chrome embeds that one as
+      // Type 3 (a variable font, like macOS's), the CV's print check fails. A
+      // static TrueType system font, as on most Linux machines, passes it.
       optimizedFallbacks: false,
     },
   ],

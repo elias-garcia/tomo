@@ -136,7 +136,7 @@ Set `font` in `src/site.config.ts` to the name of a [Google Fonts](https://fonts
 
 - The family needs weights 400, 500 and 600, and an italic for the pages. Astro warns about any it doesn't have, and the build stops without a 400 or a 600, which the share images use.
 - The CV and the share images use its static files, one per weight; the pages use the variable font where the family has one.
-- A font with fewer characters than Inter may leave some names in the fallback font on the pages, and fail the CV's print: a character the font lacks is embedded in a format parsers read badly.
+- A font with fewer characters than Inter may leave some names in a fallback font, on the pages and in the CV. The CV's print fails only where that fallback is embedded in a format parsers read badly (Type 3), as macOS's system font is; on most Linux machines, CI's included, it isn't, and the print passes.
 
 ## Site settings
 
