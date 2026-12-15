@@ -73,7 +73,7 @@ async function fonts() {
       const response = await fetch(experimental_getFontFileURL(url));
       if (!response.ok) {
         throw new Error(
-          `Couldn't read the ${String(weight)} font file: ${String(response.status)}.`,
+          `Couldn't read the ${String(weight)} weight of the font "${settings.font}" for the share images (${url}): ${String(response.status)}.`,
         );
       }
       return {
@@ -87,6 +87,14 @@ async function fonts() {
 }
 
 type Fonts = Awaited<ReturnType<typeof fonts>>;
+
+// Read once for every share image: the files don't change during a build.
+let loadedFonts: ReturnType<typeof fonts> | undefined;
+
+function loadFonts(): ReturnType<typeof fonts> {
+  loadedFonts ??= fonts();
+  return loadedFonts;
+}
 
 function headingStyle(fontSize: number): Style {
   return {
@@ -203,7 +211,7 @@ async function render(
 ): Promise<Buffer> {
   const [colour, satoriFonts] = await Promise.all([
     readTokenColours(),
-    fonts(),
+    loadFonts(),
   ]);
   const frame = element(
     "div",
