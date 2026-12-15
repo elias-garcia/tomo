@@ -70,6 +70,7 @@ For anything the canvas doesn't show yet:
 ## Process
 
 - Build only what the issue asks. If it needs a decision it doesn't make, ask.
+- Write issues with the `write-issue` skill.
 - Committing, pushing and deploying always need an explicit ask. Pushing to `main` deploys to production.
 - Before pushing, run `/code-review medium` on your changes, and fix its must-fix findings and nits.
 - Changes reach `main` through a pull request.
