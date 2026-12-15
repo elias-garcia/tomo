@@ -1,6 +1,6 @@
-<!-- The issue this pull request closes. -->
+<!-- The issue this pull request closes: replace NUMBER with its number. -->
 
-Closes #
+Closes #NUMBER
 
 ## What changed
 
