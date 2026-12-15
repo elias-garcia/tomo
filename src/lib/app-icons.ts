@@ -1,5 +1,5 @@
-import sharp from "sharp";
 import logoSource from "../assets/logo.svg?raw";
+import { iconPng } from "./icon-png.ts";
 import { icoFromPngs } from "./ico.ts";
 import { checkLogo, colouredLogo } from "./logo.ts";
 import { readTokenColours } from "./tokens.ts";
@@ -33,51 +33,9 @@ async function lightIconColours() {
   };
 }
 
-// sharp reads an SVG's size at 72 dpi. The mark is drawn larger than it
-// shows and scaled down, which keeps the smallest favicons sharp whatever
-// size the file gives.
-const oversampling = 4;
-const densityRange = { min: 1, max: 100_000 };
-
-// `markHeight`, `markWidth` and `radius` are shares of the side.
-async function iconPng(
-  colours: { mark: string; background: string },
-  {
-    size,
-    markHeight,
-    markWidth,
-    radius = 0,
-  }: { size: number; markHeight: number; markWidth: number; radius?: number },
-): Promise<Buffer> {
-  const markSvg = Buffer.from(colouredLogo(logo, colours.mark));
-  const box = {
-    width: Math.round(size * markWidth),
-    height: Math.round(size * markHeight),
-  };
-  const { width, height } = await sharp(markSvg).metadata();
-  const density =
-    72 * oversampling * Math.min(box.width / width, box.height / height);
-  const mark = await sharp(markSvg, {
-    density: Math.min(Math.max(density, densityRange.min), densityRange.max),
-  })
-    .resize({ ...box, fit: "inside" })
-    .png()
-    .toBuffer({ resolveWithObject: true });
-  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size)}" height="${String(size)}"><rect width="${String(size)}" height="${String(size)}" rx="${String(size * radius)}" fill="${colours.background}"/></svg>`;
-  return sharp(Buffer.from(tile))
-    .composite([
-      {
-        input: mark.data,
-        left: Math.round((size - mark.info.width) / 2),
-        top: Math.round((size - mark.info.height) / 2),
-      },
-    ])
-    .png()
-    .toBuffer();
-}
-
 export async function renderAppIcon(icon: AppIcon): Promise<Buffer> {
-  return iconPng(await lightIconColours(), icon);
+  const colours = await lightIconColours();
+  return iconPng(colouredLogo(logo, colours.mark), colours.background, icon);
 }
 
 export async function renderFaviconIco(): Promise<Uint8Array<ArrayBuffer>> {
@@ -85,7 +43,10 @@ export async function renderFaviconIco(): Promise<Uint8Array<ArrayBuffer>> {
   const images = await Promise.all(
     icoSizes.map(async (size) => ({
       size,
-      png: await iconPng(colours, { size, ...icoTile }),
+      png: await iconPng(colouredLogo(logo, colours.mark), colours.background, {
+        size,
+        ...icoTile,
+      }),
     })),
   );
   return icoFromPngs(images);
