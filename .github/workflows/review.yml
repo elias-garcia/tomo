@@ -2,9 +2,12 @@ name: Review
 
 on:
   pull_request:
-    # edited: a "Closes #N" added to the body changes the requirements, and a
-    # new base branch changes the diff. The job skips other edits.
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    # No `edited`: a run that skips or does nothing still posts a passing
+    # `review` check, which would replace a failed one. The closing issues
+    # and the diff are read when the job runs, so after a "Closes #N" is
+    # added or the base branch changes, re-running the latest review picks
+    # it up.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -16,10 +19,8 @@ jobs:
     # Pull requests from forks can't read the secrets.
     if: >-
       !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.action != 'edited' || github.event.changes.body || github.event.changes.base)
-    # A newer push, or a new body or base, makes the review in progress
-    # pointless. On the job, so a skipped edit doesn't cancel it.
+      github.event.pull_request.head.repo.full_name == github.repository
+    # A newer push makes the review in progress pointless.
     concurrency:
       group: review-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -80,12 +81,13 @@ jobs:
             --jq '.[] | select(.user.login == "github-actions[bot]") | {path, line, body}' |
             jq -s . > "$RUNNER_TEMP/posted-comments.json"
 
-      # The issue the pull request closes is its requirements if the owner
-      # opened it, whoever edited it later: only people with write access can,
-      # and they can push code anyway. An issue someone else opened counts only
-      # if the owner removed its triage label, nobody but the owner edited its
-      # title or text after that, and it isn't back in triage.
-      - id: issue
+      # An issue the pull request closes is among its requirements if the
+      # owner opened it, whoever edited it later: only people with write access
+      # can, and they can push code anyway. An issue someone else opened counts
+      # only if the owner removed its triage label, nobody but the owner edited
+      # its title or text after that, and it isn't back in triage. Issues in
+      # other repositories never count: `gh issue view` reads this one's.
+      - id: issues
         if: steps.head-before.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -98,18 +100,21 @@ jobs:
               query($owner: String!, $name: String!, $number: Int!) {
                 repository(owner: $owner, name: $name) {
                   pullRequest(number: $number) {
-                    closingIssuesReferences(first: 1) {
+                    closingIssuesReferences(first: 100) {
                       nodes {
                         number
+                        repository { nameWithOwner }
                         author { login }
                         labels(first: 100) { nodes { name } }
                         timelineItems(itemTypes: [UNLABELED_EVENT, RENAMED_TITLE_EVENT], last: 100) {
+                          totalCount
                           nodes {
                             ... on UnlabeledEvent { createdAt label { name } actor { login } }
                             ... on RenamedTitleEvent { __typename createdAt actor { login } }
                           }
                         }
                         userContentEdits(first: 100) {
+                          totalCount
                           nodes { editedAt editor { login } }
                         }
                       }
@@ -117,24 +122,35 @@ jobs:
                   }
                 }
               }' |
-            jq -r --arg owner "$OWNER" '
-              .data.repository.pullRequest.closingIssuesReferences.nodes[0] as $issue
-              | if $issue == null then
-                  {number: "", reason: "the pull request closes no issue"}
-                elif $issue.author.login == $owner then
-                  {number: $issue.number, reason: ""}
-                else
-                  ([$issue.timelineItems.nodes[] | select(.label.name == "triage" and .actor.login == $owner) | .createdAt] | max) as $approved
-                  | if $approved == null or any($issue.labels.nodes[]; .name == "triage") then
-                      {number: $issue.number, reason: "issue #\($issue.number) was opened by someone else and has not left triage"}
-                    elif any($issue.userContentEdits.nodes[]; .editedAt > $approved and .editor.login != $owner)
-                      or any($issue.timelineItems.nodes[]; .__typename == "RenamedTitleEvent" and .createdAt > $approved and .actor.login != $owner) then
-                      {number: $issue.number, reason: "issue #\($issue.number) was edited by someone else after triage"}
+            jq -r --arg owner "$OWNER" --arg repository "$GH_REPO" '
+              .data.repository.pullRequest.closingIssuesReferences.nodes
+              | map(. as $issue | {
+                  number,
+                  reason: (
+                    if $issue.repository.nameWithOwner != $repository then
+                      "\($issue.repository.nameWithOwner)#\($issue.number) is in another repository"
+                    elif $issue.author.login == $owner then
+                      ""
+                    elif $issue.timelineItems.totalCount > 100 or $issue.userContentEdits.totalCount > 100 then
+                      "issue #\($issue.number) has more history than the review checks"
                     else
-                      {number: $issue.number, reason: ""}
+                      ([$issue.timelineItems.nodes[] | select(.label.name == "triage" and .actor.login == $owner) | .createdAt] | max) as $approved
+                      | if $approved == null or any($issue.labels.nodes[]; .name == "triage") then
+                          "issue #\($issue.number) was opened by someone else and the owner has not approved it"
+                        elif any($issue.userContentEdits.nodes[]; .editedAt > $approved and .editor.login != $owner)
+                          or any($issue.timelineItems.nodes[]; .__typename == "RenamedTitleEvent" and .createdAt > $approved and .actor.login != $owner) then
+                          "issue #\($issue.number) was edited by someone else after the owner approved it"
+                        else
+                          ""
+                        end
                     end
-                end
-              | "number=\(.number)", "reason=\(.reason)"' >> "$GITHUB_OUTPUT"
+                  )
+                }) as $issues
+              | ($issues | map(select(.reason == "") | .number)) as $requirements
+              | "list=\(if $requirements == [] then "" else "\(if ($requirements | length) == 1 then "issue" else "issues" end) \($requirements | map("#\(.)") | join(", "))" end)",
+                "commands=\($requirements | map("`gh issue view \(.)`") | join(" and "))",
+                "allowed-tools=\($requirements | map(",Bash(gh issue view \(.))") | join(""))",
+                "skipped=\(if $issues == [] then "GitHub links no issue for the pull request to close" else $issues | map(select(.reason != "") | .reason) | join("; ") end)"' >> "$GITHUB_OUTPUT"
 
       - if: steps.head-before.outputs.current == 'true'
         uses: anthropics/claude-code-action@v1
@@ -147,7 +163,7 @@ jobs:
           prompt: |
             You review pull request #${{ env.PULL_REQUEST }} in ${{ github.repository }}, at commit ${{ env.HEAD_SHA }}, which is checked out.
 
-            ${{ steps.issue.outputs.number != '' && steps.issue.outputs.reason == '' && format('Its requirements are issue #{0}: read it with `gh issue view {0}` before reviewing. A choice the issue asks for explicitly is intended: if you think it is wrong, report it as a Nit starting "Question for the owner", never as Important. The exception is security: a finding about secrets, workflow permissions, scripts that run, or the Content-Security-Policy stays Important even when the issue asks for that change. Code that does not do what the issue asks is a finding.', steps.issue.outputs.number) || 'Review it against CLAUDE.md alone: no issue counts as its requirements.' }}
+            ${{ steps.issues.outputs.list != '' && format('Its requirements are in {0}. Before reviewing, run {1}. A choice an issue asks for explicitly is intended: if you think it is wrong, report it as a Nit starting "Question for the owner", never as Important. The exception is security: a finding about secrets, workflow permissions, scripts that run, or the Content-Security-Policy stays Important even when an issue asks for that change. Code that does not do what an issue asks is a finding.', steps.issues.outputs.list, steps.issues.outputs.commands) || 'Review it against CLAUDE.md alone: no issue counts as its requirements.' }}
 
             1. Run `/code-review high ${{ env.PULL_REQUEST }}`. Its Important findings are the must-fix ones. If it returns without its list of findings, even an empty one, the review failed: stop there, and never write `verdict.json`.
             2. Read the inline comments this review already posted on the pull request, in `${{ runner.temp }}/posted-comments.json`.
@@ -155,10 +171,14 @@ jobs:
             4. As your last step, write `${{ runner.temp }}/verdict.json`, with exactly these fields: `commit`, the reviewed commit `${{ env.HEAD_SHA }}`; `must_fix`, the number of must-fix findings, counting the ones already posted; and `unplaced_findings`, an array with each finding that can't be placed on a line of the diff, as a Markdown string.
 
             Never submit a review, approve, push or merge: a later step submits the review from `verdict.json`.
+          # Exact `gh` commands, and no `--json` fields that hold comments or
+          # reviews: Claude must not read what anyone wrote on the pull request
+          # or an issue. The space before `*` keeps 1 from matching 12.
           claude_args: |
             --model claude-opus-5-5
             --effort high
-            --allowedTools "Skill,Agent,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),mcp__github_inline_comment__create_inline_comment,Write(/${{ runner.temp }}/verdict.json)"
+            --allowedTools "Skill,Agent,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(gh pr view ${{ env.PULL_REQUEST }}),Bash(gh pr view ${{ env.PULL_REQUEST }} --json *),Bash(gh pr diff ${{ env.PULL_REQUEST }}),Bash(gh pr diff ${{ env.PULL_REQUEST }} *)${{ steps.issues.outputs.allowed-tools }},mcp__github_inline_comment__create_inline_comment,Write(/${{ runner.temp }}/verdict.json)"
+            --disallowedTools "Bash(gh pr view *omments*),Bash(gh pr view *eviews*)"
 
       - id: head-after
         if: steps.head-before.outputs.current == 'true'
@@ -172,7 +192,8 @@ jobs:
       - if: steps.head-after.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          NO_ISSUE_REASON: ${{ steps.issue.outputs.reason }}
+          REQUIREMENTS: ${{ steps.issues.outputs.list }}
+          SKIPPED_ISSUES: ${{ steps.issues.outputs.skipped }}
         run: |
           verdict="$RUNNER_TEMP/verdict.json"
           test -f "$verdict" || { echo "The review wrote no verdict."; exit 1; }
@@ -192,8 +213,10 @@ jobs:
             event=COMMENT
             body="No must-fix findings."
           fi
-          if [ -n "$NO_ISSUE_REASON" ]; then
-            body+=$'\n\n'"Reviewed against CLAUDE.md alone: $NO_ISSUE_REASON."
+          if [ -z "$REQUIREMENTS" ]; then
+            body+=$'\n\n'"Reviewed against CLAUDE.md alone: $SKIPPED_ISSUES."
+          elif [ -n "$SKIPPED_ISSUES" ]; then
+            body+=$'\n\n'"Not taken as requirements: $SKIPPED_ISSUES."
           fi
           unplaced=$(jq -r '.unplaced_findings[] | "- " + gsub("\n"; "\n  ")' "$verdict")
           if [ -n "$unplaced" ]; then
