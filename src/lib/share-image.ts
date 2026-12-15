@@ -1,6 +1,8 @@
+import { experimental_getFontFileURL, fontData } from "astro:assets";
 import { readFile } from "node:fs/promises";
 import satori from "satori";
 import sharp from "sharp";
+import { site as settings } from "../site.config.ts";
 import { readTokenColours } from "./tokens.ts";
 
 // Share images: 1200×630 pictures, always in the dark theme, rendered at build
@@ -44,28 +46,55 @@ function element(
   return { type, props: { style, children } };
 }
 
-// Satori reads woff, not the woff2 the page ships. Latin and extended Latin,
-// so names like "Łukasz" or "Ödön" render too.
+// The site's font as the static files the Fonts API downloads for it
+// (astro.config.ts): Satori reads no woff2. Each file holds every subset, so
+// names like "Łukasz" or "Ödön" render too.
 async function fonts() {
-  const files = [
-    { subset: "latin", weight: 400 },
-    { subset: "latin-ext", weight: 400 },
-    { subset: "latin", weight: 600 },
-    { subset: "latin-ext", weight: 600 },
-  ] as const;
+  const faces = fontData["--font-static"];
+  if (faces === undefined) {
+    throw new Error(
+      "astro.config.ts has no `--font-static` font for the share images.",
+    );
+  }
   return Promise.all(
-    files.map(async ({ subset, weight }) => ({
-      name: "Inter",
-      data: await readFile(
-        `node_modules/@fontsource/inter/files/inter-${subset}-${String(weight)}-normal.woff`,
-      ),
-      weight,
-      style: "normal" as const,
-    })),
+    ([400, 600] as const).map(async (weight) => {
+      const face = faces.find((font) => font.weight === String(weight));
+      if (face === undefined) {
+        throw new Error(
+          `The font "${settings.font}" (\`font\` in src/site.config.ts) has no ${String(weight)} weight for the share images.`,
+        );
+      }
+      const url = face.src[0]?.url;
+      if (url === undefined) {
+        throw new Error(
+          `The ${String(weight)} weight of the font "${settings.font}" has no file for the share images.`,
+        );
+      }
+      const response = await fetch(experimental_getFontFileURL(url));
+      if (!response.ok) {
+        throw new Error(
+          `Couldn't read the ${String(weight)} weight of the font "${settings.font}" for the share images (${url}): ${String(response.status)}.`,
+        );
+      }
+      return {
+        name: settings.font,
+        data: await response.arrayBuffer(),
+        weight,
+        style: "normal" as const,
+      };
+    }),
   );
 }
 
 type Fonts = Awaited<ReturnType<typeof fonts>>;
+
+// Read once for every share image: the files don't change during a build.
+let loadedFonts: ReturnType<typeof fonts> | undefined;
+
+function loadFonts(): ReturnType<typeof fonts> {
+  loadedFonts ??= fonts();
+  return loadedFonts;
+}
 
 function headingStyle(fontSize: number): Style {
   return {
@@ -105,7 +134,7 @@ async function lineCount(
   text: string,
   fontSize: number,
   width: number,
-  fontData: Fonts,
+  satoriFonts: Fonts,
 ): Promise<number> {
   const svg = await satori(
     element(
@@ -113,12 +142,12 @@ async function lineCount(
       {
         display: "block",
         width,
-        fontFamily: "Inter",
+        fontFamily: settings.font,
         ...headingStyle(fontSize),
       },
       text,
     ),
-    { width, fonts: fontData },
+    { width, fonts: satoriFonts },
   );
   const height = Number(/height="([\d.]+)"/.exec(svg)?.[1]);
   if (!Number.isFinite(height) || height <= 0) {
@@ -135,10 +164,10 @@ async function fewestLines(
   fontSize: number,
   width: (lines: number) => number,
   maxLines: number,
-  fontData: Fonts,
+  satoriFonts: Fonts,
 ): Promise<{ lines: number; fits: boolean }> {
   for (let lines = 1; lines <= maxLines; lines += 1) {
-    const taken = await lineCount(text, fontSize, width(lines), fontData);
+    const taken = await lineCount(text, fontSize, width(lines), satoriFonts);
     if (taken <= lines) {
       return { lines: taken, fits: true };
     }
@@ -153,14 +182,14 @@ async function fitHeading(
   size: PerSize,
   width: (fontSize: number, lines: number) => number,
   lines: PerSize,
-  fontData: Fonts,
+  satoriFonts: Fonts,
 ): Promise<{ fontSize: number; lines: number }> {
   const regular = await fewestLines(
     text,
     size.regular,
     (count) => width(size.regular, count),
     lines.regular,
-    fontData,
+    satoriFonts,
   );
   if (regular.fits) {
     return { fontSize: size.regular, lines: regular.lines };
@@ -170,7 +199,7 @@ async function fitHeading(
     size.long,
     (count) => width(size.long, count),
     lines.long,
-    fontData,
+    satoriFonts,
   );
   return { fontSize: size.long, lines: long.lines };
 }
@@ -178,9 +207,12 @@ async function fitHeading(
 type Colour = Awaited<ReturnType<typeof readTokenColours>>;
 
 async function render(
-  content: (fontData: Fonts, colour: Colour) => Promise<SatoriElement>,
+  content: (satoriFonts: Fonts, colour: Colour) => Promise<SatoriElement>,
 ): Promise<Buffer> {
-  const [colour, fontData] = await Promise.all([readTokenColours(), fonts()]);
+  const [colour, satoriFonts] = await Promise.all([
+    readTokenColours(),
+    loadFonts(),
+  ]);
   const frame = element(
     "div",
     {
@@ -194,11 +226,11 @@ async function render(
       overflow: "hidden",
       background: colour("dark", "bg"),
       color: colour("dark", "text"),
-      fontFamily: "Inter",
+      fontFamily: settings.font,
     },
-    await content(fontData, colour),
+    await content(satoriFonts, colour),
   );
-  const svg = await satori(frame, { ...shareImageSize, fonts: fontData });
+  const svg = await satori(frame, { ...shareImageSize, fonts: satoriFonts });
   // Opaque, so the picture carries no alpha channel it doesn't use.
   return sharp(Buffer.from(svg))
     .flatten({ background: colour("dark", "bg") })
@@ -222,14 +254,14 @@ export async function renderSiteImage(options: {
         site.nameToRole +
         site.secondary * secondaryLineHeight,
     );
-  return render(async (fontData, colour) => {
+  return render(async (satoriFonts, colour) => {
     const name = await fitHeading(
       options.name,
       site.heading,
       (fontSize, lines) =>
         contentWidth - site.photoGap - photoBeside(fontSize, lines),
       { regular: 1, long: 2 },
-      fontData,
+      satoriFonts,
     );
     const photo = photoBeside(name.fontSize, name.lines);
     return element(
@@ -275,13 +307,13 @@ export async function renderPostImage(options: {
   title: string;
   description: string;
 }): Promise<Buffer> {
-  return render(async (fontData, colour) => {
+  return render(async (satoriFonts, colour) => {
     const title = await fitHeading(
       options.title,
       post.heading,
       () => contentWidth,
       { regular: 2, long: 3 },
-      fontData,
+      satoriFonts,
     );
     return element(
       "div",

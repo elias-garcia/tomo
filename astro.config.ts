@@ -17,6 +17,13 @@ import { accentMinimal } from "./src/lib/shiki-theme.ts";
 import { siteAddress } from "./src/lib/site-address.ts";
 import { site } from "./src/site.config.ts";
 
+// The site's font, which both families below draw from.
+const siteFont = {
+  provider: fontProviders.google(),
+  name: site.font,
+  fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
+};
+
 export default defineConfig({
   site: siteAddress(site.url),
   trailingSlash: "never",
@@ -108,21 +115,38 @@ export default defineConfig({
   ],
   fonts: [
     {
-      provider: fontProviders.google(),
-      name: "Inter",
+      ...siteFont,
       cssVariable: "--font-sans",
-      weights: ["400 600"],
-      // Extended Latin too, so names like "Łukasz" are drawn in Inter, as on
-      // the share images.
+      // Each weight, not a range: Google gives a family without a variable
+      // font only the range's ends. A variable font's weights share its file.
+      weights: [400, 500, 600],
+      // Extended Latin too, so names like "Łukasz" are drawn in the font, as
+      // on the share images.
       subsets: ["latin", "latin-ext"],
-      // The base layout preloads only the upright Latin file: a browser
-      // downloads the italic and the extended Latin only for a page that uses
-      // them (their unicode-range).
+      // The base layout preloads only the upright Latin 400 file, which a
+      // variable font's other weights share: a browser downloads the rest,
+      // the italic and the extended Latin only for a page that uses them
+      // (their unicode-range).
       styles: ["normal", "italic"],
-      fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // `fallback`, not `swap`: a cached font (moving between pages) draws
       // without the fallback's shift, and a first visit still gets it.
       display: "fallback",
+    },
+    {
+      // The same font as static TrueType files, one per weight, for the CV's
+      // print page and the share images: Chrome embeds a variable font in a
+      // PDF as Type 3, which some parsers read badly, and Satori reads no
+      // woff2. Google sends each weight whole, every subset in one file.
+      ...siteFont,
+      cssVariable: "--font-static",
+      weights: [400, 500, 600],
+      styles: ["normal"],
+      formats: ["ttf"],
+      // No size-matched local fallback (Arial) first: a character the font
+      // lacks falls to the system font, and where Chrome embeds that one as
+      // Type 3 (a variable font, like macOS's), the CV's print check fails. A
+      // static TrueType system font, as on most Linux machines, passes it.
+      optimizedFallbacks: false,
     },
   ],
 });

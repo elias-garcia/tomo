@@ -130,6 +130,14 @@ Replace `src/assets/logo.svg` with your own SVG. The header and the footer show 
 - Any other colour stays as you drew it, so a logo with its own colours keeps them.
 - Give the root `<svg>` a `viewBox` and no `width` or `height`: the logo is sized from its height, and the icons fit it in a square. Remove anything before the `<svg>`, like the `<?xml …?>` line some editors export.
 
+## Changing the font
+
+Set `font` in `src/site.config.ts` to the name of a [Google Fonts](https://fonts.google.com/) family, as Google writes it, like `"Source Sans 3"`. The pages, the CV and the share images all take it from there: the build downloads the font through [Astro's Fonts API](https://docs.astro.build/en/guides/fonts/), so the repository keeps no font files.
+
+- The family needs weights 400, 500 and 600, and an italic for the pages. Astro warns about any it doesn't have, and the build stops without a 400 or a 600, which the share images use.
+- The CV and the share images use its static files, one per weight; the pages use the variable font where the family has one.
+- A font with fewer characters than Inter may leave some names in a fallback font, on the pages and in the CV. The CV's print fails only where that fallback is embedded in a format parsers read badly (Type 3), as macOS's system font is; on most Linux machines, CI's included, it isn't, and the print passes.
+
 ## Site settings
 
 The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never needs editing:
@@ -137,6 +145,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 - `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo's `currentColor` parts in it (see [Replacing the logo](#replacing-the-logo)). Run `npm run generate:accent` to see a change in `npm run dev`.
+- `font` (`"Inter"` by default): the font of the pages, the CV and the share images (see [Changing the font](#changing-the-font)).
 - `locale` (`"en-US"` by default): the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
 - `analytics` (`false` by default): [Vercel Web Analytics](https://vercel.com/docs/analytics), cookieless page views. Turn it on only for a site deployed to Vercel with Web Analytics enabled in the project. Only Vercel serves its script, so with it on, pages served anywhere else request a missing file and log an error: in `npm run dev`, `astro preview` and CI's checks, Lighthouse included.
 
@@ -155,7 +164,4 @@ Every pull request from a branch in this repository, once it's out of draft, als
 
 ## License
 
-Tomo is released under the [MIT License](LICENSE). Two parts come from elsewhere and keep their own license, with its text beside them:
-
-- Inter's fonts in `src/assets/fonts/`: the [SIL Open Font License 1.1](src/assets/fonts/LICENSE.txt).
-- The `modern-web-guidance` skill in `.agents/skills/`: the [Apache License 2.0](.agents/skills/modern-web-guidance-LICENSE).
+Tomo is released under the [MIT License](LICENSE). One part comes from elsewhere and keeps its own license, with its text beside it: the `modern-web-guidance` skill in `.agents/skills/`, under the [Apache License 2.0](.agents/skills/modern-web-guidance-LICENSE).
