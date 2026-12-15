@@ -67,47 +67,35 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
 <script>
   import { fill } from "../lib/template.ts";
 
+  const language = document.documentElement.lang;
   const clock = document.querySelector<HTMLElement>("[data-footer-timezone]");
   const timeZone = clock?.dataset.footerTimezone;
   const year = document.querySelector("[data-footer-year]");
   const time = document.querySelector("time[data-footer-time]");
   const offset = document.querySelector("[data-footer-offset]");
 
-  function utcOffsetMinutes(date: Date, zone: string): number {
-    // Read, never shown: English writes the offset as "GMT+05:30" for the
-    // pattern below, where other languages may use other words or digits.
-    const name = new Intl.DateTimeFormat("en", {
-      timeZone: zone,
-      timeZoneName: "longOffset",
-    })
-      .formatToParts(date)
-      .find((part) => part.type === "timeZoneName")?.value;
-    const [, sign = "+", hours = "0", minutes = "0"] =
-      /GMT([+-])(\d{2}):(\d{2})/.exec(name ?? "") ?? [];
-    return (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes));
-  }
-
   // "5h", "1h 30m". Where Intl has no durations yet, each unit is
   // formatted on its own.
-  function formatOffset(hours: number, minutes: number): string {
-    const language = document.documentElement.lang;
+  const formatOffset = (() => {
     if ("DurationFormat" in Intl) {
-      return new Intl.DurationFormat(language, { style: "narrow" }).format({
-        hours,
-        minutes,
-      });
+      const durations = new Intl.DurationFormat(language, { style: "narrow" });
+      return (hours: number, minutes: number) =>
+        durations.format({ hours, minutes });
     }
-    const amount = (value: number, unit: "hour" | "minute") =>
+    const unit = (name: "hour" | "minute") =>
       new Intl.NumberFormat(language, {
         style: "unit",
-        unit,
+        unit: name,
         unitDisplay: "narrow",
-      }).format(value);
-    return [
-      ...(hours > 0 ? [amount(hours, "hour")] : []),
-      ...(minutes > 0 ? [amount(minutes, "minute")] : []),
-    ].join(" ");
-  }
+      });
+    const hourAmount = unit("hour");
+    const minuteAmount = unit("minute");
+    return (hours: number, minutes: number) =>
+      [
+        ...(hours > 0 ? [hourAmount.format(hours)] : []),
+        ...(minutes > 0 ? [minuteAmount.format(minutes)] : []),
+      ].join(" ");
+  })();
 
   function describe(minutes: number): string {
     if (minutes === 0) {
@@ -124,45 +112,64 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
     return fill(template, { amount });
   }
 
-  function update(zone: string): void {
-    const now = new Date();
-    // Shown in the page's language and digits, like the year, on a 24-hour
-    // clock ("12:09"); the datetime attribute is always HH:MM in Latin
-    // digits, whatever the language's digits and separator.
+  // The formatters are made once for the zone; each tick only formats.
+  function startClock(zone: string): () => void {
     const clockOptions = {
       timeZone: zone,
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23",
     } as const;
-    const parts = new Intl.DateTimeFormat("en", {
+    // Shown in the page's language and digits, like the year, on a 24-hour
+    // clock ("12:09"); the datetime attribute is always HH:MM in Latin
+    // digits, whatever the language's digits and separator.
+    const shown = new Intl.DateTimeFormat(language, clockOptions);
+    const machine = new Intl.DateTimeFormat("en", {
       ...clockOptions,
       numberingSystem: "latn",
-    }).formatToParts(now);
-    const part = (type: "hour" | "minute") =>
-      parts.find((candidate) => candidate.type === type)?.value ?? "";
-    if (time instanceof HTMLTimeElement) {
-      time.dateTime = `${part("hour")}:${part("minute")}`;
-      time.textContent = new Intl.DateTimeFormat(
-        document.documentElement.lang,
-        clockOptions,
-      ).format(now);
+    });
+    // Read, never shown: English writes the offset as "GMT+05:30" for the
+    // pattern below, where other languages may use other words or digits.
+    const offsetName = new Intl.DateTimeFormat("en", {
+      timeZone: zone,
+      timeZoneName: "longOffset",
+    });
+
+    function utcOffsetMinutes(date: Date): number {
+      const name = offsetName
+        .formatToParts(date)
+        .find((part) => part.type === "timeZoneName")?.value;
+      const [, sign = "+", hours = "0", minutes = "0"] =
+        /GMT([+-])(\d{2}):(\d{2})/.exec(name ?? "") ?? [];
+      return (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes));
     }
-    if (offset !== null) {
-      offset.textContent = describe(
-        utcOffsetMinutes(now, zone) + now.getTimezoneOffset(),
-      );
-    }
+
+    return () => {
+      const now = new Date();
+      if (time instanceof HTMLTimeElement) {
+        const parts = machine.formatToParts(now);
+        const part = (type: "hour" | "minute") =>
+          parts.find((candidate) => candidate.type === type)?.value ?? "";
+        time.dateTime = `${part("hour")}:${part("minute")}`;
+        time.textContent = shown.format(now);
+      }
+      if (offset !== null) {
+        offset.textContent = describe(
+          utcOffsetMinutes(now) + now.getTimezoneOffset(),
+        );
+      }
+    };
   }
 
   if (year !== null) {
-    year.textContent = new Intl.NumberFormat(document.documentElement.lang, {
+    year.textContent = new Intl.NumberFormat(language, {
       useGrouping: false,
     }).format(new Date().getFullYear());
   }
   if (timeZone !== undefined) {
-    update(timeZone);
-    setInterval(update, 30_000, timeZone);
+    const update = startClock(timeZone);
+    update();
+    setInterval(update, 30_000);
   }
   for (const element of document.querySelectorAll("[data-footer-enhanced]")) {
     element.removeAttribute("hidden");
