@@ -56,6 +56,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - `writing/`: the blog's posts.
   - `interface/`: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
+- `astro.config.ts`: the site's address.
 - `src/site.config.ts`: site settings.
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
@@ -123,6 +124,8 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 - Writing appears in the header and on Home with the first published post.
 
 ## Site settings
+
+The site's address is the `site` option of `defineConfig` in `astro.config.ts`. The sample's is `https://example.com`: set it to your own, since the canonical addresses, share images, sitemap, RSS feed and CV links are built from it.
 
 In `src/site.config.ts`:
 
