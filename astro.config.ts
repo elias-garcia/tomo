@@ -136,6 +136,9 @@ export default defineConfig({
       styles: ["normal"],
       formats: ["ttf"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
+      // No size-matched local fallback (Arial) first: a character the font
+      // lacks must fall to a system font, which the CV's print check catches.
+      optimizedFallbacks: false,
     },
   ],
 });

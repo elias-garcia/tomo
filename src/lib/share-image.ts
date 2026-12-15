@@ -50,14 +50,24 @@ function element(
 // (astro.config.ts): Satori reads no woff2. Each file holds every subset, so
 // names like "Łukasz" or "Ödön" render too.
 async function fonts() {
+  const faces = fontData["--font-static"];
+  if (faces === undefined) {
+    throw new Error(
+      "astro.config.ts has no `--font-static` font for the share images.",
+    );
+  }
   return Promise.all(
     ([400, 600] as const).map(async (weight) => {
-      const url = fontData["--font-static"]?.find(
-        (font) => font.weight === String(weight),
-      )?.src[0]?.url;
-      if (url === undefined) {
+      const face = faces.find((font) => font.weight === String(weight));
+      if (face === undefined) {
         throw new Error(
           `The font "${settings.font}" (\`font\` in src/site.config.ts) has no ${String(weight)} weight for the share images.`,
+        );
+      }
+      const url = face.src[0]?.url;
+      if (url === undefined) {
+        throw new Error(
+          `The ${String(weight)} weight of the font "${settings.font}" has no file for the share images.`,
         );
       }
       const response = await fetch(experimental_getFontFileURL(url));
