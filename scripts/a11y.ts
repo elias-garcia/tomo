@@ -242,7 +242,9 @@ const failures: string[] = [];
 const skipped = new Set<string>();
 const server = await preview({ logLevel: "warn" });
 const origin = `http://localhost:${String(server.port)}`;
-const browser = await chromium.launch();
+// The full Chromium in new headless mode, the one Lighthouse runs, instead of
+// the headless shell Playwright defaults to.
+const browser = await chromium.launch({ channel: "chromium" });
 
 async function checkVariant(
   path: string,

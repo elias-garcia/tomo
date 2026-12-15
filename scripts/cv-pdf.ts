@@ -94,7 +94,10 @@ try {
     // Chromium writes its user agent into the PDF as the Creator: given one
     // at launch, the field names the program rather than the machine. A
     // page's own user agent doesn't reach the PDF.
+    // The channel picks the full Chromium in new headless mode, the one
+    // Lighthouse runs, instead of the headless shell Playwright defaults to.
     const browser = await chromium.launch({
+      channel: "chromium",
       args: ["--user-agent=Chromium"],
     });
     try {
