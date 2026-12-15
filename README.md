@@ -60,6 +60,8 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
 
+As the site's owner, these are yours: `src/content/`, `src/assets/` (its images and link previews), `src/site.config.ts`, `src/assets/logo.svg` and `vercel.json`. Everything else belongs to the theme.
+
 ## Editing the profile
 
 Everything about you on the site comes from `profile.yaml`:
