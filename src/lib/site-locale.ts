@@ -1,7 +1,9 @@
-// The site's locale, checked once for the whole build. A malformed tag would
-// stop the build with no pointer to the setting, and one Intl has no data
-// for would be formatted in another language than the page's `lang` says.
-export function siteLocale(tag: string): string {
+import { site } from "../site.config.ts";
+
+// A locale setting, checked. A malformed tag would stop the build with no
+// pointer to the setting, and one Intl has no data for would be formatted in
+// another language than the page's `lang` says.
+export function checkLocale(tag: string): string {
   if (
     !wellFormed(tag) ||
     Intl.DateTimeFormat.supportedLocalesOf(tag).length === 0
@@ -21,3 +23,7 @@ function wellFormed(tag: string): boolean {
     return false;
   }
 }
+
+// The site's locale, checked once for the whole build. Everything that
+// writes it, like `lang`, takes it from here.
+export const siteLocale = checkLocale(site.locale);

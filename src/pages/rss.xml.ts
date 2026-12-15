@@ -9,7 +9,7 @@ import {
 } from "../lib/content.ts";
 import { requireSite } from "../lib/navigation.ts";
 import { routes } from "../lib/routes.ts";
-import { site as settings } from "../site.config.ts";
+import { siteLocale } from "../lib/site-locale.ts";
 
 export const GET: APIRoute = async ({ site }) => {
   const [title, page, posts] = await Promise.all([
@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
     description: page.intro,
     site: siteUrl,
     trailingSlash: false,
-    customData: `<language>${settings.locale}</language>`,
+    customData: `<language>${siteLocale}</language>`,
     items: posts.map(({ id, data }) => ({
       title: data.title,
       description: data.description,

@@ -1,4 +1,3 @@
-import { site } from "../site.config.ts";
 import { siteLocale } from "./site-locale.ts";
 import { fill } from "./template.ts";
 
@@ -132,7 +131,7 @@ export const {
   formatFileSize,
   formatEntryDate,
   formatEntryRange,
-} = localeFormat(siteLocale(site.locale));
+} = localeFormat(siteLocale);
 
 // The locale as Open Graph writes it, language_TERRITORY, where a territory
 // is a country: "en-US" is "en_US", and a language alone or with a wider
