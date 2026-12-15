@@ -14,7 +14,7 @@ The content in this repository is a sample: a fictional engineer, with made-up c
 
 ## Requirements
 
-- Node 26
+- Node 26 or later
 - Google Chrome, which prints the CV to PDF during the build
 
 ## Getting started
@@ -134,7 +134,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 ## Deploying
 
-GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes.
+GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, `engines.node` and the `@types/node` major in `package.json`, and "Requirements" above, together.
 
 To deploy to Vercel:
 
@@ -144,3 +144,10 @@ To deploy to Vercel:
 From then on the workflow deploys on every push to `main` (production) and on each pull request from a branch in this repository (a preview; Dependabot's pull requests can't read these secrets, so they get none). Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
 
 Every pull request from a branch in this repository, once it's out of draft, also gets a review from Claude (`.github/workflows/review.yml`): its findings come as inline comments, or as one summary comment when there are none, and it follows `REVIEW.md`. It never approves, requests changes, pushes or merges. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`, so it runs on that Claude subscription. Without it, as in a fresh fork and on Dependabot's pull requests, the review is skipped. It's also skipped on a pull request that changes `review.yml`, since Claude's action only runs the workflow as it is on the default branch. Both of these skips say why in a notice on the run's summary, and a review that ends without running Claude fails.
+
+## License
+
+Tomo is released under the [MIT License](LICENSE). Two parts come from elsewhere and keep their own license, with its text beside them:
+
+- Inter's fonts in `src/assets/fonts/`: the [SIL Open Font License 1.1](src/assets/fonts/LICENSE.txt).
+- The `modern-web-guidance` skill in `.agents/skills/`: the [Apache License 2.0](.agents/skills/modern-web-guidance-LICENSE).
