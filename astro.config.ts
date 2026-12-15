@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
 import { defineConfig, fontProviders } from "astro/config";
+import { accentFile } from "./src/lib/accent-file.ts";
 import {
   arrivalScript,
   searchShortcutScript,
@@ -12,7 +13,6 @@ import {
 } from "./src/lib/inline-code.ts";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
-import { accentFile } from "./src/lib/accent-file.ts";
 import { cvPrintRoute } from "./src/lib/cv-print-route.ts";
 import { accentMinimal } from "./src/lib/shiki-theme.ts";
 import { siteAddress } from "./src/lib/site-address.ts";
