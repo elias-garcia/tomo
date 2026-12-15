@@ -14,7 +14,7 @@ The content in this repository is a sample: a fictional engineer, with made-up c
 
 ## Requirements
 
-- Node 26
+- Node 22.23.4 or later
 - Google Chrome, which prints the CV to PDF during the build
 
 ## Getting started
