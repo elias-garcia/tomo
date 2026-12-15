@@ -5,6 +5,8 @@ import { compareCodeUnits, compareText } from "./format.ts";
 // it.
 export const entryFolders = ["work", "projects"] as const;
 export const sectionsFolder = "sections";
+// Where the sections and their entries are, from the project's root.
+export const sectionsPath = `src/content/${sectionsFolder}`;
 
 type Dated = { readonly title: string } & (
   { readonly date: string } | { readonly start: string }

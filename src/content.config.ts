@@ -1,7 +1,7 @@
 import { defineCollection, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { entryFolders, sectionsFolder } from "./lib/entries.ts";
+import { entryFolders, sectionsPath } from "./lib/entries.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
 
@@ -140,7 +140,7 @@ const projects = section("projects", ({ image }) => dated(image));
 // The sections after Writing, which the site defines: each one is a YAML
 // file, and its entries are in the folder of the same name beside it.
 const sections = defineCollection({
-  loader: glob({ pattern: "*.yaml", base: `./src/content/${sectionsFolder}` }),
+  loader: glob({ pattern: "*.yaml", base: `./${sectionsPath}` }),
   schema: z
     .object({
       title: z.string().min(1),
@@ -157,7 +157,7 @@ const sections = defineCollection({
 const sectionEntries = defineCollection({
   loader: glob({
     pattern: "**/*.mdx",
-    base: `./src/content/${sectionsFolder}`,
+    base: `./${sectionsPath}`,
   }),
   schema: ({ image }) => z.union([dated(image), period(image)]),
 });

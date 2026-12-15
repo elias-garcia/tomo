@@ -1,19 +1,33 @@
 import type { CollectionEntry } from "astro:content";
 import { dirname } from "node:path";
-import { byNewestThenTitle, sectionsFolder } from "./entries.ts";
+import { byNewestThenTitle, sectionsPath } from "./entries.ts";
 import { compareText } from "./format.ts";
 
-type Section = Pick<CollectionEntry<"sections">, "id" | "data">;
+type Section = Pick<CollectionEntry<"sections">, "filePath" | "data">;
 
 type SectionEntry = Pick<
   CollectionEntry<"sectionEntries">,
   "id" | "filePath" | "data"
 >;
 
-// An entry's id is its section's folder and its name: "speaking/my-talk".
+// A path in the sections folder, split into its parts: "speaking/my-talk.mdx"
+// is ["speaking", "my-talk.mdx"]. Read from files' paths, not ids: the glob
+// loader slugs ids and drops a trailing "/index" from them.
+const partsOf = (filePath: string | undefined) =>
+  filePath?.startsWith(`${sectionsPath}/`)
+    ? filePath.slice(sectionsPath.length + 1).split("/")
+    : [];
+
+// A section's name is its file's: "speaking.yaml" is "speaking".
+const nameOf = ({ filePath }: Section) => {
+  const parts = partsOf(filePath);
+  return parts.length === 1 ? parts[0]?.replace(/\.yaml$/, "") : undefined;
+};
+
+// An entry's file is in its section's folder: "speaking/my-talk.mdx".
 // Anything else is not in a section's folder.
-const sectionOf = ({ id }: SectionEntry) => {
-  const parts = id.split("/");
+const sectionOf = ({ filePath }: SectionEntry) => {
+  const parts = partsOf(filePath);
   return parts.length === 2 ? parts[0] : undefined;
 };
 
@@ -29,10 +43,10 @@ export function groupSections<Entry extends SectionEntry>(
     const folder = sectionOf(entry);
     if (folder === undefined) {
       throw new Error(
-        `${file} is not in a section's folder: move it to src/content/${sectionsFolder}/<section>/.`,
+        `${file} is not in a section's folder: move it to ${sectionsPath}/<section>/.`,
       );
     }
-    const section = sections.find(({ id }) => id === folder);
+    const section = sections.find((section) => nameOf(section) === folder);
     if (section === undefined) {
       throw new Error(`${file} has no section: add ${dirname(file)}.yaml.`);
     }
@@ -51,7 +65,7 @@ export function groupSections<Entry extends SectionEntry>(
     .map((section) => ({
       title: section.data.title,
       entries: entries
-        .filter((entry) => sectionOf(entry) === section.id)
+        .filter((entry) => sectionOf(entry) === nameOf(section))
         .toSorted((a, b) => byNewestThenTitle(a.data, b.data)),
     }))
     .filter(({ entries }) => entries.length > 0);
