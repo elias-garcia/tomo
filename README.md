@@ -56,6 +56,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - `writing/`: the blog's posts.
   - `interface/`: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts.
+  - `logo.svg`: the logo.
 - `src/site.config.ts`: the site's settings, its address included.
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
@@ -129,6 +130,14 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 - `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon and the app icons in it. Run `npm run generate:accent` to see a change in `npm run dev`.
+
+## Replacing the logo
+
+The logo is `src/assets/logo.svg`: replace that file and the header, the footer, the favicon and the app icons all change with it.
+
+Draw it in one colour, `currentColor` (a shape with no `fill` takes it too), and make lighter parts with `opacity` rather than a lighter colour. The site paints it in the accent, and in the dark theme's accent where the page is dark. The mark is scaled to fit the icons, at any size and shape.
+
+The build fails, saying why, if the SVG sets any other colour, has a `<style>` element (use attributes instead) or has an `id`: the page shows the logo twice, in the header and the footer, so remove ids and the clip paths, masks or gradients that use them.
 
 ## Deploying
 
