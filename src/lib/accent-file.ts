@@ -5,6 +5,7 @@ import { accents, accentValues, type AccentValue } from "./accent.ts";
 import {
   accentPath,
   colourIn,
+  darkRoot,
   darkStart,
   themeBlocks,
   tokensPath,
@@ -40,7 +41,7 @@ ${declarations(accent, values.light, "  ")}
 }
 
 ${darkStart} {
-  :root:where(:not([data-palette="light"])) {
+  ${darkRoot} {
 ${declarations(accent, values.dark, "    ")}
   }
 }

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { colourIn, darkStart, joinThemeBlocks, themeBlocks } from "./tokens.ts";
+import {
+  colourIn,
+  darkRoot,
+  darkStart,
+  joinThemeBlocks,
+  themeBlocks,
+  tokensPath,
+} from "./tokens.ts";
 
 // tokens.css's blocks, forced colours included, and accent.css's.
 const tokens = `:root {
@@ -8,7 +16,7 @@ const tokens = `:root {
 }
 
 ${darkStart} {
-  :root:where(:not([data-palette="light"])) {
+  ${darkRoot} {
     --bg: #09090b;
   }
 }
@@ -26,7 +34,7 @@ const accent = `:root {
 }
 
 ${darkStart} {
-  :root:where(:not([data-palette="light"])) {
+  ${darkRoot} {
     --accent: #7c86ff;
     --tint: #1e1a4d;
   }
@@ -63,4 +71,13 @@ test("colourIn names the file when a token has no hex value", () => {
     () => colourIn(light, "light", "missing", "tokens.css"),
     /No light value for --missing in tokens\.css/,
   );
+});
+
+test("tokens.css's dark block uses the selector accent.css is written with", async () => {
+  const { dark } = themeBlocks(await readFile(tokensPath, "utf8"), tokensPath);
+  const firstRule = dark
+    .split("\n")
+    .slice(1)
+    .find((line) => line.trimEnd().endsWith("{"));
+  assert.equal(firstRule, `  ${darkRoot} {`);
 });

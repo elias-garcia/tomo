@@ -20,7 +20,7 @@ test("accentCss uses tokens.css's selectors and names each shade", () => {
   assert.match(css, /^:root \{$/m);
   assert.match(
     css,
-    /^ {2}:root:where\(:not\(\[data-palette="light"\]\)\) \{$/m,
+    /^@media \(prefers-color-scheme: dark\) \{\n {2}:root:where\(:not\(\[data-palette="light"\]\)\) \{$/m,
   );
   assert.match(css, /--accent: #[0-9a-f]{6}; \/\* indigo-\d+ \*\//);
 });

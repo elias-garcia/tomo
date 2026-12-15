@@ -10,6 +10,9 @@ export const tokensPath = "src/styles/tokens.css";
 export const accentPath = "src/styles/accent.css";
 
 export const darkStart = "@media (prefers-color-scheme: dark)";
+// tokens.css's dark selector, inside darkStart: it leaves the CV's print page
+// (data-palette="light") light, and :where() keeps the forced colours winning.
+export const darkRoot = ':root:where(:not([data-palette="light"]))';
 
 type Theme = "light" | "dark";
 
