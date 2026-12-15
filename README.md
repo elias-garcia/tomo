@@ -130,6 +130,7 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon and the app icons in it. Run `npm run generate:accent` to see a change in `npm run dev`.
 - `locale` (`"en-US"` by default): the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
+- `analytics` (`false` by default): [Vercel Web Analytics](https://vercel.com/docs/analytics), cookieless page views. Turn it on only for a site deployed to Vercel with Web Analytics enabled in the project. Only Vercel serves its script, so with it on, every other build requests a missing file and logs an error: `npm run dev`, `astro preview` and the build CI checks, Lighthouse included.
 
 ## Deploying
 
