@@ -136,7 +136,7 @@ GitHub Actions runs every check on each pull request and on `main`. Deploying is
 To deploy to Vercel:
 
 1. Create a Vercel project and link it with `npx vercel link`, which writes its IDs to `.vercel/project.json`.
-2. Add three repository secrets in GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, a token made in Vercel's account settings; `VERCEL_ORG_ID`, the `orgId` from `.vercel/project.json`; and `VERCEL_PROJECT_ID`, its `projectId`.
+2. Add three repository secrets in GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, a token made in Vercel's account settings; `VERCEL_ORG_ID`, the `orgId` from `.vercel/project.json`; and `VERCEL_PROJECT_ID`, its `projectId`. They must be repository secrets, not environment secrets: until all three are, every run skips the deploy and says so in a notice on its summary.
 
 From then on the workflow deploys on every push to `main` (production) and on each pull request from a branch in this repository (a preview; Dependabot's pull requests can't read these secrets, so they get none). Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
 

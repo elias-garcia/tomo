@@ -49,18 +49,22 @@ jobs:
 
   # A job's `if` can't read secrets, so the deploy job reads this output. It
   # has a job of its own because naming a secret hands its value to the
-  # runner, and this one runs no code from the repository.
+  # runner, and this one runs no code from the repository. Environment secrets
+  # don't count: this job has no environment.
   vercel:
     runs-on: ubuntu-latest
+    env:
+      CONFIGURED: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
     outputs:
-      configured: ${{ secrets.VERCEL_TOKEN != '' }}
+      configured: ${{ env.CONFIGURED }}
     steps:
-      - run: "true"
+      - if: env.CONFIGURED != 'true'
+        run: echo "::notice::No deploy to Vercel. It needs three repository secrets, VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID, and this run can't read them all."
 
   # Vercel only hosts what this job uploads: its own builds can't run Chrome,
   # which prints the CV (vercel.json turns them off). Its project and token are
   # repository secrets: VERCEL_ORG_ID, VERCEL_PROJECT_ID and VERCEL_TOKEN.
-  # Without VERCEL_TOKEN, as in a fresh fork, the job is skipped.
+  # Without all three, as in a fresh fork, the job is skipped.
   deploy:
     needs: [checks, vercel]
     # Never for a fork's pull request, even where a repository sends it
@@ -95,8 +99,10 @@ jobs:
       - run: npx playwright install chrome
       - run: npm install --global vercel@68.2.0
       # The Vercel token can deploy to production, so only the two steps that
-      # talk to Vercel get it: never the build, which runs every package's
-      # code. The dependencies are already installed (vercel.json's empty
+      # talk to Vercel name it. That keeps it out of the other steps, not off
+      # the runner: the job names it, so the runner holds it from the start,
+      # and the install and the build run every package's code there. The
+      # dependencies are already installed (vercel.json's empty
       # installCommand).
       - run: vercel pull --yes --environment="$ENVIRONMENT"
         env:
