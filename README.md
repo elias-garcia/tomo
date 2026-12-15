@@ -144,4 +144,7 @@ Every pull request from a branch in this repository, once it's out of draft, als
 
 ## License
 
-[MIT](LICENSE), except the Inter fonts in `src/assets/fonts/`, which are under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt).
+[MIT](LICENSE), except:
+
+- the Inter fonts in `src/assets/fonts/`, which are under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt);
+- the `modern-web-guidance` skill in `.agents/skills/modern-web-guidance/`, a copy of [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), which is under the [Apache License 2.0](.agents/skills/modern-web-guidance.LICENSE).
