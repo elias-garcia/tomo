@@ -39,19 +39,24 @@ export function requireEmail(
 }
 
 // Entries go newest first, by their date or the start of their range, then
-// by title. Dates are "2024" or "2024-01", which sort as text.
+// by title. Dates are "2024" or "2024-01", which sort by their characters,
+// however the site's language collates text.
+function compareDates(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function byDateThenTitle(
   a: { readonly date: string; readonly title: string },
   b: { readonly date: string; readonly title: string },
 ): number {
-  return compareText(b.date, a.date) || compareText(a.title, b.title);
+  return compareDates(b.date, a.date) || compareText(a.title, b.title);
 }
 
 function byStartThenTitle(
   a: { readonly start: string; readonly title: string },
   b: { readonly start: string; readonly title: string },
 ): number {
-  return compareText(b.start, a.start) || compareText(a.title, b.title);
+  return compareDates(b.start, a.start) || compareText(a.title, b.title);
 }
 
 export async function getWork() {

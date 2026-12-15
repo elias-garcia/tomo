@@ -1,96 +1,156 @@
+import { site } from "../site.config.ts";
 import { fill } from "./template.ts";
 
-const locale = "en-US";
+// Every value the site formats for its language, in the locale given: the
+// site's is `locale` in site.config.ts, and the tests try others.
+export function localeFormat(locale: string) {
+  const collator = new Intl.Collator(locale);
 
-const collator = new Intl.Collator(locale);
+  const year = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
-export function compareText(a: string, b: string): number {
-  return collator.compare(a, b);
-}
+  const monthYear = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
-const monthYear = new Intl.DateTimeFormat(locale, {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+  // No fallback: an unknown code gives no name, instead of the code itself.
+  const regions = new Intl.DisplayNames(locale, {
+    type: "region",
+    fallback: "none",
+  });
 
-// No fallback: an unknown code gives no name, instead of the code itself.
-const regions = new Intl.DisplayNames(locale, {
-  type: "region",
-  fallback: "none",
-});
+  const alternatives = new Intl.ListFormat(locale, { type: "disjunction" });
 
-export function formatCountry(code: string): string {
-  const name = regions.of(code);
-  if (name === undefined) {
-    throw new Error(`No country name for "${code}".`);
+  const kilobytes = new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "kilobyte",
+    maximumFractionDigits: 0,
+  });
+
+  const longDate = new Intl.DateTimeFormat(locale, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+
+  const mediumDate = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+
+  const monthDay = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
+  const plural = new Intl.PluralRules(locale);
+
+  // An entry's date ("2024" or "2024-01") as the site shows it: the year
+  // alone, or the month with its year ("Jan 2024").
+  function formatEntryDate(value: string): string {
+    return /^\d{4}$/.test(value)
+      ? year.format(new Date(`${value}-01-01T00:00:00Z`))
+      : monthYear.format(new Date(`${value}-01T00:00:00Z`));
   }
-  return name;
+
+  return {
+    compareText(a: string, b: string): number {
+      return collator.compare(a, b);
+    },
+
+    formatCountry(code: string): string {
+      const name = regions.of(code);
+      if (name === undefined) {
+        throw new Error(`No country name for "${code}".`);
+      }
+      return name;
+    },
+
+    // "PDF or Markdown".
+    formatAlternatives(items: readonly string[]): string {
+      return alternatives.format(items);
+    },
+
+    formatMonthDay(date: Date): string {
+      return monthDay.format(date);
+    },
+
+    formatLongDate(date: Date): string {
+      return longDate.format(date);
+    },
+
+    formatMediumDate(date: Date): string {
+      return mediumDate.format(date);
+    },
+
+    formatMonthYear(date: Date): string {
+      return monthYear.format(date);
+    },
+
+    // A count in words, from a content file's templates: "{count} posts".
+    formatCount(
+      count: number,
+      templates: { readonly one: string; readonly other: string },
+    ): string {
+      const template =
+        plural.select(count) === "one" ? templates.one : templates.other;
+      return fill(template, { count: String(count) });
+    },
+
+    formatFileSize(bytes: number): string {
+      return kilobytes
+        .format(Math.max(1, Math.round(bytes / 1000)))
+        .toUpperCase();
+    },
+
+    formatEntryDate,
+
+    // `present` stands in for the end of a range that hasn't ended ("now").
+    formatEntryRange(
+      { start, end }: { readonly start: string; readonly end: string },
+      present: string,
+    ): string {
+      return `${formatEntryDate(start)} – ${end === "now" ? present : formatEntryDate(end)}`;
+    },
+  };
 }
 
-const alternatives = new Intl.ListFormat(locale, { type: "disjunction" });
+export const {
+  compareText,
+  formatCountry,
+  formatAlternatives,
+  formatMonthDay,
+  formatLongDate,
+  formatMediumDate,
+  formatMonthYear,
+  formatCount,
+  formatFileSize,
+  formatEntryDate,
+  formatEntryRange,
+} = localeFormat(site.locale);
 
-// "PDF or Markdown".
-export function formatAlternatives(items: readonly string[]): string {
-  return alternatives.format(items);
-}
-
-const kilobytes = new Intl.NumberFormat(locale, {
-  style: "unit",
-  unit: "kilobyte",
-  maximumFractionDigits: 0,
-});
-
-const longDate = new Intl.DateTimeFormat(locale, {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
-
-const mediumDate = new Intl.DateTimeFormat(locale, {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-
-const monthDay = new Intl.DateTimeFormat(locale, {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-export function formatMonthDay(date: Date): string {
-  return monthDay.format(date);
-}
-
-export function formatLongDate(date: Date): string {
-  return longDate.format(date);
-}
-
-export function formatMediumDate(date: Date): string {
-  return mediumDate.format(date);
+// The locale as Open Graph writes it, language_TERRITORY, where a territory
+// is a country: "en-US" is "en_US", and a language alone or with a wider
+// region takes its likeliest country ("fr" is "fr_FR", "es-419" is "es_ES").
+export function openGraphLocale(locale: string): string {
+  const { language, region } = new Intl.Locale(locale).maximize();
+  const country =
+    region !== undefined && /^[A-Z]{2}$/.test(region)
+      ? region
+      : new Intl.Locale(language).maximize().region;
+  return country === undefined ? language : `${language}_${country}`;
 }
 
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function formatMonthYear(date: Date): string {
-  return monthYear.format(date);
-}
-
 export function isoMonth(date: Date): string {
   return date.toISOString().slice(0, 7);
-}
-
-const plural = new Intl.PluralRules(locale);
-
-// A count in words, from a content file's templates: "{count} posts".
-export function formatCount(
-  count: number,
-  templates: { readonly one: string; readonly other: string },
-): string {
-  const template =
-    plural.select(count) === "one" ? templates.one : templates.other;
-  return fill(template, { count: String(count) });
 }
 
 // Text as one word safe in a file name or an address: without accents, and
@@ -102,24 +162,4 @@ export function hyphenated(text: string): string {
     .replace(/\p{M}/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-}
-
-export function formatFileSize(bytes: number): string {
-  return kilobytes.format(Math.max(1, Math.round(bytes / 1000))).toUpperCase();
-}
-
-// An entry's date ("2024" or "2024-01") as the site shows it: the year
-// alone, or "Jan 2024".
-export function formatEntryDate(value: string): string {
-  return /^\d{4}$/.test(value)
-    ? value
-    : monthYear.format(new Date(`${value}-01T00:00:00Z`));
-}
-
-// `present` stands in for the end of a range that hasn't ended ("now").
-export function formatEntryRange(
-  { start, end }: { readonly start: string; readonly end: string },
-  present: string,
-): string {
-  return `${formatEntryDate(start)} – ${end === "now" ? present : formatEntryDate(end)}`;
 }

@@ -9,4 +9,7 @@ export const site = {
   search: true,
   // A Tailwind palette for tokens.css, the logo and the icons; see README.
   accent: "indigo",
-} satisfies { url: string; search: boolean; accent: Accent };
+  // The language dates and other values are formatted in, and the pages'
+  // `lang`: a BCP 47 tag, like "en-US" or "es".
+  locale: "en-US",
+} satisfies { url: string; search: boolean; accent: Accent; locale: string };

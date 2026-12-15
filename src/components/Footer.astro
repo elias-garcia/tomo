@@ -74,6 +74,8 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
   const offset = document.querySelector("[data-footer-offset]");
 
   function utcOffsetMinutes(date: Date, zone: string): number {
+    // Read, never shown: English writes the offset as "GMT+05:30" for the
+    // pattern below, where other languages may use other words or digits.
     const name = new Intl.DateTimeFormat("en", {
       timeZone: zone,
       timeZoneName: "longOffset",
@@ -148,7 +150,9 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
   }
 
   if (year !== null) {
-    year.textContent = String(new Date().getFullYear());
+    year.textContent = new Intl.NumberFormat(document.documentElement.lang, {
+      useGrouping: false,
+    }).format(new Date().getFullYear());
   }
   if (timeZone !== undefined) {
     update(timeZone);

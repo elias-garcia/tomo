@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatEntryDate, formatEntryRange, hyphenated } from "./format.ts";
+import {
+  formatEntryDate,
+  formatEntryRange,
+  hyphenated,
+  localeFormat,
+  openGraphLocale,
+} from "./format.ts";
 
 test("hyphenated drops accents and makes each run of other characters a hyphen", () => {
   assert.equal(hyphenated("Zoë Müller-Smith"), "Zoe-Muller-Smith");
@@ -29,4 +35,47 @@ test("formatEntryRange ends an open range with the word given", () => {
     formatEntryRange({ start: "2023-07", end: "2024-01" }, "Now"),
     "Jul 2023 – Jan 2024",
   );
+});
+
+test("localeFormat formats dates, counts and names in the locale given", () => {
+  const spanish = localeFormat("es-ES");
+  const date = new Date("2024-03-05T00:00:00Z");
+  assert.equal(spanish.formatLongDate(date), "5 de marzo de 2024");
+  assert.equal(spanish.formatMediumDate(date), "5 mar 2024");
+  assert.equal(spanish.formatMonthDay(date), "5 mar");
+  assert.equal(spanish.formatMonthYear(date), "mar 2024");
+  assert.equal(
+    spanish.formatEntryRange({ start: "2023-07", end: "now" }, "Ahora"),
+    "jul 2023 – Ahora",
+  );
+  assert.equal(spanish.formatCountry("DE"), "Alemania");
+  assert.equal(
+    spanish.formatAlternatives(["PDF", "Markdown"]),
+    "PDF o Markdown",
+  );
+  assert.equal(spanish.formatFileSize(12_400), "12 KB");
+
+  const german = localeFormat("de-DE");
+  assert.equal(german.formatLongDate(date), "5. März 2024");
+  assert.equal(german.formatMonthYear(date), "März 2024");
+
+  const japanese = localeFormat("ja");
+  assert.equal(
+    japanese.formatEntryRange({ start: "2023-07", end: "2024" }, "現在"),
+    "2023年7月 – 2024年",
+  );
+});
+
+test("localeFormat picks a count's template by the locale's plural rules", () => {
+  const templates = { one: "{count} entrada", other: "{count} entradas" };
+  assert.equal(localeFormat("es").formatCount(1, templates), "1 entrada");
+  assert.equal(localeFormat("es").formatCount(0, templates), "0 entradas");
+  assert.equal(localeFormat("fr").formatCount(0, templates), "0 entrada");
+});
+
+test("openGraphLocale writes language_TERRITORY", () => {
+  assert.equal(openGraphLocale("en-US"), "en_US");
+  assert.equal(openGraphLocale("pt-BR"), "pt_BR");
+  assert.equal(openGraphLocale("fr"), "fr_FR");
+  assert.equal(openGraphLocale("es-419"), "es_ES");
 });
