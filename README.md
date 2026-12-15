@@ -15,7 +15,7 @@ The content in this repository is a sample: a fictional engineer, with made-up c
 ## Requirements
 
 - Node 26 or later
-- Google Chrome, which prints the CV to PDF during the build
+- On Linux, the system libraries Chromium needs: on Debian or Ubuntu, `npx playwright install-deps chromium` installs them
 
 ## Getting started
 
@@ -25,26 +25,25 @@ Fork this repository, or clone it and keep it as a remote, so you can merge late
 git clone https://github.com/<you>/<your-site>.git
 cd <your-site>
 npm install
-npm run generate:cv   # prints public/cv.pdf, which the dev server needs once
 npm run dev
 ```
 
 ## Commands
 
-| Command                          | What it does                                                                                               |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                    | Writes the accent and starts the dev server                                                                |
-| `npm run build`                  | Fetches link previews, writes the accent and type-checks, prints the CV and builds `dist/`                 |
-| `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every build and dev start |
-| `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes                     |
-| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages                                             |
-| `npm run format`                 | Formats with Prettier                                                                                      |
-| `npm run lint`                   | Lints with ESLint                                                                                          |
-| `npm test`                       | Runs the unit tests                                                                                        |
-| `npm run check:html`             | Validates the built pages                                                                                  |
-| `npm run check:a11y`             | Checks every page and state with axe, in both themes                                                       |
-| `npm run check:lighthouse`       | Runs Lighthouse on every page; CI runs it on every pull request                                            |
-| `npm run check:lighthouse:open`  | Opens the last Lighthouse report                                                                           |
+| Command                          | What it does                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                    | Prints the CV at startup only, warning where `generate:cv` would fail, then writes the accent and starts the dev server |
+| `npm run build`                  | Fetches link previews, writes the accent and type-checks, prints the CV and builds `dist/`                              |
+| `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every build and dev start              |
+| `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes                                  |
+| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages, has a Type 3 font or doesn't read back                  |
+| `npm run format`                 | Formats with Prettier                                                                                                   |
+| `npm run lint`                   | Lints with ESLint                                                                                                       |
+| `npm test`                       | Runs the unit tests                                                                                                     |
+| `npm run check:html`             | Validates the built pages                                                                                               |
+| `npm run check:a11y`             | Checks every page and state with axe, in both themes                                                                    |
+| `npm run check:lighthouse`       | Runs Lighthouse on every page; CI runs it on every pull request                                                         |
+| `npm run check:lighthouse:open`  | Opens the last Lighthouse report                                                                                        |
 
 Before pushing, run `npm run format && npm run lint && npm test && npm run build && npm run check:html`, and `npm run check:a11y` when the change touches what a visitor sees.
 
@@ -138,7 +137,7 @@ Set `font` in `src/site.config.ts` to the name of a [Google Fonts](https://fonts
 
 - The family needs weights 400, 500 and 600, and an italic for the pages. Astro warns about any it doesn't have, and the build stops without a 400 or a 600, which the share images use.
 - The CV and the share images use its static files, one per weight; the pages use the variable font where the family has one.
-- A font with fewer characters than Inter may leave some names in a fallback font, on the pages and in the CV. The CV's print fails only where that fallback is embedded in a format parsers read badly (Type 3), as macOS's system font is; on most Linux machines, CI's included, it isn't, and the print passes.
+- A font with fewer characters than Inter may leave some names in a fallback font, on the pages and in the CV. The CV's print fails (in `npm run dev`, it warns) only where that fallback is embedded in a format parsers read badly (Type 3), as macOS's system font is; on most Linux machines, CI's included, it isn't, and the print passes.
 
 ## Site settings
 
@@ -155,12 +154,14 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, `engines.node` and the `@types/node` major in `package.json`, and "Requirements" above, together.
 
+The build prints the CV with the Chromium that `npm install` brings. The included GitHub Actions workflow runs it, so that's the default. To build on another host, check that Chromium can run in its build step. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together. `allowScripts` in `package.json` approves `@playwright/browser-chromium`'s install script, at any version, because npm skips install scripts it doesn't approve and that one downloads Chromium.
+
 To deploy to Vercel:
 
 1. Create a Vercel project and link it with `npx vercel link`, which writes its IDs to `.vercel/project.json`.
 2. Add three repository secrets in GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, a token made in Vercel's account settings; `VERCEL_ORG_ID`, the `orgId` from `.vercel/project.json`; and `VERCEL_PROJECT_ID`, its `projectId`. They must be repository secrets, not environment secrets. With none of them, every run skips the deploy and says so in a notice on its summary; with only some, the run fails and names the missing ones.
 
-From then on the workflow deploys on every push to `main` (production) and on each pull request from a branch in this repository (a preview; Dependabot's pull requests can't read these secrets, so they get none). Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys are off (`vercel.json`).
+From then on the workflow deploys on every push to `main` (production) and on each pull request from a branch in this repository (a preview; Dependabot's pull requests can't read these secrets, so they get none). Vercel only hosts what GitHub Actions builds: its own builds can't run Chromium, so its Git deploys are off (`vercel.json`).
 
 Every pull request from a branch in this repository, once it's out of draft, also gets a review from Claude (`.github/workflows/review.yml`): its findings come as inline comments, or as one summary comment when there are none, and it follows `REVIEW.md`. It never approves, requests changes, pushes or merges. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`, so it runs on that Claude subscription. Without it, as in a fresh fork and on Dependabot's pull requests, the review is skipped. It's also skipped on a pull request that changes `review.yml`, since Claude's action only runs the workflow as it is on the default branch. Both of these skips say why in a notice on the run's summary, and a review that ends without running Claude fails.
 

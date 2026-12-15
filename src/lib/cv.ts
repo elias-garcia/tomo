@@ -273,7 +273,7 @@ async function getPdfSize(): Promise<number> {
     return (await stat("public/cv.pdf")).size;
   } catch (error) {
     throw new Error(
-      "public/cv.pdf is missing: print it with `npm run generate:cv` (`npm run build` does too).",
+      "public/cv.pdf is missing: print it with `npm run generate:cv` (`npm run dev` and `npm run build` do too).",
       { cause: error },
     );
   }

@@ -2,6 +2,7 @@ import { build, preview } from "astro";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium } from "playwright";
 import { cvPrintRoute } from "../src/lib/cv-print-route.ts";
@@ -13,6 +14,14 @@ import { routes } from "../src/lib/routes.ts";
 // site's build.
 const output = new URL("../public/cv.pdf", import.meta.url);
 const maximumPages = 2;
+// `npm run dev` passes --dev: there a CV that fails its checks is still
+// written, with a warning, so the dev server starts and the author can fix
+// it; `npm run build` prints it again, so that PDF never ships. A CV that
+// can't be printed at all still stops dev, and that includes any error that
+// fails the site's build, since the print builds the whole site.
+const { values: options } = parseArgs({
+  options: { dev: { type: "boolean", default: false } },
+});
 
 // Whitespace is left out on both sides: a parser may split or join lines.
 function compact(text: string): string {
@@ -23,11 +32,12 @@ function compact(text: string): string {
 // a glyph without a character code of its own (one of the font's alternates)
 // as nothing, which drops digits, dots and dashes.
 async function checkPdf(pdf: Buffer, pageText: string) {
+  const problems: string[] = [];
   // The static fonts embed as TrueType. A Type 3 font, which some parsers read
   // badly, means they didn't load or a character fell back to another font.
-  // Chrome writes font dictionaries uncompressed, so the marker is plain text.
+  // Chromium writes font dictionaries uncompressed, so the marker is plain text.
   if (pdf.includes("/Type3")) {
-    throw new Error(
+    problems.push(
       "The CV's PDF has a font embedded as Type 3: the print page's static fonts didn't load, or a character fell back to another font.",
     );
   }
@@ -35,7 +45,7 @@ async function checkPdf(pdf: Buffer, pageText: string) {
   try {
     const parsed = await loading.promise;
     if (parsed.numPages > maximumPages) {
-      throw new Error(
+      problems.push(
         `The CV is ${String(parsed.numPages)} pages long; it must fit ${String(maximumPages)}. Shorten an entry, or set \`cv: false\` on one to keep it on the site only.`,
       );
     }
@@ -53,11 +63,11 @@ async function checkPdf(pdf: Buffer, pageText: string) {
       while (read[at] === expected[at]) {
         at += 1;
       }
-      throw new Error(
+      problems.push(
         `The CV's text reads "${read.slice(at, at + 40)}" where the page has "${expected.slice(at, at + 40)}".`,
       );
     }
-    return parsed.numPages;
+    return { pages: parsed.numPages, problems };
   } finally {
     await loading.destroy();
   }
@@ -81,12 +91,14 @@ try {
   });
   const server = await preview({ outDir, logLevel: "warn" });
   try {
-    // Chrome writes its user agent into the PDF as the Creator: given one at
-    // launch, the field names the program rather than the machine. A page's
-    // own user agent doesn't reach the PDF.
+    // Chromium writes its user agent into the PDF as the Creator: given one
+    // at launch, the field names the program rather than the machine. A
+    // page's own user agent doesn't reach the PDF.
+    // The channel picks the full Chromium in new headless mode, the one
+    // Lighthouse runs, instead of the headless shell Playwright defaults to.
     const browser = await chromium.launch({
-      channel: "chrome",
-      args: ["--user-agent=Google Chrome"],
+      channel: "chromium",
+      args: ["--user-agent=Chromium"],
     });
     try {
       const page = await browser.newPage();
@@ -106,13 +118,26 @@ try {
         tagged: true,
         outline: true,
       });
-      const pages = await checkPdf(pdf, await page.locator("main").innerText());
+      const { pages, problems } = await checkPdf(
+        pdf,
+        await page.locator("main").innerText(),
+      );
+      if (options.dev) {
+        for (const problem of problems) {
+          console.warn(`Warning: ${problem}`);
+        }
+      } else if (problems.length > 0) {
+        throw new Error(problems.join("\n"));
+      }
       // public/ holds only cv.pdf, which git doesn't keep, so a fresh clone
       // has no public/ to write into.
       await mkdir(new URL(".", output), { recursive: true });
       await writeFile(output, pdf);
+      const summary = `${String(pages)} pages, ${String(pdf.length)} bytes`;
       console.log(
-        `Printed the CV: ${String(pages)} pages, ${String(pdf.length)} bytes.`,
+        problems.length > 0
+          ? `Printed the CV, with the warnings above, which fail \`npm run build\`: ${summary}.`
+          : `Printed the CV: ${summary}.`,
       );
     } finally {
       await release("close the browser", browser.close());

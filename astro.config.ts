@@ -136,7 +136,7 @@ export default defineConfig({
     },
     {
       // The same font as static TrueType files, one per weight, for the CV's
-      // print page and the share images: Chrome embeds a variable font in a
+      // print page and the share images: Chromium embeds a variable font in a
       // PDF as Type 3, which some parsers read badly, and Satori reads no
       // woff2. Google sends each weight whole, every subset in one file.
       ...siteFont,
@@ -145,7 +145,7 @@ export default defineConfig({
       styles: ["normal"],
       formats: ["ttf"],
       // No size-matched local fallback (Arial) first: a character the font
-      // lacks falls to the system font, and where Chrome embeds that one as
+      // lacks falls to the system font, and where Chromium embeds that one as
       // Type 3 (a variable font, like macOS's), the CV's print check fails. A
       // static TrueType system font, as on most Linux machines, passes it.
       optimizedFallbacks: false,

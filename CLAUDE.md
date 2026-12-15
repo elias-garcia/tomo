@@ -31,7 +31,7 @@ For anything the canvas doesn't show yet:
 `npm run format && npm run lint && npm test && npm run build && npm run check:html`
 
 - Also run `npm run check:a11y` when a change touches what a visitor sees.
-- The build needs Google Chrome, which prints the CV.
+- The build prints the CV with the Chromium that `npm install` brings.
 - Lighthouse and the link checks run in CI only. Run Lighthouse here (`npm run check:lighthouse`, after a build) only to look into a failure there.
 
 ## Principles
@@ -76,4 +76,4 @@ For anything the canvas doesn't show yet:
 - Conventional commits, one logical change per commit.
 - New dependencies only when the task needs them. Always install the latest version.
 - No secrets in the repo, and no third-party scripts without a clear reason.
-- Vercel only hosts what GitHub Actions builds: its own builds can't run Chrome, so its Git deploys stay off.
+- Vercel only hosts what GitHub Actions builds: its own builds can't run Chromium, so its Git deploys stay off.
