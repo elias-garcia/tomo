@@ -8,13 +8,14 @@ import { readTokenColours } from "./tokens.ts";
 // accent's tokens. The app icons have no dark version: the mark in the light
 // accent on the light page's background.
 
-// The mark fits in a square whose side is a share of the icon's; the
-// maskable icon's stays inside the safe zone launchers crop to.
+// The mark's height is a share of the icon's side, as the canvas draws it,
+// and its width is capped so a wide logo stays inside the tile; the maskable
+// icon's mark stays inside the safe circle launchers crop to.
 export const appIcons = [
-  { name: "apple-touch-icon", size: 180, markSize: 0.5625 },
-  { name: "icon-192", size: 192, markSize: 0.5625 },
-  { name: "icon-512", size: 512, markSize: 0.5625 },
-  { name: "icon-maskable-512", size: 512, markSize: 0.46 },
+  { name: "apple-touch-icon", size: 180, markHeight: 0.5625, markWidth: 0.8 },
+  { name: "icon-192", size: 192, markHeight: 0.5625, markWidth: 0.8 },
+  { name: "icon-512", size: 512, markHeight: 0.5625, markWidth: 0.8 },
+  { name: "icon-maskable-512", size: 512, markHeight: 0.46, markWidth: 0.6 },
 ] as const;
 
 export type AppIcon = (typeof appIcons)[number];
@@ -22,7 +23,7 @@ export type AppIcon = (typeof appIcons)[number];
 const logo = checkLogo(logoSource);
 
 const icoSizes = [16, 32, 48];
-const icoTile = { markSize: 0.79, radius: 0.125 };
+const icoTile = { markHeight: 0.79, markWidth: 0.85, radius: 0.125 };
 
 async function lightIconColours() {
   const colour = await readTokenColours();
@@ -38,23 +39,28 @@ async function lightIconColours() {
 const oversampling = 4;
 const densityRange = { min: 1, max: 100_000 };
 
-// `markSize` and `radius` are shares of the side.
+// `markHeight`, `markWidth` and `radius` are shares of the side.
 async function iconPng(
   colours: { mark: string; background: string },
   {
     size,
-    markSize,
+    markHeight,
+    markWidth,
     radius = 0,
-  }: { size: number; markSize: number; radius?: number },
+  }: { size: number; markHeight: number; markWidth: number; radius?: number },
 ): Promise<Buffer> {
   const markSvg = Buffer.from(colouredLogo(logo, colours.mark));
-  const box = Math.round(size * markSize);
+  const box = {
+    width: Math.round(size * markWidth),
+    height: Math.round(size * markHeight),
+  };
   const { width, height } = await sharp(markSvg).metadata();
-  const density = (72 * oversampling * box) / Math.max(width, height);
+  const density =
+    72 * oversampling * Math.min(box.width / width, box.height / height);
   const mark = await sharp(markSvg, {
     density: Math.min(Math.max(density, densityRange.min), densityRange.max),
   })
-    .resize({ width: box, height: box, fit: "inside" })
+    .resize({ ...box, fit: "inside" })
     .png()
     .toBuffer({ resolveWithObject: true });
   const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size)}" height="${String(size)}"><rect width="${String(size)}" height="${String(size)}" rx="${String(size * radius)}" fill="${colours.background}"/></svg>`;
