@@ -2,24 +2,27 @@ name: Review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review]
+    # edited: a "Closes #N" added to the body changes the requirements, and a
+    # new base branch changes the diff. The job skips other edits.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
   issues: read
   pull-requests: write
 
-# A newer push makes the review of an older commit pointless.
-concurrency:
-  group: review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   review:
     # Pull requests from forks can't read the secrets.
     if: >-
       !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'edited' || github.event.changes.body || github.event.changes.base)
+    # A newer push, or a new body or base, makes the review in progress
+    # pointless. On the job, so a skipped edit doesn't cancel it.
+    concurrency:
+      group: review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Bash with pipefail: a failed API call in a pipe fails its step.
@@ -67,10 +70,11 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: git remote set-head origin "$DEFAULT_BRANCH"
 
-      # The issue the pull request closes is its requirements only if nobody
-      # but the owner could have written them: the owner opened it, or nobody
-      # else edited its title or text after its triage label was last removed,
-      # and it isn't back in triage.
+      # The issue the pull request closes is its requirements if the owner
+      # opened it, whoever edited it later: only people with write access can,
+      # and they can push code anyway. An issue someone else opened counts only
+      # if nobody but the owner edited its title or text after its triage label
+      # was last removed, and it isn't back in triage.
       - id: issue
         if: steps.head-before.outputs.current == 'true'
         env:
@@ -92,7 +96,7 @@ jobs:
                         timelineItems(itemTypes: [UNLABELED_EVENT, RENAMED_TITLE_EVENT], last: 100) {
                           nodes {
                             ... on UnlabeledEvent { createdAt label { name } }
-                            ... on RenamedTitleEvent { createdAt actor { login } }
+                            ... on RenamedTitleEvent { __typename createdAt actor { login } }
                           }
                         }
                         userContentEdits(first: 100) {
@@ -112,9 +116,9 @@ jobs:
                 else
                   ([$issue.timelineItems.nodes[] | select(.label.name == "triage") | .createdAt] | max) as $approved
                   | if $approved == null or any($issue.labels.nodes[]; .name == "triage") then
-                      {number: $issue.number, reason: "issue #\($issue.number) was opened by someone else and is in triage"}
+                      {number: $issue.number, reason: "issue #\($issue.number) was opened by someone else and hasn't left triage"}
                     elif any($issue.userContentEdits.nodes[]; .editedAt > $approved and .editor.login != $owner)
-                      or any($issue.timelineItems.nodes[]; .actor != null and .createdAt > $approved and .actor.login != $owner) then
+                      or any($issue.timelineItems.nodes[]; .__typename == "RenamedTitleEvent" and .createdAt > $approved and .actor.login != $owner) then
                       {number: $issue.number, reason: "issue #\($issue.number) was edited by someone else after triage"}
                     else
                       {number: $issue.number, reason: ""}
@@ -165,7 +169,8 @@ jobs:
           NO_ISSUE_REASON: ${{ steps.issue.outputs.reason }}
         run: |
           test -n "$VERDICT" || { echo "The review returned no verdict."; exit 1; }
-          must_fix=$(jq -r .must_fix <<< "$VERDICT")
+          must_fix=$(jq -e '.must_fix | select(type == "number" and . >= 0 and . == floor) | floor' <<< "$VERDICT") ||
+            { echo "The review returned no valid count."; exit 1; }
           if [ "$must_fix" -gt 0 ]; then
             event=REQUEST_CHANGES
             body="**Request changes**: $must_fix must-fix $([ "$must_fix" -eq 1 ] && echo finding || echo findings)."
