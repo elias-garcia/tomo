@@ -30,8 +30,15 @@ function withoutComments(source: string): string {
 
 // A tag ends at the first `>` outside quotes: an attribute's value may hold one.
 const tag = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
-const rootTag = /<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/i;
-const closingTag = /<\/svg\s*>/gi;
+// SVG is XML, so its tag names are case-sensitive.
+const rootTag = /<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/;
+const closingTag = /<\/svg\s*>/g;
+
+// Whether the markup has one of these elements, with or without a namespace
+// prefix like `svg:`.
+function hasElement(markup: string, names: string): boolean {
+  return new RegExp(`<(?:[\\w-]+:)?(?:${names})[\\s/>]`).test(markup);
+}
 
 // The tags alone: comments and text, like a <desc>, say nothing about how
 // the logo is drawn.
@@ -45,11 +52,13 @@ function tags(source: string): string {
 // (`fill: #000`, in a style attribute).
 function colourSettings(markup: string) {
   const attributes = [...markup.matchAll(attribute)].map((match) => ({
+    inStyle: false,
     property: (match[1] ?? "").toLowerCase(),
     written: match[0],
     value: match[3] ?? "",
   }));
   const declarations = [...markup.matchAll(declaration)].map((match) => ({
+    inStyle: true,
     property: (match[1] ?? "").toLowerCase(),
     written: match[0].trim(),
     value: match[2] ?? "",
@@ -65,19 +74,25 @@ function colourSettings(markup: string) {
 
 // Every colour the SVG sets other than currentColor.
 export function fixedColours(source: string): string[] {
-  return colourSettings(tags(source))
+  return fixedColoursIn(tags(source));
+}
+
+function fixedColoursIn(markup: string): string[] {
+  return colourSettings(markup)
     .filter(({ value }) => !allowedValues.has(value))
     .map(({ written }) => written);
 }
 
-// On the root, `inherit` and a `color` of currentColor take the colour from
-// outside the logo, the link around it or nothing, instead of the accent.
+// On the root, `inherit` takes the colour from outside the logo, the link
+// around it or nothing, instead of the accent; so does a `color` of
+// currentColor in a style attribute, which beats the site's own rule. A
+// `color` attribute doesn't: the site's rule beats it.
 function rootColoursFromOutside(root: string): string[] {
   return colourSettings(root)
     .filter(
-      ({ property, value }) =>
-        value === "inherit" ||
-        (property === "color" && value === "currentcolor"),
+      ({ inStyle, property, value }) =>
+        (value === "inherit" && (inStyle || property !== "color")) ||
+        (inStyle && property === "color" && value === "currentcolor"),
     )
     .map(({ written }) => written);
 }
@@ -95,7 +110,7 @@ export function logoProblems(source: string): string[] {
   if (root === undefined || !markup.match(closingTag)) {
     return ["it isn't an SVG with a closing </svg> tag"];
   }
-  const fixed = fixedColours(source);
+  const fixed = fixedColoursIn(markup);
   const fromOutside = rootColoursFromOutside(root);
   return [
     ...(/\sxmlns\s*=\s*(["'])http:\/\/www\.w3\.org\/2000\/svg\1/.test(root)
@@ -114,24 +129,29 @@ export function logoProblems(source: string): string[] {
           `its <svg> takes its colour from outside (${fromOutside.join(", ")}); remove that`,
         ]
       : []),
-    ...(/<(animate\w*|set)[\s/>]/i.test(markup)
+    ...(hasElement(markup, "animate\\w*|set")
       ? ["it's animated; remove the animation"]
       : []),
-    ...(/<(image|foreignObject)[\s/>]/i.test(markup)
+    ...(hasElement(markup, "image|foreignObject|use")
       ? [
-          "it embeds an image or HTML, which can't take the accent; draw it in shapes",
+          "it embeds an image, HTML or another file, which can't take the accent; draw it in shapes",
         ]
       : []),
-    ...(/<a[\s/>]/i.test(markup)
+    ...(/(?<![\w:-])filter\s*[=:]/i.test(markup)
+      ? [
+          "it has a filter, like a shadow, which can't take the accent; remove it",
+        ]
+      : []),
+    ...(hasElement(markup, "a")
       ? ["it has a link, which the header's link can't hold; remove it"]
       : []),
-    ...(/<style[\s>]/i.test(markup)
+    ...(hasElement(markup, "style")
       ? ["it has a <style> element; use attributes instead"]
       : []),
-    ...(/<title[\s>]/i.test(markup)
+    ...(hasElement(markup, "title")
       ? ["it has a <title>, which shows as a tooltip; remove it"]
       : []),
-    ...(/<script[\s>]/i.test(markup) || /(?<![\w:-])on\w+\s*=/i.test(markup)
+    ...(hasElement(markup, "script") || /(?<![\w:-])on\w+\s*=/i.test(markup)
       ? ["it has a script or an event handler; remove it"]
       : []),
     ...(/(?<![\w:-])(xml:)?id\s*=/i.test(markup)

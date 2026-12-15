@@ -71,8 +71,8 @@ test("logoProblems finds a <title>, xml:id and solid-color", () => {
 
 test("colouredLogo puts its style inside the root, past a comment after it", () => {
   assert.equal(
-    colouredLogo(`<svg><path/></SVG >`, "#111111"),
-    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></SVG >`,
+    colouredLogo(`<svg><path/></svg >`, "#111111"),
+    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg >`,
   );
   assert.equal(
     colouredLogo(`<svg><path/></svg><!-- see </svg> -->`, "#111111"),
@@ -92,7 +92,7 @@ test("logoProblems finds a root that takes its colour from outside", () => {
     1,
   );
   assert.deepEqual(
-    logoProblems(`${svg}><path fill="inherit" color="currentColor"/></svg>`),
+    logoProblems(`${svg} color="currentColor"><path fill="inherit"/></svg>`),
     [],
   );
 });
@@ -113,6 +113,10 @@ test("logoProblems finds animation, embedded images and HTML, and links", () => 
     `<image href="logo.png"/>`,
     `<foreignObject><div/></foreignObject>`,
     `<a href="/"><path/></a>`,
+    `<svg:a href="/"><path/></svg:a>`,
+    `<use href="sprite.svg#mark"/>`,
+    `<path filter="drop-shadow(0 0 1px red)"/>`,
+    `<path style="filter:drop-shadow(0 0 1px red)"/>`,
   ]) {
     assert.equal(logoProblems(`${root}${inside}</svg>`).length, 1, inside);
   }
@@ -136,6 +140,15 @@ test("logoProblems finds a <style> element and ids", () => {
   assert.equal(problems.length, 2);
   assert.match(problems[0] ?? "", /<style> element/);
   assert.match(problems[1] ?? "", /an id/);
+});
+
+test("logoProblems reads tag names case-sensitively, as XML does", () => {
+  assert.equal(
+    logoProblems(
+      `<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path/></SVG>`,
+    ).length,
+    1,
+  );
 });
 
 test("logoProblems needs a closing </svg> tag", () => {
