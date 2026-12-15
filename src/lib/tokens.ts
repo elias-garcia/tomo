@@ -9,7 +9,7 @@ import { readFile } from "node:fs/promises";
 export const tokensPath = "src/styles/tokens.css";
 export const accentPath = "src/styles/accent.css";
 
-const darkStart = "@media (prefers-color-scheme: dark)";
+export const darkStart = "@media (prefers-color-scheme: dark)";
 
 type Theme = "light" | "dark";
 
@@ -50,11 +50,10 @@ export async function readTokenColours(): Promise<
     readBlocks(tokensPath),
     readBlocks(accentPath),
   ]);
+  const blocks: Record<Theme, string> = {
+    light: tokens.light + accent.light,
+    dark: tokens.dark + accent.dark,
+  };
   return (theme, name) =>
-    colourIn(
-      tokens[theme] + accent[theme],
-      theme,
-      name,
-      `${tokensPath} or ${accentPath}`,
-    );
+    colourIn(blocks[theme], theme, name, `${tokensPath} or ${accentPath}`);
 }
