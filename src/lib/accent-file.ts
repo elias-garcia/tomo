@@ -56,7 +56,8 @@ async function readIfPresent(path: string): Promise<string | undefined> {
   });
 }
 
-export async function writeAccentFile(): Promise<void> {
+// Returns whether it wrote the file.
+export async function writeAccentFile(): Promise<boolean> {
   // Runs before the type check (astro check's sync), so a misspelt name in
   // the build, or in the dev server's restart, stops here.
   if (!accents.includes(site.accent)) {
@@ -79,9 +80,17 @@ export async function writeAccentFile(): Promise<void> {
   );
 
   // Left alone when nothing changed, so a running dev server doesn't reload.
-  if (current !== css) {
-    await writeFile(accentPath, css);
+  if (current === css) {
+    return false;
   }
+  await writeFile(accentPath, css);
+  return true;
+}
+
+export function accentFileMessage(written: boolean): string {
+  return written
+    ? `Wrote the ${site.accent} accent into ${accentPath}.`
+    : `${accentPath} already has the ${site.accent} accent.`;
 }
 
 // Astro runs this hook on every build and every start of the dev server, and
@@ -93,8 +102,7 @@ export function accentFile(): AstroIntegration {
     hooks: {
       "astro:config:setup": async ({ addWatchFile, config, logger }) => {
         addWatchFile(new URL("src/site.config.ts", config.root));
-        await writeAccentFile();
-        logger.info(`Wrote the ${site.accent} accent into ${accentPath}.`);
+        logger.info(accentFileMessage(await writeAccentFile()));
       },
     },
   };
