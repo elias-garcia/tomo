@@ -30,20 +30,20 @@ npm run dev
 
 ## Commands
 
-| Command                          | What it does                                                                                               |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                    | Prints the CV, warning where `generate:cv` would fail, then writes the accent and starts the dev server    |
-| `npm run build`                  | Fetches link previews, writes the accent and type-checks, prints the CV and builds `dist/`                 |
-| `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every build and dev start |
-| `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes                     |
-| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages, has a Type 3 font or doesn't read back     |
-| `npm run format`                 | Formats with Prettier                                                                                      |
-| `npm run lint`                   | Lints with ESLint                                                                                          |
-| `npm test`                       | Runs the unit tests                                                                                        |
-| `npm run check:html`             | Validates the built pages                                                                                  |
-| `npm run check:a11y`             | Checks every page and state with axe, in both themes                                                       |
-| `npm run check:lighthouse`       | Runs Lighthouse on every page; CI runs it on every pull request                                            |
-| `npm run check:lighthouse:open`  | Opens the last Lighthouse report                                                                           |
+| Command                          | What it does                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                    | Prints the CV at startup only, warning where `generate:cv` would fail, then writes the accent and starts the dev server |
+| `npm run build`                  | Fetches link previews, writes the accent and type-checks, prints the CV and builds `dist/`                              |
+| `npm run generate:accent`        | Writes the accent palette's colours to `src/styles/accent.css`, as Astro does on every build and dev start              |
+| `npm run generate:link-previews` | Fetches the link cards' title, image and site from their pages; commit what it changes                                  |
+| `npm run generate:cv`            | Prints the CV to `public/cv.pdf`; fails if it passes two pages, has a Type 3 font or doesn't read back                  |
+| `npm run format`                 | Formats with Prettier                                                                                                   |
+| `npm run lint`                   | Lints with ESLint                                                                                                       |
+| `npm test`                       | Runs the unit tests                                                                                                     |
+| `npm run check:html`             | Validates the built pages                                                                                               |
+| `npm run check:a11y`             | Checks every page and state with axe, in both themes                                                                    |
+| `npm run check:lighthouse`       | Runs Lighthouse on every page; CI runs it on every pull request                                                         |
+| `npm run check:lighthouse:open`  | Opens the last Lighthouse report                                                                                        |
 
 Before pushing, run `npm run format && npm run lint && npm test && npm run build && npm run check:html`, and `npm run check:a11y` when the change touches what a visitor sees.
 
