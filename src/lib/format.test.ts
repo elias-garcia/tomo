@@ -108,4 +108,5 @@ test("openGraphLocale writes language_TERRITORY", () => {
   assert.equal(openGraphLocale("pt-BR"), "pt_BR");
   assert.equal(openGraphLocale("fr"), "fr_FR");
   assert.equal(openGraphLocale("es-419"), "es_ES");
+  assert.equal(openGraphLocale("eo"), "eo");
 });

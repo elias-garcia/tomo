@@ -145,13 +145,15 @@ export const {
 // The locale as Open Graph writes it, language_TERRITORY, where a territory
 // is a country: "en-US" is "en_US", and a language alone or with a wider
 // region takes its likeliest country ("fr" is "fr_FR", "es-419" is "es_ES").
+// A language with no country of its own, like Esperanto, stays alone ("eo").
 export function openGraphLocale(locale: string): string {
+  const isCountry = (region: string | undefined): region is string =>
+    region !== undefined && /^[A-Z]{2}$/.test(region);
   const { language, region } = new Intl.Locale(locale).maximize();
-  const country =
-    region !== undefined && /^[A-Z]{2}$/.test(region)
-      ? region
-      : new Intl.Locale(language).maximize().region;
-  return country === undefined ? language : `${language}_${country}`;
+  const country = isCountry(region)
+    ? region
+    : new Intl.Locale(language).maximize().region;
+  return isCountry(country) ? `${language}_${country}` : language;
 }
 
 export function isoDate(date: Date): string {
