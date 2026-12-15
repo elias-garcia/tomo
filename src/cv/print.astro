@@ -190,7 +190,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     /* 1.5, not the site's 1.6 for reading: a CV is scanned, and resume
        guides call more than 1.5 too open. */
     line-height: var(--leading-normal);
-    /* Only glyphs with a character code of their own: Chrome writes the
+    /* Only glyphs with a character code of their own: Chromium writes the
        font's alternates (tabular figures and punctuation, the dash raised
        between figures) into the PDF under private-use codes, which parsers
        read as nothing. Never add tabular-nums or font-feature-settings
