@@ -57,6 +57,18 @@ async function readIfPresent(path: string): Promise<string | undefined> {
   });
 }
 
+// Left alone when nothing changed, so a running dev server doesn't reload.
+export async function writeIfChanged(
+  path: string,
+  content: string,
+): Promise<boolean> {
+  if ((await readIfPresent(path)) === content) {
+    return false;
+  }
+  await writeFile(path, content);
+  return true;
+}
+
 export async function writeAccentFile(): Promise<boolean> {
   // Runs before the type check (astro check's sync), so a misspelt name in
   // the build, or in the dev server's restart, stops here.
@@ -66,10 +78,7 @@ export async function writeAccentFile(): Promise<boolean> {
     );
   }
 
-  const [tokens, current] = await Promise.all([
-    readFile(tokensPath, "utf8"),
-    readIfPresent(accentPath),
-  ]);
+  const tokens = await readFile(tokensPath, "utf8");
   const light = themeBlocks(tokens, tokensPath).light;
   const css = accentCss(
     site.accent,
@@ -78,13 +87,7 @@ export async function writeAccentFile(): Promise<boolean> {
       surface: colourIn(light, "light", "surface", tokensPath),
     }),
   );
-
-  // Left alone when nothing changed, so a running dev server doesn't reload.
-  if (current === css) {
-    return false;
-  }
-  await writeFile(accentPath, css);
-  return true;
+  return writeIfChanged(accentPath, css);
 }
 
 export function accentFileMessage(written: boolean): string {
