@@ -1,6 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 import { dirname } from "node:path";
-import { byStartThenTitle, sectionsFolder } from "./entries.ts";
+import { byNewestThenTitle, sectionsFolder } from "./entries.ts";
 import { compareText } from "./format.ts";
 
 type Section = Pick<CollectionEntry<"sections">, "id" | "data">;
@@ -52,7 +52,7 @@ export function groupSections<Entry extends SectionEntry>(
       title: section.data.title,
       entries: entries
         .filter((entry) => sectionOf(entry) === section.id)
-        .toSorted((a, b) => byStartThenTitle(a.data, b.data)),
+        .toSorted((a, b) => byNewestThenTitle(a.data, b.data)),
     }))
     .filter(({ entries }) => entries.length > 0);
 }

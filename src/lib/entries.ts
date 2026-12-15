@@ -14,7 +14,7 @@ const startOf = (data: Dated) => ("date" in data ? data.date : data.start);
 
 // Entries go newest first, by their date or the start of their range, then
 // by title.
-export function byStartThenTitle(a: Dated, b: Dated): number {
+export function byNewestThenTitle(a: Dated, b: Dated): number {
   return (
     compareCodeUnits(startOf(b), startOf(a)) || compareText(a.title, b.title)
   );

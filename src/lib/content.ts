@@ -6,7 +6,7 @@ import {
   type CollectionKey,
 } from "astro:content";
 import { z } from "astro/zod";
-import { byStartThenTitle, type entryFolders } from "./entries.ts";
+import { byNewestThenTitle, type entryFolders } from "./entries.ts";
 import { groupSections } from "./entry-sections.ts";
 import { compareText } from "./format.ts";
 import { fill } from "./template.ts";
@@ -41,12 +41,12 @@ export function requireEmail(
 
 export async function getWork() {
   const jobs = await getCollection("work");
-  return jobs.sort((a, b) => byStartThenTitle(a.data, b.data));
+  return jobs.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
 
 export async function getProjects() {
   const projects = await getCollection("projects");
-  return projects.sort((a, b) => byStartThenTitle(a.data, b.data));
+  return projects.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
 
 // The sections after Writing that have entries.
