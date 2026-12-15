@@ -56,6 +56,9 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
+          # The commit under review, not the merge with main that
+          # pull_request checks out: the comments are pinned to it.
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           # Claude reads what the pull request controls; nothing after checkout
           # needs git credentials.
