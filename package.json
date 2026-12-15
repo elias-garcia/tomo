@@ -31,6 +31,7 @@
     "@tabler/icons-astro": "^3.55.0",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.14",
+    "fast-xml-parser": "^5.12.1",
     "reading-time": "^1.5.0",
     "satori": "^0.64.3",
     "satteri": "^0.11.7",

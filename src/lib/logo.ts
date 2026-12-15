@@ -1,8 +1,13 @@
+import { XMLBuilder, XMLParser, XMLValidator } from "fast-xml-parser";
+
 // The logo is src/assets/logo.svg, which the site's owner replaces. The Logo
 // component inlines it in the page; the favicon and the app icons colour it
 // here. Both set its colour, so the file must draw in currentColor alone.
 
 export const logoPath = "src/assets/logo.svg";
+
+const svgNamespace = "http://www.w3.org/2000/svg";
+const xlinkNamespace = "http://www.w3.org/1999/xlink";
 
 // A one-colour logo is drawn with shapes, groups and text. Every other
 // element can bring a colour of its own (gradients, filters, images), load
@@ -62,11 +67,6 @@ const properties = new Set([
 const attributes = new Set([
   ...properties,
   "style",
-  "xmlns",
-  "xmlns:xlink",
-  "version",
-  "viewBox",
-  "preserveAspectRatio",
   "width",
   "height",
   "x",
@@ -94,11 +94,35 @@ const attributes = new Set([
   "aria-label",
 ]);
 
+// The root's own attributes, with the only value each may have, if any.
+const rootAttributes = new Map<string, string | undefined>([
+  ["xmlns", svgNamespace],
+  ["xmlns:xlink", xlinkNamespace],
+  ["version", undefined],
+  ["viewBox", undefined],
+  ["preserveAspectRatio", undefined],
+]);
+
 const colourProperties = new Set(["fill", "stroke", "color"]);
 
 // `none` paints nothing and, below the root, `inherit` takes the colour the
 // site sets.
 const allowedColours = new Set(["currentcolor", "none", "inherit"]);
+
+// The file as it is written: attribute values and text as they are, and
+// comments, CDATA and processing instructions kept, so each can be checked.
+const xmlOptions = {
+  preserveOrder: true,
+  ignoreAttributes: false,
+  attributeNamePrefix: "",
+  commentPropName: "#comment",
+  cdataPropName: "#cdata",
+  parseAttributeValue: false,
+  parseTagValue: false,
+  trimValues: false,
+  processEntities: false,
+  suppressEmptyNode: true,
+} as const;
 
 type Setting = {
   property: string;
@@ -107,19 +131,60 @@ type Setting = {
   inStyle: boolean;
 };
 
-type Tag = { name: string; closing: boolean; settings: Setting[] };
+type XmlNode =
+  | {
+      kind: "element";
+      name: string;
+      attributes: [string, string][];
+      children: XmlNode[];
+    }
+  | { kind: "instruction"; name: string }
+  | { kind: "cdata" }
+  | { kind: "other" };
 
-const comment = /<!--[\s\S]*?-->/g;
-// The XML declaration, which may open the file.
-const declaration = /^﻿?\s*<\?xml\s[\s\S]*?\?>/;
-// A processing instruction, a DOCTYPE or CDATA: none draws anything, and a
-// stylesheet instruction would style the icons alone.
-const markupDeclaration = /<[?!][\s\S]{0,40}/g;
-// A tag ends at the first `>` outside quotes: an attribute's value may hold one.
-const tagPattern = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
-const namePattern = /^<\/?([^\s/>]+)/;
-const attributePattern = /([^\s=/>]+)\s*=\s*(["'])([\s\S]*?)\2/g;
-const closingTag = /<\/svg\s*>/g;
+type Element = Extract<XmlNode, { kind: "element" }>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// fast-xml-parser's ordered tree: each entry is `{ name: children }`, with
+// the attributes under ":@".
+function toNodes(tree: unknown): XmlNode[] {
+  if (!Array.isArray(tree)) {
+    return [];
+  }
+  return tree.filter(isRecord).map((entry): XmlNode => {
+    const name = Object.keys(entry).find((key) => key !== ":@") ?? "";
+    if (name.startsWith("?")) {
+      return { kind: "instruction", name: name.slice(1) };
+    }
+    if (name === "#cdata") {
+      return { kind: "cdata" };
+    }
+    if (name.startsWith("#")) {
+      return { kind: "other" };
+    }
+    const attributeEntries = entry[":@"];
+    return {
+      kind: "element",
+      name,
+      attributes: isRecord(attributeEntries)
+        ? Object.entries(attributeEntries).map(([attribute, value]) => [
+            attribute,
+            String(value),
+          ])
+        : [],
+      children: toNodes(entry[name]),
+    };
+  });
+}
+
+function descendants(nodes: XmlNode[]): XmlNode[] {
+  return nodes.flatMap((node) =>
+    node.kind === "element" ? [node, ...descendants(node.children)] : [node],
+  );
+}
 
 function normalised(value: string): string {
   return value.replace(/\s+/g, " ").trim();
@@ -141,14 +206,12 @@ function styleSettings(style: string): Setting[] {
     });
 }
 
-function settings(tag: string): Setting[] {
-  return [...tag.matchAll(attributePattern)].flatMap((match) => {
-    const property = match[1] ?? "";
-    const value = match[3] ?? "";
+function settings(element: Element): Setting[] {
+  return element.attributes.flatMap(([property, value]) => {
     const attribute = {
       property,
       value: normalised(value),
-      written: match[0],
+      written: `${property}="${value}"`,
       inStyle: false,
     };
     return property === "style"
@@ -157,60 +220,42 @@ function settings(tag: string): Setting[] {
   });
 }
 
-// The tags alone: comments and text, like a <desc>, say nothing about how
-// the logo is drawn.
-function parse(source: string) {
-  const body = source.replace(comment, "").replace(declaration, "");
-  const tags: Tag[] = [...body.matchAll(tagPattern)]
-    .map((match) => match[0])
-    .filter((tag) => !/^<[?!]/.test(tag))
-    .map((tag) => ({
-      name: namePattern.exec(tag)?.[1] ?? "",
-      closing: tag.startsWith("</"),
-      settings: settings(tag.replace(namePattern, "")),
-    }));
-  const declarations = [...body.matchAll(markupDeclaration)].map((match) =>
-    normalised(match[0]),
-  );
-  return { tags, declarations };
+function colour({ value }: Setting): string {
+  return value
+    .replace(/!important$/i, "")
+    .trim()
+    .toLowerCase();
 }
 
-function isFixedColour({ property, value }: Setting): boolean {
+function isFixedColour(setting: Setting): boolean {
   return (
-    colourProperties.has(property) &&
-    !allowedColours.has(
-      value
-        .replace(/!important/i, "")
-        .trim()
-        .toLowerCase(),
-    )
+    colourProperties.has(setting.property) &&
+    !allowedColours.has(colour(setting))
   );
-}
-
-// Every colour the SVG sets other than currentColor, as attributes
-// (`fill="#000"`) and as CSS (`fill: #000`, in a style attribute).
-export function fixedColours(source: string): string[] {
-  return parse(source)
-    .tags.flatMap((tag) => tag.settings)
-    .filter(isFixedColour)
-    .map(({ written }) => written);
 }
 
 // On the root, `inherit` takes the colour from outside the logo, the link
 // around it or nothing, instead of the accent; so does a `color` of
 // currentColor in a style attribute, which beats the site's own rule. A
 // `color` attribute doesn't: the site's rule beats it.
-function takesColourFromOutside({
-  property,
-  value,
-  inStyle,
-}: Setting): boolean {
-  const colour = value.toLowerCase();
+function takesColourFromOutside(setting: Setting): boolean {
+  const value = colour(setting);
+  return setting.property === "color"
+    ? setting.inStyle && (value === "inherit" || value === "currentcolor")
+    : colourProperties.has(setting.property) && value === "inherit";
+}
+
+function isViewBox(value: string | undefined): boolean {
+  const numbers = (value ?? "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const [, , width = 0, height = 0] = numbers;
   return (
-    (property === "fill" && colour === "inherit") ||
-    (property === "color" &&
-      inStyle &&
-      (colour === "inherit" || colour === "currentcolor"))
+    numbers.length === 4 &&
+    numbers.every((number) => Number.isFinite(number)) &&
+    width > 0 &&
+    height > 0
   );
 }
 
@@ -222,49 +267,99 @@ function listed(values: string[]): string {
   return values.join(", ");
 }
 
-// favicon.svg is served as a file of its own, which needs the SVG namespace,
-// and the page scales the logo to its height, which needs a viewBox.
+function parse(source: string): XmlNode[] {
+  return toNodes(new XMLParser(xmlOptions).parse(source));
+}
+
+// Every colour the SVG sets other than currentColor, as attributes
+// (`fill="#000"`) and as CSS (`fill: #000`, in a style attribute).
+export function fixedColours(source: string): string[] {
+  return descendants(parse(source))
+    .filter((node) => node.kind === "element")
+    .flatMap(settings)
+    .filter(isFixedColour)
+    .map(({ written }) => written);
+}
+
+// favicon.svg is served as a file of its own and the icons are drawn from
+// it, both read as XML, which needs it well-formed and in the SVG namespace;
+// the page scales the logo to its height, which needs a viewBox.
 export function logoProblems(source: string): string[] {
-  const { tags, declarations } = parse(source);
-  const root = tags[0];
-  const last = tags.at(-1);
-  if (
-    root?.name !== "svg" ||
-    root.closing ||
-    last?.name !== "svg" ||
-    !last.closing
-  ) {
-    return ["it isn't an SVG with a closing </svg> tag"];
+  const validation = XMLValidator.validate(source);
+  if (validation !== true) {
+    return [
+      `it isn't well-formed XML (${validation.err.msg}, line ${String(validation.err.line)})`,
+    ];
   }
-  const rootValue = (property: string) =>
-    root.settings.find(
-      (setting) => !setting.inStyle && setting.property === property,
-    )?.value;
-  const all = tags.flatMap((tag) => tag.settings);
+  const nodes = parse(source);
+  const all = descendants(nodes);
+  // fast-xml-parser lets a < through in an attribute's value; XML doesn't.
+  if (
+    all.some(
+      (node) =>
+        node.kind === "element" &&
+        node.attributes.some(([, value]) => value.includes("<")),
+    )
+  ) {
+    return ["it isn't well-formed XML (an attribute's value has a <)"];
+  }
+  const roots = nodes.filter((node) => node.kind === "element");
+  const [root] = roots;
+  if (root === undefined || root.name !== "svg" || roots.length > 1) {
+    return ["it isn't a single <svg> element"];
+  }
+  const children = descendants(root.children).filter(
+    (node) => node.kind === "element",
+  );
   const otherElements = unique(
-    tags.filter((tag) => !elements.has(tag.name)).map((tag) => `<${tag.name}>`),
+    children
+      .filter((element) => !elements.has(element.name))
+      .map((element) => `<${element.name}>`),
   );
-  const otherAttributes = unique(
-    all
+  const rootSettings = settings(root);
+  const childSettings = children.flatMap(settings);
+  const otherAttributes = unique([
+    ...rootSettings
       .filter(
-        ({ property, inStyle }) =>
-          !(inStyle ? properties : attributes).has(property),
+        ({ property, value, inStyle }) =>
+          !inStyle &&
+          !attributes.has(property) &&
+          !(
+            rootAttributes.has(property) &&
+            [undefined, value].includes(rootAttributes.get(property))
+          ),
       )
-      .map(({ property, inStyle }) =>
-        inStyle ? `${property} in a style` : property,
-      ),
-  );
-  const fixed = all.filter(isFixedColour).map(({ written }) => written);
-  const fromOutside = root.settings
+      .map(({ property }) => property),
+    ...[...rootSettings, ...childSettings]
+      .filter(({ property, inStyle }) => inStyle && !properties.has(property))
+      .map(({ property }) => `${property} in a style`),
+    ...childSettings
+      .filter(({ property, inStyle }) => !inStyle && !attributes.has(property))
+      .map(({ property }) => property),
+  ]);
+  const fixed = [...rootSettings, ...childSettings]
+    .filter(isFixedColour)
+    .map(({ written }) => written);
+  const fromOutside = rootSettings
     .filter(takesColourFromOutside)
     .map(({ written }) => written);
+  const declarations = [
+    ...(/<!DOCTYPE/i.test(source) ? ["a DOCTYPE"] : []),
+    ...all
+      .filter((node) => node.kind === "instruction" && node.name !== "xml")
+      .map((node) => (node.kind === "instruction" ? `<?${node.name}?>` : "")),
+    ...(all.some((node) => node.kind === "cdata") ? ["CDATA"] : []),
+  ];
+  const rootValue = new Map(root.attributes);
   return [
-    ...(rootValue("xmlns") === "http://www.w3.org/2000/svg"
+    ...(rootValue.get("xmlns") === svgNamespace
       ? []
-      : [`its <svg> has no xmlns="http://www.w3.org/2000/svg"; add it`]),
-    ...(rootValue("viewBox") === undefined
-      ? ["its <svg> has no viewBox; add one, so the logo scales to fit"]
-      : []),
+      : [`its <svg> has no xmlns="${svgNamespace}"; add it`]),
+    ...(isViewBox(rootValue.get("viewBox"))
+      ? []
+      : [
+          "its <svg> has no viewBox of four numbers; add one, so the logo scales to fit",
+        ]),
     ...(fixed.length > 0
       ? [
           `it uses a colour other than currentColor (${listed(fixed)}); draw it in currentColor alone, with opacity for its lighter parts`,
@@ -286,9 +381,7 @@ export function logoProblems(source: string): string[] {
         ]
       : []),
     ...(declarations.length > 0
-      ? [
-          `it has a processing instruction, a DOCTYPE or CDATA (${listed(declarations)}); remove it`,
-        ]
+      ? [`it has ${listed(unique(declarations))}; remove it`]
       : []),
   ];
 }
@@ -306,8 +399,7 @@ export function checkLogo(source: string): string {
 // With a dark colour, it follows the visitor's colour scheme. A shape with
 // no fill of its own takes currentColor too, unless the root sets one, like
 // an outline logo's fill="none". A <style> applies to the whole SVG
-// wherever it sits, so it goes before the root's closing tag, which a
-// comment can't then hide.
+// wherever it sits, so it's added as the root's last child.
 export function colouredLogo(
   source: string,
   colour: string,
@@ -317,8 +409,20 @@ export function colouredLogo(
     darkColour === undefined
       ? ""
       : `@media (prefers-color-scheme: dark){:root{color:${darkColour}}}`;
-  const style = `<style>:root:not([fill]){fill:currentColor}:root{color:${colour}}${dark}</style>`;
-  const logo = source.replace(comment, "");
-  const end = [...logo.matchAll(closingTag)].at(-1)?.index ?? logo.length;
-  return `${logo.slice(0, end)}${style}${logo.slice(end)}`;
+  const style = {
+    style: [
+      {
+        "#text": `:root:not([fill]){fill:currentColor}:root{color:${colour}}${dark}`,
+      },
+    ],
+  };
+  const tree: unknown = new XMLParser(xmlOptions).parse(source);
+  const entries = Array.isArray(tree) ? tree.filter(isRecord) : [];
+  const withStyle = entries.map((entry) => {
+    const children = entry.svg;
+    return Array.isArray(children)
+      ? { ...entry, svg: [...children, style] }
+      : entry;
+  });
+  return String(new XMLBuilder(xmlOptions).build(withStyle));
 }

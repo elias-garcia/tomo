@@ -44,7 +44,7 @@ test("fixedColours finds colours in attributes and style attributes", () => {
   assert.deepEqual(fixedColours(source), [
     `fill="#000"`,
     "stroke:rgb(0 0 0)",
-    `color='blue'`,
+    `color="blue"`,
     `fill="\n    #fff"`,
   ]);
 });
@@ -81,6 +81,9 @@ test("logoProblems finds a root that takes its colour from outside", () => {
     `style="fill: inherit"`,
     `style="color: currentColor"`,
     `style="color:inherit"`,
+    `style="color: currentColor !important"`,
+    `style="fill: inherit !important"`,
+    `stroke="inherit"`,
   ]) {
     assert.equal(
       logoProblems(`${svg} ${setting}><path/></svg>`).length,
@@ -159,6 +162,45 @@ test("logoProblems finds processing instructions, a DOCTYPE and CDATA", () => {
   );
 });
 
+test("logoProblems needs well-formed XML with a single <svg>", () => {
+  for (const source of [
+    `${root}<path fill=red/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"/>`,
+    `${root}<path aria-label="<!--"/><rect fill="red"/><path aria-label="-->"/></svg>`,
+    `${root}<path/></svg>${root}<path/></svg>`,
+    `${root}<path>`,
+  ]) {
+    assert.equal(logoProblems(source).length, 1, source);
+  }
+});
+
+test("logoProblems needs a viewBox of four numbers", () => {
+  for (const viewBox of ["", "0 0 24", "0 0 0 24", "a b c d"]) {
+    assert.match(
+      logoProblems(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"/>`,
+      )[0] ?? "",
+      /viewBox/,
+      viewBox,
+    );
+  }
+});
+
+test("logoProblems allows the namespaces only on the root", () => {
+  assert.deepEqual(
+    logoProblems(
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24"><path/></svg>`,
+    ),
+    [],
+  );
+  assert.equal(
+    logoProblems(
+      `${root}<g xmlns="http://www.w3.org/1999/xhtml"><path/></g></svg>`,
+    ).length,
+    1,
+  );
+});
+
 test("logoProblems reads tag names case-sensitively, as XML does", () => {
   assert.equal(
     logoProblems(
@@ -166,10 +208,6 @@ test("logoProblems reads tag names case-sensitively, as XML does", () => {
     ).length,
     1,
   );
-});
-
-test("logoProblems needs a closing </svg> tag", () => {
-  assert.equal(logoProblems(root.replace(">", "/>")).length, 1);
 });
 
 test("checkLogo names the file and the fixed colour", () => {
@@ -183,24 +221,17 @@ test("checkLogo names the file and the fixed colour", () => {
   );
 });
 
-test("colouredLogo sets the colour, and the dark one in dark mode", () => {
+test("colouredLogo adds its style as the root's last child", () => {
   assert.equal(
-    colouredLogo(`<svg><path/></svg>\n`, "#111111", "#eeeeee"),
-    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}@media (prefers-color-scheme: dark){:root{color:#eeeeee}}</style></svg>\n`,
+    colouredLogo(
+      `<?xml version="1.0"?>\n<svg viewBox="0 0 1 1"><path d="M0 0" aria-label="A &amp; B"/><!-- see </svg> --></svg>\n`,
+      "#111111",
+      "#eeeeee",
+    ),
+    `<?xml version="1.0"?><svg viewBox="0 0 1 1"><path d="M0 0" aria-label="A &amp; B"/><!-- see </svg> --><style>:root:not([fill]){fill:currentColor}:root{color:#111111}@media (prefers-color-scheme: dark){:root{color:#eeeeee}}</style></svg>`,
   );
   assert.equal(
     colouredLogo(`<svg><path/></svg>`, "#111111"),
-    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg>`,
-  );
-});
-
-test("colouredLogo puts its style inside the root, past a comment after it", () => {
-  assert.equal(
-    colouredLogo(`<svg><path/></svg >`, "#111111"),
-    `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg >`,
-  );
-  assert.equal(
-    colouredLogo(`<svg><path/></svg><!-- see </svg> -->`, "#111111"),
     `<svg><path/><style>:root:not([fill]){fill:currentColor}:root{color:#111111}</style></svg>`,
   );
 });
