@@ -127,6 +127,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     resetZoom,
     zoomable,
   } from "../lib/photo-zoom.ts";
+  import { countFormat } from "../lib/count.ts";
   import { restoreStatusBar, tintStatusBar } from "../lib/status-bar.ts";
   import { fill } from "../lib/template.ts";
   import { closeTopLayer, isClosing } from "../lib/top-layer.ts";
@@ -170,6 +171,7 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
     let slides: HTMLElement[] = [];
     let images: HTMLImageElement[] = [];
     let current = 0;
+    const { formatNumber } = countFormat(document.documentElement.lang);
     let entryTitle = "";
     let pendingWrapFinish: (() => void) | undefined;
 
@@ -286,8 +288,8 @@ const [copy, layout] = await Promise.all([getViewerCopy(), getLayoutCopy()]);
         showInStrip(photos[current]);
       }
       const values = {
-        index: String(current + 1),
-        count: String(photos.length),
+        index: formatNumber(current + 1),
+        count: formatNumber(photos.length),
         title: entryTitle,
       };
       dialog.setAttribute(

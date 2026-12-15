@@ -1,5 +1,5 @@
+import { countFormat } from "./count.ts";
 import { siteLocale } from "./site-locale.ts";
-import { fill } from "./template.ts";
 
 // Every value the site formats for its language, in the locale given: the
 // site's is `locale` in site.config.ts, and the tests try others. Dates are
@@ -53,8 +53,6 @@ export function localeFormat(locale: string) {
     calendar: "gregory",
   });
 
-  const plural = new Intl.PluralRules(locale);
-
   // An entry's date ("2024" or "2024-01") as the site shows it: the year
   // alone, or the month with its year ("Jan 2024").
   function formatEntryDate(value: string): string {
@@ -64,6 +62,8 @@ export function localeFormat(locale: string) {
   }
 
   return {
+    ...countFormat(locale),
+
     compareText(a: string, b: string): number {
       return collator.compare(a, b);
     },
@@ -97,16 +97,6 @@ export function localeFormat(locale: string) {
       return monthYear.format(date);
     },
 
-    // A count in words, from a content file's templates: "{count} posts".
-    formatCount(
-      count: number,
-      templates: { readonly one: string; readonly other: string },
-    ): string {
-      const template =
-        plural.select(count) === "one" ? templates.one : templates.other;
-      return fill(template, { count: String(count) });
-    },
-
     formatFileSize(bytes: number): string {
       return kilobytes
         .format(Math.max(1, Math.round(bytes / 1000)))
@@ -133,6 +123,7 @@ export const {
   formatLongDate,
   formatMediumDate,
   formatMonthYear,
+  formatNumber,
   formatCount,
   formatFileSize,
   formatEntryDate,

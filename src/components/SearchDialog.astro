@@ -274,6 +274,7 @@ const noResults = {
 
 <script>
   import { backEntry } from "../lib/back-entry.ts";
+  import { countFormat } from "../lib/count.ts";
   import { hasStrings, isRecord } from "../lib/guards.ts";
   import { closeOnPressOutside } from "../lib/press-outside.ts";
   import { isKeyboardClick } from "../lib/keyboard-click.ts";
@@ -379,7 +380,7 @@ const noResults = {
     isCopy(copy) &&
     isIndex(index)
   ) {
-    const plural = new Intl.PluralRules(document.documentElement.lang);
+    const { formatCount } = countFormat(document.documentElement.lang);
     // Below the site's one breakpoint search fills the screen, like an app.
     const phone = window.matchMedia("(width < 40rem)");
     let view: View = "home";
@@ -699,12 +700,7 @@ const noResults = {
           )
           .filter((option) => option !== undefined),
       );
-      count.textContent = fill(
-        plural.select(total) === "one"
-          ? copy.resultCount.one
-          : copy.resultCount.other,
-        { count: String(total) },
-      );
+      count.textContent = formatCount(total, copy.resultCount);
 
       if (total > 0) {
         showView("results");

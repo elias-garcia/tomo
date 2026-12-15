@@ -85,6 +85,13 @@ test("localeFormat writes dates in the Gregorian calendar, whatever the locale's
   );
 });
 
+test("localeFormat writes numbers and counts in the locale's digits", () => {
+  const egyptian = localeFormat("ar-EG");
+  const templates = { one: "{count} منشور", other: "{count} منشورات" };
+  assert.equal(egyptian.formatCount(3, templates), "٣ منشورات");
+  assert.equal(egyptian.formatNumber(12), "١٢");
+});
+
 test("openGraphLocale writes language_TERRITORY", () => {
   assert.equal(openGraphLocale("en-US"), "en_US");
   assert.equal(openGraphLocale("pt-BR"), "pt_BR");

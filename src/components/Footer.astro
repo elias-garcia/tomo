@@ -126,21 +126,27 @@ const clock = copy.clock.split(/(\{time\}|\{country\})/).filter(Boolean);
 
   function update(zone: string): void {
     const now = new Date();
-    // Shown in the page's language, on a 24-hour clock ("12:09"); the
-    // datetime attribute is always HH:MM, whatever the language's digits and
-    // separator.
-    const parts = new Intl.DateTimeFormat(document.documentElement.lang, {
+    // Shown in the page's language and digits, like the year, on a 24-hour
+    // clock ("12:09"); the datetime attribute is always HH:MM in Latin
+    // digits, whatever the language's digits and separator.
+    const clockOptions = {
       timeZone: zone,
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23",
+    } as const;
+    const parts = new Intl.DateTimeFormat("en", {
+      ...clockOptions,
       numberingSystem: "latn",
     }).formatToParts(now);
     const part = (type: "hour" | "minute") =>
       parts.find((candidate) => candidate.type === type)?.value ?? "";
     if (time instanceof HTMLTimeElement) {
       time.dateTime = `${part("hour")}:${part("minute")}`;
-      time.textContent = parts.map(({ value }) => value).join("");
+      time.textContent = new Intl.DateTimeFormat(
+        document.documentElement.lang,
+        clockOptions,
+      ).format(now);
     }
     if (offset !== null) {
       offset.textContent = describe(
