@@ -5,22 +5,42 @@ on:
     types: [opened, synchronize, ready_for_review, reopened]
 
 jobs:
-  claude:
+  prepare:
     # Pull requests from forks can't read the secrets.
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    permissions: {}
-    env:
-      CONFIGURED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    permissions:
+      pull-requests: read
     outputs:
-      configured: ${{ env.CONFIGURED }}
+      ready: ${{ steps.checks.outputs.ready }}
     steps:
-      - if: env.CONFIGURED != 'true'
-        run: echo "::notice::No review by Claude. It needs the CLAUDE_CODE_OAUTH_TOKEN repository secret, and this run can't read it."
+      - id: checks
+        env:
+          CONFIGURED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        # Named, bash adds pipefail, so a failed request fails the step.
+        shell: bash
+        run: |
+          if [ "$CONFIGURED" != true ]; then
+            echo "::notice::No review by Claude. It needs the CLAUDE_CODE_OAUTH_TOKEN repository secret, and this run can't read it."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changes=$(gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" \
+            --jq '[.[] | select(.filename == ".github/workflows/review.yml" or .previous_filename == ".github/workflows/review.yml")] | length' \
+            | awk '{ total += $1 } END { print total + 0 }')
+          if [ "$changes" -gt 0 ]; then
+            echo "::notice::No review by Claude. This pull request changes .github/workflows/review.yml, and Claude's action only runs that workflow as it is on the default branch."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
   review:
-    needs: claude
-    if: needs.claude.outputs.configured == 'true'
+    needs: prepare
+    if: needs.prepare.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -39,7 +59,8 @@ jobs:
         run: |
           git fetch --depth=1 origin "$DEFAULT_BRANCH"
           git remote set-head origin "$DEFAULT_BRANCH"
-      - uses: anthropics/claude-code-action@v1
+      - id: claude
+        uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -49,51 +70,22 @@ jobs:
             --model claude-opus-5-5
             --effort medium
             --allowedTools "mcp__github_inline_comment__create_inline_comment"
-      # A new commit's review starts new threads, so an earlier thread with a
-      # reply is one the review didn't raise again.
       - env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}
-          NAME: ${{ github.event.repository.name }}
           NUMBER: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
         # Named, bash adds pipefail, so a failed request fails the step.
         shell: bash
         run: |
+          if [ -z "$EXECUTION_FILE" ] || [ ! -f "$EXECUTION_FILE" ]; then
+            echo "::error::Claude's action finished without running Claude, so nothing reviewed \`$COMMIT\`."
+            exit 1
+          fi
           findings=$(gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/comments" \
             --jq "[.[] | select(.user.login == \"claude[bot]\" and .original_commit_id == \"$COMMIT\")] | length" \
             | awk '{ total += $1 } END { print total + 0 }')
           if [ "$findings" -eq 0 ]; then
             gh pr comment "$NUMBER" --repo "$REPOSITORY" --body "Claude's review of \`$COMMIT\`: no findings."
           fi
-          gh api graphql --paginate \
-            -f owner="$OWNER" -f name="$NAME" -F number="$NUMBER" \
-            -f query='
-              query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
-                repository(owner: $owner, name: $name) {
-                  pullRequest(number: $number) {
-                    reviewThreads(first: 100, after: $endCursor) {
-                      pageInfo { hasNextPage endCursor }
-                      nodes {
-                        id
-                        isResolved
-                        comments(first: 1) {
-                          totalCount
-                          nodes { author { login } originalCommit { oid } }
-                        }
-                      }
-                    }
-                  }
-                }
-              }' \
-            --jq ".data.repository.pullRequest.reviewThreads.nodes[]
-              | select(.isResolved | not)
-              | select(.comments.totalCount > 1)
-              | select(.comments.nodes[0].author.login == \"claude\")
-              | select(.comments.nodes[0].originalCommit.oid != \"$COMMIT\")
-              | .id" \
-            | while read -r thread; do
-                gh api graphql -F thread="$thread" \
-                  -f query='mutation($thread: ID!) { resolveReviewThread(input: { threadId: $thread }) { thread { id } } }' > /dev/null
-              done
