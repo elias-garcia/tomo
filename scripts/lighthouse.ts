@@ -1,12 +1,25 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 // Runs Lighthouse in the Chromium that `npm install` brings, so it needs no
-// browser installed on the machine.
+// browser installed on the machine. The CLI runs in this Node, not through
+// `node_modules/.bin`, so the script works outside `npm run` and on Windows.
+const packageAddress = import.meta.resolve("@lhci/cli/package.json");
+const { bin }: { bin: { lhci: string } } = JSON.parse(
+  readFileSync(new URL(packageAddress), "utf8"),
+);
+const lighthouseCli = fileURLToPath(new URL(bin.lhci, packageAddress));
 const { status, error } = spawnSync(
-  "lhci",
-  ["autorun", `--collect.chromePath=${chromium.executablePath()}`],
-  { stdio: "inherit" },
+  process.execPath,
+  [lighthouseCli, "autorun"],
+  // CHROME_PATH, not --collect.chromePath: autorun's healthcheck, which runs
+  // first, only reads the variable.
+  {
+    stdio: "inherit",
+    env: { ...process.env, CHROME_PATH: chromium.executablePath() },
+  },
 );
 if (error !== undefined) {
   throw error;
