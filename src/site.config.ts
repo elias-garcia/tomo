@@ -9,6 +9,9 @@ export const site = {
   search: true,
   // A Tailwind palette for tokens.css, the logo and the icons; see README.
   accent: "indigo",
+  // A Google Fonts family, for the pages, the CV and the share images; see
+  // README. It needs weights 400 to 600, upright and italic.
+  font: "Inter",
   // The language dates and other values are formatted in, and the pages'
   // `lang`: a BCP 47 tag, like "en-US" or "es".
   locale: "en-US",
@@ -18,6 +21,7 @@ export const site = {
   url: string;
   search: boolean;
   accent: Accent;
+  font: string;
   locale: string;
   analytics: boolean;
 };

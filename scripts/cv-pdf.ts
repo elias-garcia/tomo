@@ -20,7 +20,7 @@ function compact(text: string): string {
 }
 
 // The PDF must read back as the page's whole text, in order: a parser reads
-// a glyph without a character code of its own (one of Inter's alternates)
+// a glyph without a character code of its own (one of the font's alternates)
 // as nothing, which drops digits, dots and dashes.
 async function checkPdf(pdf: Buffer, pageText: string) {
   // The static fonts embed as TrueType. A Type 3 font, which some parsers read

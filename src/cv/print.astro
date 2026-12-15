@@ -1,7 +1,7 @@
 ---
 import avatar from "../assets/avatar.jpg";
 import Icon from "../components/Icon.astro";
-import { getImage } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import { getCv } from "../lib/cv.ts";
 import { requireSite } from "../lib/navigation.ts";
 import { siteLocale } from "../lib/site-locale.ts";
@@ -20,6 +20,7 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     <meta charset="utf-8" />
     <title>{cv.title}</title>
     <meta name="robots" content="noindex" />
+    <Font cssVariable="--font-static" />
   </head>
   <body>
     <main class="cv">
@@ -145,27 +146,6 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
 </html>
 
 <style>
-  /* Static instances of the site's font at its text optical size: Chrome
-     embeds a variable font in a PDF as Type 3 (Inter's .otf files too),
-     which some parsers read badly. These .ttf files embed as TrueType. */
-  @font-face {
-    font-family: "Inter Static";
-    src: url("../assets/fonts/Inter-Regular.ttf") format("truetype");
-    font-weight: 400;
-  }
-
-  @font-face {
-    font-family: "Inter Static";
-    src: url("../assets/fonts/Inter-Medium.ttf") format("truetype");
-    font-weight: 500;
-  }
-
-  @font-face {
-    font-family: "Inter Static";
-    src: url("../assets/fonts/Inter-SemiBold.ttf") format("truetype");
-    font-weight: 600;
-  }
-
   /* A4, with the margins of .cv's --cv-margin-block and --cv-margin-inline:
      page descriptors can't read custom properties. */
   @page {
@@ -205,15 +185,16 @@ const photo = await getImage({ src: avatar, width: 400, format: "jpg" });
     gap: var(--cv-space-32);
     box-sizing: border-box;
     color: var(--text);
-    font-family: "Inter Static", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-static);
     font-size: var(--cv-text);
     /* 1.5, not the site's 1.6 for reading: a CV is scanned, and resume
        guides call more than 1.5 too open. */
     line-height: var(--leading-normal);
-    /* Only glyphs with a character code of their own: Chrome writes Inter's
-       alternates (tabular figures and punctuation, the dash raised between
-       figures) into the PDF under private-use codes, which parsers read as
-       nothing. Never add tabular-nums or font-feature-settings here. */
+    /* Only glyphs with a character code of their own: Chrome writes the
+       font's alternates (tabular figures and punctuation, the dash raised
+       between figures) into the PDF under private-use codes, which parsers
+       read as nothing. Never add tabular-nums or font-feature-settings
+       here. */
     font-variant-ligatures: no-contextual;
     /* Kerning at print sizes, as the reference sets it. */
     text-rendering: optimizeLegibility;

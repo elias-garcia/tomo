@@ -109,11 +109,11 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: "Inter",
+      name: site.font,
       cssVariable: "--font-sans",
       weights: ["400 600"],
-      // Extended Latin too, so names like "Łukasz" are drawn in Inter, as on
-      // the share images.
+      // Extended Latin too, so names like "Łukasz" are drawn in the font, as
+      // on the share images.
       subsets: ["latin", "latin-ext"],
       // The base layout preloads only the upright Latin file: a browser
       // downloads the italic and the extended Latin only for a page that uses
@@ -123,6 +123,19 @@ export default defineConfig({
       // `fallback`, not `swap`: a cached font (moving between pages) draws
       // without the fallback's shift, and a first visit still gets it.
       display: "fallback",
+    },
+    {
+      // The same font as static TrueType files, one per weight, for the CV's
+      // print page and the share images: Chrome embeds a variable font in a
+      // PDF as Type 3, which some parsers read badly, and Satori reads no
+      // woff2. Google sends each weight whole, every subset in one file.
+      provider: fontProviders.google(),
+      name: site.font,
+      cssVariable: "--font-static",
+      weights: [400, 500, 600],
+      styles: ["normal"],
+      formats: ["ttf"],
+      fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
     },
   ],
 });

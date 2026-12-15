@@ -1,6 +1,8 @@
+import { experimental_getFontFileURL, fontData } from "astro:assets";
 import { readFile } from "node:fs/promises";
 import satori from "satori";
 import sharp from "sharp";
+import { site as settings } from "../site.config.ts";
 import { readTokenColours } from "./tokens.ts";
 
 // Share images: 1200×630 pictures, always in the dark theme, rendered at build
@@ -44,24 +46,33 @@ function element(
   return { type, props: { style, children } };
 }
 
-// Satori reads woff, not the woff2 the page ships. Latin and extended Latin,
-// so names like "Łukasz" or "Ödön" render too.
+// The site's font as the static files the Fonts API downloads for it
+// (astro.config.ts): Satori reads no woff2. Each file holds every subset, so
+// names like "Łukasz" or "Ödön" render too.
 async function fonts() {
-  const files = [
-    { subset: "latin", weight: 400 },
-    { subset: "latin-ext", weight: 400 },
-    { subset: "latin", weight: 600 },
-    { subset: "latin-ext", weight: 600 },
-  ] as const;
   return Promise.all(
-    files.map(async ({ subset, weight }) => ({
-      name: "Inter",
-      data: await readFile(
-        `node_modules/@fontsource/inter/files/inter-${subset}-${String(weight)}-normal.woff`,
-      ),
-      weight,
-      style: "normal" as const,
-    })),
+    ([400, 600] as const).map(async (weight) => {
+      const url = fontData["--font-static"]?.find(
+        (font) => font.weight === String(weight),
+      )?.src[0]?.url;
+      if (url === undefined) {
+        throw new Error(
+          `The font "${settings.font}" (\`font\` in src/site.config.ts) has no ${String(weight)} weight for the share images.`,
+        );
+      }
+      const response = await fetch(experimental_getFontFileURL(url));
+      if (!response.ok) {
+        throw new Error(
+          `Couldn't read the ${String(weight)} font file: ${String(response.status)}.`,
+        );
+      }
+      return {
+        name: settings.font,
+        data: await response.arrayBuffer(),
+        weight,
+        style: "normal" as const,
+      };
+    }),
   );
 }
 
@@ -113,7 +124,7 @@ async function lineCount(
       {
         display: "block",
         width,
-        fontFamily: "Inter",
+        fontFamily: settings.font,
         ...headingStyle(fontSize),
       },
       text,
@@ -194,7 +205,7 @@ async function render(
       overflow: "hidden",
       background: colour("dark", "bg"),
       color: colour("dark", "text"),
-      fontFamily: "Inter",
+      fontFamily: settings.font,
     },
     await content(fontData, colour),
   );
