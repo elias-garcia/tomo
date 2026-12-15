@@ -111,13 +111,16 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: site.font,
       cssVariable: "--font-sans",
-      weights: ["400 600"],
+      // Each weight, not a range: Google gives a family without a variable
+      // font only the range's ends. A variable font's weights share its file.
+      weights: [400, 500, 600],
       // Extended Latin too, so names like "Łukasz" are drawn in the font, as
       // on the share images.
       subsets: ["latin", "latin-ext"],
-      // The base layout preloads only the upright Latin file: a browser
-      // downloads the italic and the extended Latin only for a page that uses
-      // them (their unicode-range).
+      // The base layout preloads only the upright Latin 400 file, which a
+      // variable font's other weights share: a browser downloads the rest,
+      // the italic and the extended Latin only for a page that uses them
+      // (their unicode-range).
       styles: ["normal", "italic"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
       // `fallback`, not `swap`: a cached font (moving between pages) draws
