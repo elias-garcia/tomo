@@ -34,6 +34,12 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PULL_REQUEST: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # Claude's commands run without the Claude token and the runner's own
+      # secrets in their environment, and, with bubblewrap, can't see Claude's
+      # process. They keep GH_TOKEN, which `gh` needs: it is this job's token,
+      # which can't push and expires with the job. The action reads this from
+      # the job's environment, not from its own step's.
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 1
     steps:
       # A push after the event starts a newer run, which reviews that commit.
       - id: head-before
@@ -152,6 +158,22 @@ jobs:
                 "allowed-tools=\($requirements | map(",Bash(gh issue view \(.))") | join(""))",
                 "skipped=\(if $issues == [] then "GitHub links no issue for the pull request to close" else $issues | map(select(.reason != "") | .reason) | join("; ") end)"' >> "$GITHUB_OUTPUT"
 
+      # The packages the action installs for this isolation. Ubuntu's AppArmor
+      # stops unprivileged user namespaces, so bubblewrap alone gets a profile
+      # that allows them. The last command fails the job if the isolation can't
+      # start, rather than letting Claude run without it.
+      - if: steps.head-before.outputs.current == 'true'
+        run: |
+          if ! command -v bwrap > /dev/null || ! command -v socat > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap socat
+          fi
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' \
+            "profile bwrap $(command -v bwrap) flags=(unconfined) {" '  userns,' '}' |
+            sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser --replace /etc/apparmor.d/bwrap
+          bwrap --unshare-user --unshare-pid --ro-bind / / --dev /dev --proc /proc true
+
       - if: steps.head-before.outputs.current == 'true'
         uses: anthropics/claude-code-action@v1
         with:
@@ -174,11 +196,16 @@ jobs:
           # Exact `gh` commands, and no `--json` fields that hold comments or
           # reviews: Claude must not read what anyone wrote on the pull request
           # or an issue. The space before `*` keeps 1 from matching 12.
+          # The diff can carry text from other sites. Reading files needs no rule
+          # inside the checkout; outside it, only the one file Claude needs, and
+          # never /proc, where Claude's own environment holds its token. `git
+          # --no-index` reads any file, and `--output` writes one, such as the
+          # files later steps read.
           claude_args: |
             --model claude-opus-5-5
             --effort high
-            --allowedTools "Skill,Agent,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(gh pr view ${{ env.PULL_REQUEST }}),Bash(gh pr view ${{ env.PULL_REQUEST }} --json *),Bash(gh pr diff ${{ env.PULL_REQUEST }}),Bash(gh pr diff ${{ env.PULL_REQUEST }} *)${{ steps.issues.outputs.allowed-tools }},mcp__github_inline_comment__create_inline_comment,Write(/${{ runner.temp }}/verdict.json)"
-            --disallowedTools "Bash(gh pr view *omments*),Bash(gh pr view *eviews*)"
+            --allowedTools "Skill,Agent,Read(/${{ runner.temp }}/posted-comments.json),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(gh pr view ${{ env.PULL_REQUEST }}),Bash(gh pr view ${{ env.PULL_REQUEST }} --json *),Bash(gh pr diff ${{ env.PULL_REQUEST }}),Bash(gh pr diff ${{ env.PULL_REQUEST }} *)${{ steps.issues.outputs.allowed-tools }},mcp__github_inline_comment__create_inline_comment,Write(/${{ runner.temp }}/verdict.json)"
+            --disallowedTools "Bash(gh pr view *omments*),Bash(gh pr view *eviews*),Bash(git *--no-index*),Bash(git *--output*),Read(//proc/**)"
 
       - id: head-after
         if: steps.head-before.outputs.current == 'true'
