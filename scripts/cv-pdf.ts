@@ -2,6 +2,7 @@ import { build, preview } from "astro";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium } from "playwright";
 import { cvPrintRoute } from "../src/lib/cv-print-route.ts";
@@ -13,6 +14,12 @@ import { routes } from "../src/lib/routes.ts";
 // site's build.
 const output = new URL("../public/cv.pdf", import.meta.url);
 const maximumPages = 2;
+// `npm run dev` passes --dev: there a CV that fails its checks is still
+// written, with a warning, so the dev server starts and the author can fix
+// it. A CV that can't be printed at all still stops dev.
+const { values: options } = parseArgs({
+  options: { dev: { type: "boolean", default: false } },
+});
 
 // Whitespace is left out on both sides: a parser may split or join lines.
 function compact(text: string): string {
@@ -21,13 +28,15 @@ function compact(text: string): string {
 
 // The PDF must read back as the page's whole text, in order: a parser reads
 // a glyph without a character code of its own (one of the font's alternates)
-// as nothing, which drops digits, dots and dashes.
+// as nothing, which drops digits, dots and dashes. Returns the page count and
+// what fails the checks.
 async function checkPdf(pdf: Buffer, pageText: string) {
+  const problems: string[] = [];
   // The static fonts embed as TrueType. A Type 3 font, which some parsers read
   // badly, means they didn't load or a character fell back to another font.
   // Chromium writes font dictionaries uncompressed, so the marker is plain text.
   if (pdf.includes("/Type3")) {
-    throw new Error(
+    problems.push(
       "The CV's PDF has a font embedded as Type 3: the print page's static fonts didn't load, or a character fell back to another font.",
     );
   }
@@ -35,7 +44,7 @@ async function checkPdf(pdf: Buffer, pageText: string) {
   try {
     const parsed = await loading.promise;
     if (parsed.numPages > maximumPages) {
-      throw new Error(
+      problems.push(
         `The CV is ${String(parsed.numPages)} pages long; it must fit ${String(maximumPages)}. Shorten an entry, or set \`cv: false\` on one to keep it on the site only.`,
       );
     }
@@ -53,11 +62,11 @@ async function checkPdf(pdf: Buffer, pageText: string) {
       while (read[at] === expected[at]) {
         at += 1;
       }
-      throw new Error(
+      problems.push(
         `The CV's text reads "${read.slice(at, at + 40)}" where the page has "${expected.slice(at, at + 40)}".`,
       );
     }
-    return parsed.numPages;
+    return { pages: parsed.numPages, problems };
   } finally {
     await loading.destroy();
   }
@@ -105,7 +114,16 @@ try {
         tagged: true,
         outline: true,
       });
-      const pages = await checkPdf(pdf, await page.locator("main").innerText());
+      const { pages, problems } = await checkPdf(
+        pdf,
+        await page.locator("main").innerText(),
+      );
+      if (problems.length > 0 && !options.dev) {
+        throw new Error(problems.join("\n"));
+      }
+      for (const problem of problems) {
+        console.warn(`Warning: ${problem}`);
+      }
       // public/ holds only cv.pdf, which git doesn't keep, so a fresh clone
       // has no public/ to write into.
       await mkdir(new URL(".", output), { recursive: true });
