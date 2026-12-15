@@ -15,7 +15,7 @@ paths:
 - **Writing exists while there is a published post** (drafts count only in `npm run dev`). Without it, nothing that points to it is built: its Home section, its nav item, its index, topic and post pages, its search group and suggestions, and the Subscribe link.
 - **Copy is stored as whole phrases with placeholders, never as fragments.** Symbols, typographic marks and code keywords aren't copy.
 - **Voice:** plain English, sentence case, short sentences. Titles are in English; a source in another language is translated and its language noted.
-- **Dates:** day and short month in lists, short month and year on Home, the full date in a post's header and the short one on phones. Entries are a month and year where the month is known; work and education are years only.
+- **Dates:** day and short month in lists, short month and year on Home, the full date in a post's header and the short one on phones. Entries are a month and year where the month is known; work and other periods are years only.
 - **Ranges** use a spaced en dash, never a hyphen.
 - **The separator** between facts is "·", as its own element.
 - **Straight quotes and apostrophes** in visible text, as typed. Markdown doesn't curl them.

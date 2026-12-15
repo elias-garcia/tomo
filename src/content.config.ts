@@ -1,7 +1,7 @@
 import { defineCollection, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { entryFolders } from "./lib/entries.ts";
+import { entryFolders, sectionsFolder } from "./lib/entries.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
 
@@ -113,11 +113,18 @@ const section = <Schema extends z.ZodType>(
     schema,
   });
 
-const dated = ({ image }: SchemaContext) =>
+const dated = (image: SchemaContext["image"]) =>
   z
     .object({ date: month, link: entryLink.optional(), ...shared(image) })
     .strict()
     .refine(imagesOrAttachment, notBoth);
+
+const period = (image: SchemaContext["image"]) =>
+  z
+    .object({ ...range, link: entryLink.optional(), ...shared(image) })
+    .strict()
+    .refine(imagesOrAttachment, notBoth)
+    .refine(endsAfterStart, endBeforeStart);
 
 // A job's head opens it, so it has no link.
 const work = section("work", ({ image }) =>
@@ -128,17 +135,29 @@ const work = section("work", ({ image }) =>
     .refine(endsAfterStart, endBeforeStart),
 );
 
-const education = section("education", ({ image }) =>
-  z
-    .object({ ...range, link: entryLink.optional(), ...shared(image) })
-    .strict()
-    .refine(imagesOrAttachment, notBoth)
-    .refine(endsAfterStart, endBeforeStart),
-);
+const projects = section("projects", ({ image }) => dated(image));
 
-const projects = section("projects", dated);
-const speaking = section("speaking", dated);
-const teaching = section("teaching", dated);
+// The sections after Writing, which the site defines: each one is a YAML
+// file, and its entries are in the folder of the same name beside it.
+const sections = defineCollection({
+  loader: glob({ pattern: "*.yaml", base: `./src/content/${sectionsFolder}` }),
+  schema: z
+    .object({
+      title: z.string().min(1),
+      // Sections go in this order after Writing, lowest first.
+      order: z.number(),
+      // What each entry has: one date, or a start and an end.
+      entries: z.enum(["date", "period"]),
+    })
+    .strict(),
+});
+
+// Each entry is checked against its section's shape by
+// src/lib/content.ts, since a schema can't read another collection.
+const sectionEntries = defineCollection({
+  loader: glob({ pattern: "*/*.mdx", base: `./src/content/${sectionsFolder}` }),
+  schema: ({ image }) => z.union([dated(image), period(image)]),
+});
 
 // Keyed by address. Written by `npm run generate:link-previews`, never by hand.
 const linkPreviews = defineCollection({
@@ -274,9 +293,6 @@ const home = defineCollection({
     about: z.string(),
     work: z.string(),
     projects: z.string(),
-    speaking: z.string(),
-    teaching: z.string(),
-    education: z.string(),
     contact: z.string(),
     downloadCv: z.string(),
     openToWork: z.string(),
@@ -367,9 +383,8 @@ export const collections = {
   post,
   work,
   projects,
-  speaking,
-  teaching,
-  education,
+  sections,
+  sectionEntries,
   linkPreviews,
   writing,
 };

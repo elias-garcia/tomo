@@ -1,12 +1,11 @@
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineMdastPlugin, type PluginFactoryContext } from "satteri";
-import { entryFolders } from "./entries.ts";
+import { entryFolders, sectionsFolder } from "./entries.ts";
 import { describeDisallowed, disallowedNodes } from "./entry-description.ts";
 
-const entryFile = new RegExp(
-  `/src/content/(${entryFolders.join("|")})/[^/]+\\.mdx$`,
-);
+const folders = [...entryFolders, `${sectionsFolder}/[^/]+`].join("|");
+const entryFile = new RegExp(`/src/content/(${folders})/[^/]+\\.mdx$`);
 
 // Fails the build when an entry's description holds more than it may
 // (src/lib/entry-description.ts). Posts aren't checked.

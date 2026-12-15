@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
-import { entryFolders } from "../src/lib/entries.ts";
+import { entryFolders, sectionsFolder } from "../src/lib/entries.ts";
 import { compareCodeUnits } from "../src/lib/format.ts";
 import {
   imageType,
@@ -152,8 +152,14 @@ function reason(error: unknown) {
 }
 
 // Read from the files: this runs before Astro, without astro:content.
+const sections = new URL(`${sectionsFolder}/`, content);
+const sectionFolders = existsSync(sections)
+  ? (await readdir(sections, { withFileTypes: true }))
+      .filter((file) => file.isDirectory())
+      .map(({ name }) => `${sectionsFolder}/${name}`)
+  : [];
 const attachmentAddresses: string[] = [];
-for (const section of entryFolders) {
+for (const section of [...entryFolders, ...sectionFolders]) {
   const folder = new URL(`${section}/`, content);
   // A section with no entries yet has no folder: git keeps no empty ones.
   if (!existsSync(folder)) {

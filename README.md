@@ -2,7 +2,7 @@
 
 A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on the home page, a blog, and a CV in PDF and Markdown made at build time. Static, with TypeScript, MDX and plain CSS, and no UI or CSS framework.
 
-- **Home is the CV:** about, work, projects, speaking, teaching, education and contact, each from its own content files.
+- **Home is the CV:** about, work, projects, writing, any sections you define (the sample has speaking and education) and contact, each from its own content files.
 - **Writing:** posts in MDX with topics, an RSS feed, share images and a Markdown copy of each post.
 - **CV downloads:** a two-page PDF and a Markdown file, printed from the same content as Home.
 - **Light and dark:** follows the visitor's colour scheme.
@@ -51,7 +51,8 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
 
 - `src/content/`: all content.
   - `profile.yaml`: the profile.
-  - `work/`, `projects/`, `speaking/`, `teaching/`, `education/`: Home's sections, one MDX file per entry.
+  - `work/`, `projects/`: Home's Work and Projects, one MDX file per entry.
+  - `sections/`: the sections after Writing, each a YAML file and a folder of the same name with its entries.
   - `writing/`: the blog's posts.
   - `interface/`: the interface's text, one file per part of the site.
 - `src/assets/`: images used by entries and posts, and the logo, `logo.svg`.
@@ -77,11 +78,11 @@ Use straight apostrophes (`'`) here and in Home's entries: the CV prints them, a
 
 ## Adding a Home entry
 
-Add an MDX file to the section's folder. The frontmatter holds the facts and the body is the description.
+Add an MDX file to the section's folder: `work/`, `projects/` or one in `sections/`. The frontmatter holds the facts and the body is the description.
 
 ```mdx
 ---
-date: 2024-02 # work and education use start and end instead; end can be "now"
+date: 2024-02 # work, and sections of periods, use start and end instead; end can be "now"
 title: Talk title
 subtitle: Event, city # the grey line under the title
 link: https://example.com/talk # optional
@@ -98,6 +99,23 @@ The description: paragraphs, bulleted lists, **bold**, _italic_ and links.
 - A link card is `attachment: { href: https://… }`; run `npm run generate:link-previews` to fetch its title and image.
 - `cv: false` keeps an entry on the site but out of the CV. The CV must fit two pages and is full, so a new entry may need it, or something else shortened.
 - A section with no entries isn't shown.
+
+## Adding, renaming or removing a section
+
+About, Work, Projects, Writing and Contact are the theme's. Every other section is yours, and comes after Writing on Home and after Projects in the CV. A section is a YAML file in `src/content/sections/` and a folder of the same name beside it, with its entries:
+
+```yaml
+# src/content/sections/speaking.yaml
+title: Speaking # its heading
+order: 1 # its place after Writing, lowest first
+entries: date # each entry has a date; "period" for a start and an end
+```
+
+- **Add one:** add its YAML file and its folder, then [add its entries](#adding-a-home-entry). It shows once it has an entry.
+- **Rename one:** change its `title`. The file and folder names never show, so they can stay.
+- **Remove one:** delete its YAML file and its folder.
+- An entry in a folder without a YAML file, or with a date in a section of periods (or the other way round), fails the build.
+- Every entry's description shows on Home and in the CV.
 
 ## Writing a post
 

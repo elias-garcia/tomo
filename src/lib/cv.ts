@@ -2,13 +2,11 @@ import type { ComponentProps } from "astro/types";
 import { stat } from "node:fs/promises";
 import type Icon from "../components/Icon.astro";
 import {
-  getCourses,
   getCvCopy,
-  getEducation,
   getHomeCopy,
   getProfile,
   getProjects,
-  getTalks,
+  getSectionsAfterWriting,
   getWork,
   withDescriptions,
 } from "./content.ts";
@@ -52,24 +50,26 @@ function onCv<Entry extends { data: { cv: boolean } }>(
 }
 
 // An entry after Experience, which the CV writes on one line: the title (a
-// link when the entry has one) · where. A talk's or a course's description
-// is for Home only.
-function oneLine<Description = undefined>(
+// link when the entry has one) · where, then its description.
+function oneLine<Content>(
   site: URL,
-  {
-    data,
-  }: {
+  entry: {
     data: {
       title: string;
       subtitle?: string | undefined;
       link?: string | undefined;
-    };
+    } & ({ date: string } | { start: string; end: string });
+    body?: string | undefined;
+    Content: Content;
   },
-  date: string,
-  description?: Description,
+  present: string,
 ) {
+  const { data } = entry;
   return {
-    date,
+    date:
+      "date" in data
+        ? formatEntryDate(data.date)
+        : formatEntryRange(data, present),
     title: data.title,
     where: data.subtitle,
     // A linked title ends in the arrow, kept with its last word.
@@ -77,7 +77,7 @@ function oneLine<Description = undefined>(
       data.link === undefined
         ? undefined
         : { ...address(data.link, site), ...arrowTail(data.title) },
-    description,
+    description: description(entry),
   };
 }
 
@@ -93,17 +93,14 @@ function description<Content>(entry: {
 // What both CV downloads show, from the collections: nothing is written for
 // them. Each download leaves out a section without entries.
 export async function getCv(site: URL) {
-  const [copy, cvCopy, profile, work, projects, talks, courses, education] =
-    await Promise.all([
-      getHomeCopy(),
-      getCvCopy(),
-      getProfile(),
-      getWork().then(onCv).then(withDescriptions),
-      getProjects().then(onCv).then(withDescriptions),
-      getTalks().then(onCv).then(withDescriptions),
-      getCourses().then(onCv).then(withDescriptions),
-      getEducation().then(onCv).then(withDescriptions),
-    ]);
+  const [copy, cvCopy, profile, work, projects, sections] = await Promise.all([
+    getHomeCopy(),
+    getCvCopy(),
+    getProfile(),
+    getWork().then(onCv).then(withDescriptions),
+    getProjects().then(onCv).then(withDescriptions),
+    getSectionsAfterWriting(),
+  ]);
   const isEmail = (href: string) => href.startsWith("mailto:");
 
   return {
@@ -139,38 +136,12 @@ export async function getCv(site: URL) {
     },
     projects: {
       title: copy.projects,
-      entries: projects.map((project) =>
-        oneLine(
-          site,
-          project,
-          formatEntryDate(project.data.date),
-          description(project),
-        ),
-      ),
+      entries: projects.map((project) => oneLine(site, project, copy.present)),
     },
-    speaking: {
-      title: copy.speaking,
-      entries: talks.map((talk) =>
-        oneLine(site, talk, formatEntryDate(talk.data.date)),
-      ),
-    },
-    teaching: {
-      title: copy.teaching,
-      entries: courses.map((course) =>
-        oneLine(site, course, formatEntryDate(course.data.date)),
-      ),
-    },
-    education: {
-      title: copy.education,
-      entries: education.map((degree) =>
-        oneLine(
-          site,
-          degree,
-          formatEntryRange(degree.data, copy.present),
-          description(degree),
-        ),
-      ),
-    },
+    sections: sections.map(({ title, entries }) => ({
+      title,
+      entries: onCv(entries).map((entry) => oneLine(site, entry, copy.present)),
+    })),
     skills: { title: cvCopy.skills, groups: profile.skills },
   };
 }
@@ -193,12 +164,12 @@ export async function renderCvMarkdown(site: URL): Promise<string> {
     title: string;
     where: string | undefined;
     link: { text: string } | undefined;
-    description: { markdown: string } | undefined;
+    description: { markdown: string };
   }) => {
     const head = [entry.title, entry.where, entry.link?.text]
       .filter((part) => part !== undefined)
       .join(" · ");
-    const text = entry.description?.markdown.replace(/\s+/g, " ") ?? "";
+    const text = entry.description.markdown.replace(/\s+/g, " ");
     return text === ""
       ? `- ${entry.date}: ${head}`
       : `- ${entry.date}: ${head}. ${text}`;
@@ -224,8 +195,8 @@ export async function renderCvMarkdown(site: URL): Promise<string> {
       ),
       "\n\n",
     ),
-    ...[cv.projects, cv.speaking, cv.teaching, cv.education].flatMap(
-      ({ title, entries }) => section(title, entries.map(line)),
+    ...[cv.projects, ...cv.sections].flatMap(({ title, entries }) =>
+      section(title, entries.map(line)),
     ),
     ...section(
       cv.skills.title,
