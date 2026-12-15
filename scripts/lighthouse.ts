@@ -13,7 +13,15 @@ const { bin }: { bin: { lhci: string } } = JSON.parse(
 const lighthouseCli = fileURLToPath(new URL(bin.lhci, packageAddress));
 const { status, error } = spawnSync(
   process.execPath,
-  [lighthouseCli, "autorun"],
+  [
+    lighthouseCli,
+    "autorun",
+    // Without its sandbox on Linux, as Playwright launches it: on Ubuntu 23.10
+    // and later, AppArmor stops an unpacked Chromium's sandbox from starting.
+    ...(process.platform === "linux"
+      ? ["--collect.settings.chromeFlags=--no-sandbox"]
+      : []),
+  ],
   // CHROME_PATH, not --collect.chromePath: autorun's healthcheck, which runs
   // first, only reads the variable.
   {
