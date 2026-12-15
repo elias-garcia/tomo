@@ -57,7 +57,6 @@ async function readIfPresent(path: string): Promise<string | undefined> {
   });
 }
 
-// Returns whether it wrote the file.
 export async function writeAccentFile(): Promise<boolean> {
   // Runs before the type check (astro check's sync), so a misspelt name in
   // the build, or in the dev server's restart, stops here.
