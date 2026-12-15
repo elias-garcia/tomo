@@ -31,6 +31,7 @@ const { status, error } = spawnSync(
     // Ubuntu 23.10 and later, AppArmor stops an unpacked Chromium's sandbox
     // from starting.
     "--collect.settings.chromeFlags=--no-sandbox",
+    ...process.argv.slice(2),
   ],
   // CHROME_PATH, not --collect.chromePath: autorun's healthcheck, which runs
   // first, only reads the variable.
