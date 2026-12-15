@@ -14,6 +14,10 @@ Naming, style and refactoring suggestions are Nit at most.
 - Anything the CI checks already enforce
 - Sample content in src/content/ and src/assets/, unless the change
   breaks its schema
+- Cases the issue doesn't ask to handle, such as what a site's owner
+  might put in their own files
+- More validation or abstraction than the issue asks for: the simplest
+  solution is the right one
 
 ## Evidence
 
