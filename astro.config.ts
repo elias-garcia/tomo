@@ -14,10 +14,11 @@ import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.t
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
 import { cvPrintRoute } from "./src/lib/cv-print-route.ts";
 import { accentMinimal } from "./src/lib/shiki-theme.ts";
+import { siteAddress } from "./src/lib/site-address.ts";
 import { site } from "./src/site.config.ts";
 
 export default defineConfig({
-  site: "https://example.com",
+  site: siteAddress(site.url),
   trailingSlash: "never",
   env: {
     schema: {
