@@ -98,12 +98,21 @@ export function accentFileMessage(written: boolean): string {
 
 // Astro runs this hook on every build and every start of the dev server, and
 // restarts the server when site.config.ts changes, so accent.css always
-// follows the setting, however Astro is run.
+// follows the setting, however Astro is run. A preview serves dist/ as built,
+// so it leaves the source file alone.
 export function accentFile(): AstroIntegration {
   return {
     name: "accent-file",
     hooks: {
-      "astro:config:setup": async ({ addWatchFile, config, logger }) => {
+      "astro:config:setup": async ({
+        addWatchFile,
+        command,
+        config,
+        logger,
+      }) => {
+        if (command === "preview") {
+          return;
+        }
         addWatchFile(new URL("src/site.config.ts", config.root));
         logger.info(accentFileMessage(await writeAccentFile()));
       },
