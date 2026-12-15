@@ -1,5 +1,5 @@
 ---
-import { logoBox, logoShapes } from "../lib/logo.ts";
+import LogoMark from "../assets/logo.svg";
 
 type Props = {
   size: "md" | "sm";
@@ -8,15 +8,7 @@ type Props = {
 const { size } = Astro.props;
 ---
 
-<svg
-  class:list={["logo", size]}
-  viewBox={`0 0 ${String(logoBox.width)} ${String(logoBox.height)}`}
-  aria-hidden="true"
->
-  {logoShapes.map(({ d, opacity }) => (
-    <path class="mark" d={d} opacity={opacity} />
-  ))}
-</svg>
+<LogoMark class:list={["logo", size]} aria-hidden="true" />
 
 <style>
   .logo {
@@ -25,6 +17,7 @@ const { size } = Astro.props;
 
     flex: none;
     inline-size: auto;
+    color: var(--accent);
   }
 
   .md {
@@ -33,9 +26,5 @@ const { size } = Astro.props;
 
   .sm {
     block-size: var(--logo-h-sm);
-  }
-
-  .mark {
-    fill: var(--accent);
   }
 </style>

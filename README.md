@@ -7,7 +7,7 @@ A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on
 - **CV downloads:** a two-page PDF and a Markdown file, printed from the same content as Home.
 - **Light and dark:** follows the visitor's colour scheme.
 - **Search:** optional, with a keyboard shortcut.
-- **One accent colour:** any of Tailwind's 17 palettes; the logo, favicon and app icons follow it.
+- **One accent colour:** any of Tailwind's 17 palettes; the logo's `currentColor` parts follow it.
 - **Checked in CI:** HTML validation, accessibility with axe and Lighthouse on every page.
 
 The content in this repository is a sample: a fictional engineer, with made-up companies and projects.
@@ -55,7 +55,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
   - `work/`, `projects/`, `speaking/`, `teaching/`, `education/`: Home's sections, one MDX file per entry.
   - `writing/`: the blog's posts.
   - `interface/`: the interface's text, one file per part of the site.
-- `src/assets/`: images used by entries and posts.
+- `src/assets/`: images used by entries and posts, and the logo, `logo.svg`.
 - `src/site.config.ts`: the site's settings, its address included.
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
@@ -122,13 +122,21 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
 - Writing appears in the header and on Home with the first published post.
 
+## Replacing the logo
+
+Replace `src/assets/logo.svg` with your own SVG. The header and the footer show it inline, and the build draws the favicon and the app icons from it.
+
+- Draw the parts that should take the accent in `currentColor`, as the sample does. They follow the `accent` setting, and the dark mode in the header, the footer and the SVG favicon; the app icons and `favicon.ico` stay in the light accent. An `opacity` gives lighter shades.
+- Any other colour stays as you drew it, so a logo with its own colours keeps them.
+- Give the root `<svg>` a `viewBox` and no `width` or `height`: the logo is sized from its height, and the icons fit it in a square. Remove anything before the `<svg>`, like the `<?xml …?>` line some editors export.
+
 ## Site settings
 
 The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never needs editing:
 
 - `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
-- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo, the favicon and the app icons in it. Run `npm run generate:accent` to see a change in `npm run dev`.
+- `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). The build writes its shades into `tokens.css` and draws the logo's `currentColor` parts in it (see [Replacing the logo](#replacing-the-logo)). Run `npm run generate:accent` to see a change in `npm run dev`.
 - `locale` (`"en-US"` by default): the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
 - `analytics` (`false` by default): [Vercel Web Analytics](https://vercel.com/docs/analytics), cookieless page views. Turn it on only for a site deployed to Vercel with Web Analytics enabled in the project. Only Vercel serves its script, so with it on, pages served anywhere else request a missing file and log an error: in `npm run dev`, `astro preview` and CI's checks, Lighthouse included.
 
