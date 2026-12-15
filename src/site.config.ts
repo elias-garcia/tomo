@@ -12,9 +12,7 @@ export const site = {
   // The language dates and other values are formatted in, and the pages'
   // `lang`: a BCP 47 tag, like "en-US" or "es".
   locale: "en-US",
-  // Vercel Web Analytics, for a site deployed to Vercel with it enabled
-  // there. Only Vercel serves its script: on, every other build requests a
-  // missing file (npm run dev, astro preview, CI's checks).
+  // Vercel Web Analytics, only for a site deployed to Vercel; see README.
   analytics: false,
 } satisfies {
   url: string;
