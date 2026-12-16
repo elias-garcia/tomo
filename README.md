@@ -186,7 +186,12 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). Astro writes its shades to `src/styles/accent.css` whenever it builds or starts the dev server (not in `npm run preview`, which serves the last build), and restarts `npm run dev` when the setting changes; the logo's `currentColor` parts (see [Replacing the logo](#replacing-the-logo)), the favicon and the app icons are drawn in them.
 - `font` (`"Inter"` by default): the font of the pages, the CV and the share images (see [Changing the font](#changing-the-font)).
 - `locale` (`"en-US"` by default): the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
-- `analytics` (`false` by default): [Vercel Web Analytics](https://vercel.com/docs/analytics), cookieless page views. Turn it on only for a site deployed to Vercel with Web Analytics enabled in the project. Only Vercel serves its script, so with it on, pages served anywhere else request a missing file and log an error: in `npm run dev`, `astro preview` and CI's checks, Lighthouse included.
+
+## Turning on analytics
+
+[Vercel Web Analytics](https://vercel.com/docs/analytics) counts cookieless page views. It's off unless the environment variable `ENABLE_VERCEL_ANALYTICS` is `true` when the site is built: then every page loads its script. `.env.example` lists the variable; copy it to `.env` to set it locally.
+
+To turn it on for a site deployed to Vercel, enable Web Analytics in the Vercel project, add `ENABLE_VERCEL_ANALYTICS` with the value `true` to the project's environment variables, and redeploy. Turn it on only there: only Vercel serves the script, so pages served anywhere else, as by `npm run dev`, `astro preview` and CI's checks, Lighthouse included, would request a missing file and log an error.
 
 ## Deploying
 

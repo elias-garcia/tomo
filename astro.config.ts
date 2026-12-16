@@ -3,7 +3,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { transformerNotationHighlight } from "@shikijs/transformers";
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 import { accentFile } from "./src/lib/accent-file.ts";
 import {
   arrivalScript,
@@ -54,6 +54,16 @@ export default defineConfig({
   image: {
     layout: "constrained",
     responsiveStyles: true,
+  },
+  env: {
+    schema: {
+      // Vercel Web Analytics, read when the site is built; see README.
+      ENABLE_VERCEL_ANALYTICS: envField.boolean({
+        context: "server",
+        access: "public",
+        default: false,
+      }),
+    },
   },
   // Hovering or focusing a link to another page of the site loads it ahead
   // of the click. Downloads and links that open in a new tab opt out.
