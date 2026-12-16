@@ -85,6 +85,9 @@ export function interfaceText(name: string) {
         store.clear();
         store.set({ id: name, data: parsed });
       };
+      // One after another, the first sync included, so an older read never
+      // finishes last.
+      let syncing = Promise.resolve();
       if (watcher) {
         // The theme's text is outside the site, so the watcher doesn't see it
         // on its own.
@@ -92,8 +95,6 @@ export function interfaceText(name: string) {
         const watched = new Set(
           [themeFile, siteFile].map((file) => watcherPath(file)),
         );
-        // One after another, so an older read never finishes last.
-        let syncing = Promise.resolve();
         const resync = (changedPath: string) => {
           if (!watched.has(changedPath)) {
             return;
@@ -115,7 +116,11 @@ export function interfaceText(name: string) {
         watcher.on("change", resync);
         watcher.on("unlink", resync);
       }
-      await sync();
+      const firstSync = sync();
+      // A reload waits for the first sync whether it worked or not; the await
+      // below reports its error.
+      syncing = firstSync.catch(() => undefined);
+      await firstSync;
     },
   } satisfies Loader;
 }
