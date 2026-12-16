@@ -1,3 +1,4 @@
+import type { CollectionEntry } from "astro:content";
 import type { ComponentProps } from "astro/types";
 import { stat } from "node:fs/promises";
 import type Icon from "../components/Icon.astro";
@@ -54,11 +55,7 @@ function onCv<Entry extends { data: { cv: boolean } }>(
 function oneLine<Content>(
   site: URL,
   entry: {
-    data: {
-      title: string;
-      subtitle?: string | undefined;
-      link?: string | undefined;
-    } & ({ date: string } | { start: string; end: string });
+    data: CollectionEntry<"projects" | "sectionEntries">["data"];
     body?: string | undefined;
     Content: Content;
   },
