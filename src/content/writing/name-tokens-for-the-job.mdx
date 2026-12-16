@@ -1,0 +1,74 @@
+---
+title: Name tokens for the job, not the colour
+description: Our first design tokens were named after their values, and the first redesign showed us why that doesn't last.
+date: 2024-11-12
+topic: Design systems
+---
+
+Last month I gave a talk about design tokens at a frontend meetup. The most common question afterwards wasn't about tools or file formats. It was about names: what should we call them? This post is my longer answer.
+
+## The tokens we started with
+
+When we started our design system, we turned the palette into CSS custom properties, one per colour, and named each one after what it looked like:
+
+```css
+:root {
+  --blue-600: #2563eb;
+  --grey-100: #f3f4f6;
+  --grey-900: #111827;
+}
+```
+
+Components used them directly. A primary button was `--blue-600`, a page's background was `--grey-100`. It felt like a design system, and for about a year it worked.
+
+Then the brand changed its main colour from blue to green. We couldn't change `--blue-600` to a green; the name would have become a lie. And we couldn't find and replace it either, because blue meant several things in our code. It was the primary button, but it was also links, the selected tab, focus rings and one series in our charts. Some of those were meant to turn green. Others weren't.
+
+The tokens had told us what colour things were. They hadn't told us why.
+
+## Two layers
+
+What we have now is two layers of tokens. The first is the palette, named after the values, as before. Nothing outside the token files is allowed to use it. The second layer names each decision, and points into the palette:
+
+```css
+:root {
+  --action-background: var(--green-600);
+  --link-text: var(--green-700);
+  --selected-border: var(--green-600);
+  --focus-ring: var(--blue-500);
+  --surface: var(--grey-100);
+  --text: var(--grey-900);
+}
+```
+
+Components only use the second layer. The next time the brand changes, we change where each decision points, and no component file changes at all.
+
+A dark theme works the same way. It doesn't need a second set of components, or a second name for each colour. It's the same decisions, pointing at different values.
+
+## Naming the decisions
+
+Getting the second layer's names right took us several tries. These are the rules we ended up with:
+
+- **Name the job, not the component.** `--action-background` is used by buttons, but also by the main item in a menu and the primary action in a toolbar. `--button-background` would have tempted someone to make it different for each.
+- **Name the job, not the look.** `--text-muted` survives a redesign; `--text-light-grey` doesn't.
+- **Add a token when there's a new decision, not a new value.** If two jobs share a colour today but could part ways tomorrow, they get two tokens.
+
+The last one is the hardest to hold to. Every token is something to learn, and a system with five hundred of them is as hard to use as having none. We review new tokens like we review new components: what job is this, and is there already a token for it?
+
+## Beyond CSS
+
+Our tokens live in JSON now, and a build step writes the CSS and the files our mobile apps use. We follow the format of the W3C Design Tokens Community Group, which is still a draft, but already has the two things we needed: a `$type` for each token, and aliases, which are how the second layer points at the first:
+
+```json
+{
+  "color": {
+    "green": {
+      "600": { "$type": "color", "$value": "#16a34a" }
+    },
+    "action": {
+      "background": { "$type": "color", "$value": "{color.green.600}" }
+    }
+  }
+}
+```
+
+The format matters less than the names, though. Good names make tokens survive a redesign; the tooling just carries them.

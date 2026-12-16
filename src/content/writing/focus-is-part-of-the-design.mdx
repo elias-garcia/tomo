@@ -1,0 +1,68 @@
+---
+title: Focus is part of the design
+description: When the page changes under a keyboard user, someone has to decide where their focus goes. Usually nobody does.
+date: 2022-10-17
+topic: Frontend
+---
+
+A few weeks into my new job, I spent an afternoon using our app with only a keyboard. Most of it worked. Every button could be reached and every form could be filled in. But again and again, after I did something, I had no idea where I was.
+
+I'd delete a saved report, and focus would vanish with the row it was on. I'd close a filter panel, and focus would be left on nothing at all. Nothing was broken in a way a test would catch. The page had changed, and nobody had decided where focus should go next.
+
+## Where focus goes when it has nowhere to be
+
+When the focused element leaves the page, browsers don't move focus to a neighbour. Focus falls back to the `<body>`, and what the next <kbd>Tab</kbd> does depends on the browser. For someone who can see the screen, that is a small annoyance. For someone using a screen reader, the page has gone quiet and they have to find their place again.
+
+So I started writing down, for every action that removes or replaces content, where focus should land afterwards:
+
+- **Deleting an item from a list:** the next item, or the previous one if it was the last, or the list's heading if the list is now empty.
+- **Closing a panel or a dialog:** the control that opened it.
+- **Moving to another view without a page load:** the new view's main heading.
+
+None of these are hard to build. They're just easy to forget, because they're invisible with a mouse.
+
+## Making a heading focusable
+
+A heading isn't focusable on its own. `tabindex="-1"` lets a script focus it without adding it to the <kbd>Tab</kbd> order, so the keyboard path through the page stays the same:
+
+```tsx
+function ReportView({ report }: { report: Report }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownReport = useRef(report.id);
+
+  useEffect(() => {
+    if (shownReport.current === report.id) return;
+    shownReport.current = report.id;
+    heading.current?.focus();
+  }, [report.id]);
+
+  return (
+    <h1 ref={heading} tabIndex={-1}>
+      {report.name}
+    </h1>
+  );
+}
+```
+
+This view stays on screen while the user switches from one report to another, and focus only moves on those switches, not on its first render, so a full page load still starts at the top, with the skip link and the header. Arriving at the view from somewhere else in the app is the router's job, and ours does the same thing one level up: after a navigation, it focuses the new view's heading. A screen reader announces the heading, which tells the user the view has changed and what it's called. Browsers don't show a focus ring on an element focused by a script after a mouse click, as long as you style focus with `:focus-visible` rather than `:focus`. Mouse users don't see anything change.
+
+## Dialogs, the native way
+
+Our filter panel was a `<div>` that we had taught, one bug at a time, to behave like a dialog. This year, Firefox and Safari both shipped the `<dialog>` element, so every major browser now supports it, and we moved the panel to it.
+
+`showModal()` makes the rest of the page inert, so <kbd>Tab</kbd> can't wander behind the dialog, and <kbd>Esc</kbd> closes it. Opening it moves focus inside, to the element with `autofocus` if there is one. What we still do ourselves is remember what opened it and go back there when it closes:
+
+```ts
+function openFilters(dialog: HTMLDialogElement, opener: HTMLElement) {
+  dialog.addEventListener("close", () => opener.focus(), { once: true });
+  dialog.showModal();
+}
+```
+
+The `close` event fires whichever way the dialog closes: a button, a form with `method="dialog"`, or <kbd>Esc</kbd>.
+
+## Putting it in the design
+
+The real fix wasn't any of this code. It was adding a line to our design reviews: for every interaction that changes the page, where does focus go next? Designers already decide what a sighted user looks at after an action. Focus is the same decision, for the people who can't take it in at a glance.
+
+It also gave us a better test than "can I reach everything with <kbd>Tab</kbd>". Now we do the task with a keyboard, from start to finish, and check that we never get lost.
