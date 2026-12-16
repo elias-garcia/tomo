@@ -24,7 +24,7 @@ function compact(text: string): string {
 // The PDF must read back as the page's whole text, in order: a parser reads
 // a glyph without a character code of its own (one of the font's alternates)
 // as nothing, which drops digits, dots and dashes.
-async function checkPdf(pdf: Buffer, pageText: string) {
+export async function checkPdf(pdf: Buffer, pageText: string) {
   const problems: string[] = [];
   // The static fonts embed as TrueType. A Type 3 font, which some parsers read
   // badly, means they didn't load or a character fell back to another font.
@@ -68,7 +68,7 @@ async function checkPdf(pdf: Buffer, pageText: string) {
 
 // Signal 0 only checks that the process exists: ESRCH says it doesn't, and
 // EPERM says it does but belongs to another user.
-function isRunning(processId: number): boolean {
+export function isRunning(processId: number): boolean {
   try {
     process.kill(processId, 0);
     return true;
@@ -97,6 +97,11 @@ const release = (what: string, done: Promise<unknown>) =>
 // Process IDs only mean this within one PID namespace: prints sharing a
 // checkout from a container and its host can remove each other's folder, and
 // a leftover folder whose ID a running process now has stays until it ends.
+export function isLeftoverPrint(folderName: string): boolean {
+  const processId = Number(folderName);
+  return processId !== process.pid && !isRunning(processId);
+}
+
 export function printsFolder(root: URL): URL {
   return new URL(".astro/cv-print/", root);
 }
@@ -112,11 +117,8 @@ export async function removePrint(root: URL): Promise<void> {
   await rm(printFolder(root), { recursive: true, force: true });
 }
 
-// The site's own Astro, run as its CLI is.
-async function astroCommand(root: URL): Promise<string> {
-  const require = createRequire(new URL("package.json", root));
-  const manifestPath = require.resolve("astro/package.json");
-  const manifest: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
+// The path of the astro command, relative to astro's package.json.
+export function astroBin(manifest: unknown): string {
   if (
     typeof manifest !== "object" ||
     manifest === null ||
@@ -128,8 +130,16 @@ async function astroCommand(root: URL): Promise<string> {
   ) {
     throw new Error("astro's package.json names no astro command in bin.");
   }
+  return manifest.bin.astro;
+}
+
+// The site's own Astro, run as its CLI is.
+async function astroCommand(root: URL): Promise<string> {
+  const require = createRequire(new URL("package.json", root));
+  const manifestPath = require.resolve("astro/package.json");
+  const manifest: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
   return fileURLToPath(
-    new URL(manifest.bin.astro, pathToFileURL(manifestPath)),
+    new URL(astroBin(manifest), pathToFileURL(manifestPath)),
   );
 }
 
@@ -169,8 +179,7 @@ export async function printCv({
   const prints = printsFolder(root);
   await mkdir(prints, { recursive: true });
   for (const entry of await readdir(prints)) {
-    const processId = Number(entry);
-    if (processId !== process.pid && !isRunning(processId)) {
+    if (isLeftoverPrint(entry)) {
       await release(
         `remove the leftover print ${entry}`,
         rm(new URL(`${entry}/`, prints), { recursive: true, force: true }),
