@@ -84,7 +84,10 @@ export default function tomo(settings: Settings): AstroIntegration {
         // This is the CV's print build (src/lib/cv-pdf.ts), which builds the
         // site with the print page added.
         const isPrintBuild = process.env[printBuildVariable] === "true";
-        const prints = fileURLToPath(printsFolder(config.root));
+        // The watcher hands `ignored` forward-slash paths, on Windows too.
+        const prints = fileURLToPath(printsFolder(config.root))
+          .split(sep)
+          .join("/");
 
         if (command === "build" && !isPrintBuild) {
           // Before Astro loads the content, which reads what this saves.
@@ -289,7 +292,10 @@ export default function tomo(settings: Settings): AstroIntegration {
             // with glob characters in it still matches.
             server: {
               watch: {
-                ignored: [(path: string) => path.startsWith(prints)],
+                ignored: [
+                  (path: string) =>
+                    path.split(sep).join("/").startsWith(prints),
+                ],
               },
             },
           },
