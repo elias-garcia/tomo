@@ -44,7 +44,7 @@ function ReportView({ report }: { report: Report }) {
 }
 ```
 
-Focus only moves when the report changes, not when the page first loads, so a full page load still starts at the top, with the skip link and the header. A screen reader announces the heading, which tells the user the view has changed and what it's called. Browsers don't show a focus ring on an element focused by a script after a mouse click, as long as you style focus with `:focus-visible` rather than `:focus`. Mouse users don't see anything change.
+This view stays on screen while the user switches from one report to another, and focus only moves on those switches, not on its first render, so a full page load still starts at the top, with the skip link and the header. Arriving at the view from somewhere else in the app is the router's job, and ours does the same thing one level up: after a navigation, it focuses the new view's heading. A screen reader announces the heading, which tells the user the view has changed and what it's called. Browsers don't show a focus ring on an element focused by a script after a mouse click, as long as you style focus with `:focus-visible` rather than `:focus`. Mouse users don't see anything change.
 
 ## Dialogs, the native way
 
