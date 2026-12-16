@@ -14,6 +14,7 @@ import { preview, type AstroIntegrationLogger } from "astro";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium } from "playwright";
 import { routes } from "./routes.ts";
+import { watcherPath } from "./watcher-path.ts";
 
 // Prints the CV page to a PDF, then checks the PDF as a parser reads it. The
 // site doesn't publish the page, so this builds the site with it first, into
@@ -114,18 +115,19 @@ export function printsFolder(root: URL): URL {
   return new URL(".astro/cv-print/", root);
 }
 
-// For the dev server's watcher, which hands it forward-slash paths, on
-// Windows too, and names a folder without a trailing slash. A prefix, not a
-// glob, so a site's path with glob characters in it still matches.
+// For the dev server's watcher, which names a folder without a trailing
+// slash. A prefix, not a glob, so a site's path with glob characters in it
+// still matches.
 export function isInPrintsFolder(
   root: URL,
   path: string,
   windows = process.platform === "win32",
 ): boolean {
-  const forwardSlashes = (anyPath: string) =>
-    windows ? anyPath.replaceAll("\\", "/") : anyPath;
-  const prints = forwardSlashes(fileURLToPath(printsFolder(root), { windows }));
-  const normalized = forwardSlashes(path);
+  const prints = watcherPath(
+    fileURLToPath(printsFolder(root), { windows }),
+    windows,
+  );
+  const normalized = watcherPath(path, windows);
   return normalized === prints.slice(0, -1) || normalized.startsWith(prints);
 }
 
