@@ -107,6 +107,21 @@ export function printsFolder(root: URL): URL {
   return new URL(".astro/cv-print/", root);
 }
 
+// For the dev server's watcher, which hands it forward-slash paths, on
+// Windows too, and names a folder without a trailing slash. A prefix, not a
+// glob, so a site's path with glob characters in it still matches.
+export function isInPrintsFolder(
+  root: URL,
+  path: string,
+  windows = process.platform === "win32",
+): boolean {
+  const forwardSlashes = (anyPath: string) =>
+    windows ? anyPath.replaceAll("\\", "/") : anyPath;
+  const prints = forwardSlashes(fileURLToPath(printsFolder(root), { windows }));
+  const normalized = forwardSlashes(path);
+  return normalized === prints.slice(0, -1) || normalized.startsWith(prints);
+}
+
 function printFolder(root: URL): URL {
   return new URL(`${String(process.pid)}/`, printsFolder(root));
 }

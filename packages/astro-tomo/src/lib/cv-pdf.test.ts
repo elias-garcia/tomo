@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { test } from "node:test";
-import { astroBin, checkPdf, isLeftoverPrint, isRunning } from "./cv-pdf.ts";
+import {
+  astroBin,
+  checkPdf,
+  isInPrintsFolder,
+  isLeftoverPrint,
+  isRunning,
+} from "./cv-pdf.ts";
 
 // A PDF with one page per text, in a standard font, and any extra objects.
 function pdfWith(pages: string[], extraObjects: string[] = []): Buffer {
@@ -97,4 +103,41 @@ test("astroBin reads the astro command from astro's package.json", () => {
   for (const manifest of [null, {}, { bin: "bin/astro.mjs" }, { bin: {} }]) {
     assert.throws(() => astroBin(manifest), /names no astro command/);
   }
+});
+
+test("isInPrintsFolder matches the prints folder and what is in it", () => {
+  const root = new URL("file:///home/site/");
+  assert.equal(
+    isInPrintsFolder(root, "/home/site/.astro/cv-print", false),
+    true,
+  );
+  assert.equal(
+    isInPrintsFolder(root, "/home/site/.astro/cv-print/123/cv.pdf", false),
+    true,
+  );
+});
+
+test("isInPrintsFolder matches Windows paths with either separator", () => {
+  const root = new URL("file:///C:/site/");
+  assert.equal(
+    isInPrintsFolder(root, "C:\\site\\.astro\\cv-print\\123\\cv.pdf", true),
+    true,
+  );
+  assert.equal(
+    isInPrintsFolder(root, "C:/site/.astro/cv-print/123/cv.pdf", true),
+    true,
+  );
+  assert.equal(isInPrintsFolder(root, "C:/site/.astro/cv-print", true), true);
+});
+
+test("isInPrintsFolder leaves out the site's other files", () => {
+  const root = new URL("file:///home/site/");
+  assert.equal(
+    isInPrintsFolder(root, "/home/site/.astro/cv-print-other/cv.pdf", false),
+    false,
+  );
+  assert.equal(
+    isInPrintsFolder(root, "/home/site/src/content/profile.yaml", false),
+    false,
+  );
 });
