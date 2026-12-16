@@ -2,6 +2,7 @@ import { defineCollection, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { entryFolders, sectionsPath } from "./lib/content-folders.ts";
+import { interfaceText } from "./lib/interface-text.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
 
@@ -178,7 +179,7 @@ const cvFormat = z.object({
 });
 
 const cv = defineCollection({
-  loader: glob({ pattern: "cv.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("cv"),
   schema: z.object({
     title: template("{name}"),
     file: template("{name}"),
@@ -205,7 +206,7 @@ const writing = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: glob({ pattern: "pages.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("pages"),
   schema: z.object({
     home: z.object({ title: z.string(), description: z.string() }),
     writing: z.object({
@@ -222,7 +223,7 @@ const pages = defineCollection({
 });
 
 const notFound = defineCollection({
-  loader: glob({ pattern: "not-found.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("not-found"),
   schema: z.object({
     label: z.string(),
     title: z.string(),
@@ -238,7 +239,7 @@ const notFound = defineCollection({
 });
 
 const post = defineCollection({
-  loader: glob({ pattern: "post.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("post"),
   schema: z.object({
     readingTime: template("{minutes}"),
     copyPage: z.string(),
@@ -269,7 +270,7 @@ const counts = z.object({
 });
 
 const layout = defineCollection({
-  loader: glob({ pattern: "layout.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("layout"),
   schema: z.object({
     pageTitle: template("{page}", "{name}"),
     shareAlt: template("{name}", "{role}"),
@@ -292,7 +293,7 @@ const layout = defineCollection({
 });
 
 const home = defineCollection({
-  loader: glob({ pattern: "home.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("home"),
   schema: z.object({
     role: template("{role}", "{city}", "{country}"),
     about: z.string(),
@@ -307,10 +308,7 @@ const home = defineCollection({
 });
 
 const writingIndex = defineCollection({
-  loader: glob({
-    pattern: "writing-index.yaml",
-    base: "./src/content/interface",
-  }),
+  loader: interfaceText("writing-index"),
   schema: z.object({
     subscribe: z.string(),
     filterName: z.string(),
@@ -319,7 +317,7 @@ const writingIndex = defineCollection({
 });
 
 const viewer = defineCollection({
-  loader: glob({ pattern: "viewer.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("viewer"),
   schema: z.object({
     close: z.string(),
     previous: z.string(),
@@ -333,7 +331,7 @@ const viewer = defineCollection({
 });
 
 const search = defineCollection({
-  loader: glob({ pattern: "search.yaml", base: "./src/content/interface" }),
+  loader: interfaceText("search"),
   schema: z.object({
     button: z.string(),
     shortcut: z.string(),
