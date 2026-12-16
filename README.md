@@ -1,5 +1,23 @@
 # Tomo
 
+<a href="https://tomo-theme.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/home-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
+    <img src=".github/readme/home-light.png" alt="The demo's home page in a browser window: a photo, a name, a short About and a list of jobs, in one column." width="840">
+  </picture>
+</a>
+
+<a href="https://pagespeed.web.dev/analysis?url=https://tomo-theme.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/lighthouse-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/lighthouse-light.png">
+    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the demo: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.5 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 0.9 s." width="840">
+  </picture>
+</a>
+
+Lighthouse scores 100, and CI runs it on every page on every pull request.
+
 A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on the home page, a blog, and a CV in PDF and Markdown made at build time. Static, with TypeScript, MDX and plain CSS, and no UI or CSS framework.
 
 - **Home is the CV:** about, work, projects, writing, any sections you define (the sample has speaking and education) and contact, each from its own content files.
