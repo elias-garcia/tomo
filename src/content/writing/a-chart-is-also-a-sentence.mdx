@@ -19,9 +19,12 @@ So the sentence comes first, and it's generated from the same data as the chart:
 const number = new Intl.NumberFormat("en", { notation: "compact" });
 
 function signupSummary(weeks: readonly Week[]): string {
-  const [previous, current] = weeks.slice(-2);
+  const current = weeks.at(-1);
+  const previous = weeks.at(-2);
+  if (current === undefined) return "No sign-ups yet.";
+
   const total = `${number.format(current.signups)} sign-ups this week`;
-  if (previous.signups === 0) return `${total}.`;
+  if (previous === undefined || previous.signups === 0) return `${total}.`;
 
   const change = Math.round(((current.signups - previous.signups) / previous.signups) * 100);
   if (change === 0) return `${total}, about the same as last week.`;
