@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
+import { sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
@@ -24,6 +25,7 @@ import {
 import { fetchLinkPreviews } from "./src/lib/link-previews-fetch.ts";
 import { mdastEntryDescriptionPlugin } from "./src/lib/mdast-entry-description.ts";
 import { mdastReadingTimePlugin } from "./src/lib/mdast-reading-time.ts";
+import { pagePattern } from "./src/lib/page-pattern.ts";
 import { routes } from "./src/lib/routes.ts";
 import type { Settings } from "./src/lib/settings.ts";
 import { accentMinimal } from "./src/lib/shiki-theme.ts";
@@ -38,16 +40,16 @@ const accentModule = "virtual:astro-tomo/accent.css";
 const cvPdfModule = "virtual:astro-tomo/cv-pdf";
 const resolved = (id: string) => `\0${id}`;
 
-// Each page in src/pages/ at the address its file has, as Astro routes a
-// site's own: `writing/[slug].md.ts` is /writing/[slug].md, `index.astro` is /.
+// Each page in src/pages/, at the address its file has.
 async function pages(): Promise<{ pattern: string; entrypoint: URL }[]> {
   const files = await readdir(pagesFolder, { recursive: true });
-  return files
-    .filter((file) => /\.(astro|ts)$/.test(file))
-    .map((file) => ({
-      pattern: `/${file.replace(/\.(astro|ts)$/, "").replace(/(^|\/)index$/, "")}`,
-      entrypoint: new URL(file, pagesFolder),
-    }));
+  return files.flatMap((file) => {
+    const segments = file.split(sep);
+    const pattern = pagePattern(segments);
+    return pattern === undefined
+      ? []
+      : [{ pattern, entrypoint: new URL(segments.join("/"), pagesFolder) }];
+  });
 }
 
 export default function tomo(settings: Settings): AstroIntegration {
@@ -282,10 +284,13 @@ export default function tomo(settings: Settings): AstroIntegration {
               },
             ],
             // The print's folder changes while the dev server runs; nothing
-            // in it is the site's.
+            // in it is the site's. A glob takes forward slashes on every
+            // platform.
             server: {
               watch: {
-                ignored: [`${fileURLToPath(printsFolder(config.root))}**`],
+                ignored: [
+                  `${fileURLToPath(printsFolder(config.root)).split(sep).join("/")}**`,
+                ],
               },
             },
           },
