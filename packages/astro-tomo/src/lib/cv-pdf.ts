@@ -88,18 +88,6 @@ const release = (what: string, done: Promise<unknown>) =>
 // Inside the project, next to the files Astro builds it from: Astro moves
 // them into outDir with a rename, which fails across filesystems, as from
 // Vercel's build directory to its /tmp. Each print has a folder of its own,
-// named after its process, so two prints at once (the dev server while a build
-// prints) never empty each other's; a folder whose process has ended is left
-// from a print that was killed before cleaning up, and goes, as does one
-// named after this process, left by an ended one that had the same ID. A
-// leftover that can't be removed is only logged, but this print's own folder
-// must be emptied: the print never builds into one it couldn't empty.
-// Process IDs only mean this within one PID namespace: prints sharing a
-// checkout from a container and its host can remove each other's folder, and
-// a leftover folder whose ID a running process now has stays until it ends.
-// Inside the project, next to the files Astro builds it from: Astro moves
-// them into outDir with a rename, which fails across filesystems, as from
-// Vercel's build directory to its /tmp. Each print has a folder of its own,
 // named after its process, so two prints at once (the dev server while a
 // build prints) never empty each other's; a folder whose process has ended is
 // left from a print that was killed before cleaning up, and goes, as does one

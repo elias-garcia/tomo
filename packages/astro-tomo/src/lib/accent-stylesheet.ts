@@ -1,9 +1,9 @@
 import { accents, accentValues, type AccentValue } from "./accent.ts";
 import { colourIn, darkRoot, darkStart, themeBlocks } from "./tokens.ts";
 
-// The accent palette's values (the `accent` option) as the stylesheet
-// tokens.css imports, virtual:astro-tomo/accent.css, which the integration
-// serves: no file is written into the site.
+// The accent palette's values (the `accent` option) as a stylesheet,
+// virtual:astro-tomo/accent.css, which the integration serves and each page
+// imports just before tokens.css: no file is written into the site.
 
 const tokensSource = "tokens.css";
 
