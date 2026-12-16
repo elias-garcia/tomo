@@ -225,7 +225,7 @@ This repository is an npm workspace of two parts:
 
 Before pushing, run `npm run format && npm run lint && npm test && npm run build && npm run check:html`, and `npm run check:a11y` when the change touches what a visitor sees.
 
-GitHub Actions runs every check on each pull request and on `main`; it doesn't deploy. Every one of its jobs that needs Node runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, every `engines.node` and the `@types/node` majors in the `package.json` files, and "Requirements" above, together. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together, in the package and at the root.
+GitHub Actions runs every check on each pull request and on `main`; it doesn't deploy. Every one of its jobs that needs Node runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, every `engines.node` and the `@types/node` majors in the `package.json` files, and "Requirements" above, together. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together: `playwright` is in the package and at the root, `@playwright/browser-chromium` only in the package.
 
 Vercel deploys the demo from this repository, with `starter` as the project's root directory: it reads the starter's `vercel.json` and runs the starter's `npm run build`, as it would for a site of your own. A production deploy doesn't wait for GitHub Actions: Vercel's build runs `npm run build` only, none of the other checks.
 
