@@ -7,7 +7,7 @@ paths:
 # Accessibility and semantic HTML
 
 - **WCAG 2.2 AA in both themes.** Every page passes `npm run check:a11y` in light and dark, at desktop and phone widths down to 320px, with no sideways scroll.
-- **Landmarks:** one `<header>`, one named `<nav>`, `<main id="content">` and `<footer>`, and nothing else. A `<section>` never carries a name: people move through sections by their headings, and named regions bury the four landmarks that matter. The exceptions are the scrollable code blocks and tables, which are focusable and so need a role and a name.
+- **Landmarks:** one `<header>`, one named `<nav>`, `<main id="content">` and `<footer>`, and nothing else. A `<section>` never carries a name: people move through sections by their headings, and named regions bury the four landmarks that matter. The scrollable code blocks and tables are focusable, so they need a role and a name: `group`, not `region`, because a post can repeat them and a landmark per block would bury the four.
 - **Headings:** one `h1` per page, no skipped levels.
 - **Elements:** lists are `<ul role="list">` (the role keeps list semantics in Safari); dates are `<time datetime>` with the full value; contact is `<address>` with a `<dl>`; a page intro is a `<header>` inside `main`.
 - **Controls are real elements:** `<a>`, `<button>` or `<summary>`. A row with nowhere to go is not an `<a>` and not focusable. Links can't nest: where a row holds other links, the title is the link.
