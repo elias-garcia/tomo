@@ -66,7 +66,7 @@ For anything the canvas doesn't show yet:
 
 ## Content
 
-- `starter/src/content/` is the single source of content, the interface's text included (in `interface/`). Never hardcode copy in a component or duplicate it in another file.
+- `starter/src/content/` is the single source of content, except the interface's text, which is the theme's, in the package's `src/interface/`; a site's files in `src/content/interface/` replace only the keys they set (`src/lib/interface-text.ts`). Never hardcode copy in a component or duplicate it in another file.
 - Never hardcode the profile: the name, role, location and contact links come from `profile.yaml` everywhere.
 - Never store what can be derived, like topic counts or reading time.
 - The design doesn't specify content: every name, date, text and count on the canvas is an example. Match structure and styling, never the words. A design change never edits `starter/src/content/`.
