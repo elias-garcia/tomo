@@ -39,7 +39,9 @@ The content in the starter is a sample: a fictional engineer, with made-up compa
 
 ## Getting started
 
-Tomo comes as two parts, like [Starlight](https://starlight.astro.build): the `astro-tomo` package, an Astro integration that holds the whole theme, and a starter site that holds only what is yours. Start a site from the starter:
+Tomo comes as two parts, like [Starlight](https://starlight.astro.build): the [`astro-tomo`](https://www.npmjs.com/package/astro-tomo) package, an Astro integration that holds the whole theme, and a starter site that holds only what is yours.
+
+### Starting a site from the starter
 
 ```sh
 npm create astro@latest -- --template elias-garcia/tomo/starter
@@ -47,7 +49,57 @@ cd <your-site>
 npm run dev
 ```
 
-The starter's sample content shows every part of the theme: replace it with your own. The theme's updates come as new versions of the package, so updating is `npm install astro-tomo@latest`; your files are never touched.
+The starter installs the theme from npm. Its sample content shows every part of the theme: replace it with your own.
+
+### Adding the theme to an existing Astro site
+
+The theme makes the whole site: it adds every page, so it suits a site that is to become a Tomo site.
+
+1. Approve Chromium's install script in your `package.json`, since the build prints the CV with it (see [Deploying](#deploying)):
+
+   ```json
+   "allowScripts": {
+     "@playwright/browser-chromium": true
+   }
+   ```
+
+2. Install the package, in a site on Astro 7.4.14 or a later Astro 7:
+
+   ```sh
+   npm install astro-tomo
+   ```
+
+3. Add the integration to `astro.config.ts`, with the site's address and the theme's settings (see [Site settings](#site-settings)):
+
+   ```ts
+   import { defineConfig } from "astro/config";
+   import tomo from "astro-tomo";
+
+   export default defineConfig({
+     site: "https://example.com",
+     integrations: [
+       tomo({ search: true, accent: "indigo", font: "Inter", locale: "en-US" }),
+     ],
+   });
+   ```
+
+4. Take the collections from the package in `src/content.config.ts`:
+
+   ```ts
+   export { collections } from "astro-tomo/collections";
+   ```
+
+5. Add your content and your images where the theme reads them (see [Where things live](#where-things-live)): at least `src/content/profile.yaml`, `src/assets/avatar.jpg`, `src/assets/logo.svg`, and `src/assets/link-previews/previews.json`, which starts as `{}`. The starter's `src/` is a complete example to copy from.
+
+6. Remove the site's own pages from `src/pages/` and its favicons from `public/`: they would take the place of the theme's.
+
+### Updating
+
+The theme's updates come as new versions of the package, and your files are never touched:
+
+```sh
+npm install astro-tomo@latest
+```
 
 ## Commands
 
