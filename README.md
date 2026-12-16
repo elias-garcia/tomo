@@ -1,24 +1,16 @@
 # Tomo
 
+A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on the home page, a blog, and a CV in PDF and Markdown made at build time. Static, with TypeScript, MDX and plain CSS, and no UI or CSS framework.
+
+**Demo:** [tomo-theme.vercel.app](https://tomo-theme.vercel.app)
+
 <a href="https://tomo-theme.vercel.app">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/home-dark.png">
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-    <img src=".github/readme/home-light.png" alt="The demo's home page in a browser window: a photo, a name, a short About and a list of jobs, in one column." width="840">
+    <img src=".github/readme/home-light.png" alt="The demo's home page in a browser window: an avatar, a name, a short About and a list of jobs, in one column; opens the demo." width="840">
   </picture>
 </a>
-
-<a href="https://pagespeed.web.dev/analysis?url=https://tomo-theme.vercel.app">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/lighthouse-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/lighthouse-light.png">
-    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the demo: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.5 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 0.9 s." width="840">
-  </picture>
-</a>
-
-Lighthouse scores 100, and CI runs it on every page on every pull request.
-
-A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on the home page, a blog, and a CV in PDF and Markdown made at build time. Static, with TypeScript, MDX and plain CSS, and no UI or CSS framework.
 
 - **Home is the CV:** about, work, projects, writing, any sections you define (the sample has speaking and education) and contact, each from its own content files.
 - **Writing:** posts in MDX with topics, an RSS feed, share images and a Markdown copy of each post.
@@ -27,6 +19,16 @@ A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on
 - **Search:** optional, with a keyboard shortcut.
 - **One accent colour:** any of Tailwind's 17 palettes; the logo's `currentColor` parts follow it.
 - **Checked in CI:** HTML validation, accessibility with axe and Lighthouse on every page.
+
+<a href="https://pagespeed.web.dev/analysis?url=https://tomo-theme.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/lighthouse-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/lighthouse-light.png">
+    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the demo: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.5 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 0.9 s; opens the PageSpeed Insights report." width="840">
+  </picture>
+</a>
+
+The demo scores 100 in Lighthouse, and CI runs Lighthouse on every pull request.
 
 The content in this repository is a sample: a fictional engineer, with made-up companies and projects.
 
