@@ -8,7 +8,7 @@ type Props = HTMLAttributes<"table">;
 const { tableName } = await getPostCopy();
 ---
 
-<div class="table" tabindex="0" role="region" aria-label={tableName}>
+<div class="table" tabindex="0" role="group" aria-label={tableName}>
   <table {...Astro.props}>
     <slot />
   </table>
