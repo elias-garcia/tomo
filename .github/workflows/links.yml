@@ -22,8 +22,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install-deps chromium
       - run: npm run build
-      # The domain is set once, as `url` in src/site.config.ts: read it from
-      # the build's robots.txt, as a pattern (its dots escaped).
+      # The domain is set once, as `site` in starter/astro.config.ts: read it
+      # from the build's robots.txt, as a pattern (its dots escaped).
       - id: site
         run: |
           origin=$(sed -n 's|^Sitemap: \(https://[^/]*\)/.*|\1|p' dist/robots.txt)

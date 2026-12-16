@@ -1,3 +1,7 @@
 {
-  "extends": "astro/tsconfigs/strictest"
+  "extends": "astro/tsconfigs/strictest",
+  // The whole repository, checked against the starter's content: the
+  // package's code types its collections from them (.astro/types.d.ts).
+  "include": ["starter/.astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "starter/dist"]
 }
