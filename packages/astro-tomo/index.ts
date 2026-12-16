@@ -84,6 +84,7 @@ export default function tomo(settings: Settings): AstroIntegration {
         // This is the CV's print build (src/lib/cv-pdf.ts), which builds the
         // site with the print page added.
         const isPrintBuild = process.env[printBuildVariable] === "true";
+        const prints = fileURLToPath(printsFolder(config.root));
 
         if (command === "build" && !isPrintBuild) {
           // Before Astro loads the content, which reads what this saves.
@@ -284,13 +285,11 @@ export default function tomo(settings: Settings): AstroIntegration {
               },
             ],
             // The print's folder changes while the dev server runs; nothing
-            // in it is the site's. A glob takes forward slashes on every
-            // platform.
+            // in it is the site's. A prefix, not a glob, so a site's path
+            // with glob characters in it still matches.
             server: {
               watch: {
-                ignored: [
-                  `${fileURLToPath(printsFolder(config.root)).split(sep).join("/")}**`,
-                ],
+                ignored: [(path: string) => path.startsWith(prints)],
               },
             },
           },
