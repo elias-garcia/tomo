@@ -68,7 +68,6 @@ async function readText(file: string, name: string) {
   return parseText(await readFile(file, "utf8"), name);
 }
 
-// One part of the interface, as one entry with the part's name as its id.
 export function interfaceText(name: string) {
   const fileName = `${name}.yaml`;
   const sitePath = `${siteFolder}/${fileName}`;
