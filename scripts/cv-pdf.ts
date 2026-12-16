@@ -97,7 +97,9 @@ const release = (what: string, done: Promise<unknown>) =>
 // named after its process, so two prints at once (`npm run dev` while a build
 // prints) never empty each other's; a folder whose process has ended is left
 // from a print that was killed before cleaning up, and goes, as does one
-// named after this process, left by an ended one that had the same ID.
+// named after this process, left by an ended one that had the same ID. A
+// leftover that can't be removed is only logged, but this print's own folder
+// must be emptied: the print never builds into one it couldn't empty.
 // Process IDs only mean this within one PID namespace: prints sharing a
 // checkout from a container and its host can remove each other's folder, and
 // a leftover folder whose ID a running process now has stays until it ends.
@@ -105,7 +107,7 @@ const printsDir = new URL("../.astro/cv-print/", import.meta.url);
 await mkdir(printsDir, { recursive: true });
 for (const entry of await readdir(printsDir)) {
   const processId = Number(entry);
-  if (processId === process.pid || !isRunning(processId)) {
+  if (processId !== process.pid && !isRunning(processId)) {
     await release(
       `remove the leftover print ${entry}`,
       rm(new URL(entry, printsDir), { recursive: true, force: true }),
@@ -113,6 +115,7 @@ for (const entry of await readdir(printsDir)) {
   }
 }
 const outDir = fileURLToPath(new URL(String(process.pid), printsDir));
+await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir);
 try {
   await build({
