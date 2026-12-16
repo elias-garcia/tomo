@@ -60,7 +60,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
 
-As the site's owner, these are yours: `src/content/`, `src/assets/` (its images and link previews), `src/site.config.ts`, `src/assets/logo.svg` and `vercel.json`. Everything else belongs to the theme.
+As the site's owner, these are yours: `src/content/`, `src/assets/` (its images and link previews), `src/site.config.ts`, `src/assets/logo.svg` and `vercel.json`, except its `installCommand`. Everything else belongs to the theme. The `installCommand` lists the system libraries the theme's Chromium needs, so take it from each theme update that changes Playwright.
 
 ## Editing the profile
 
