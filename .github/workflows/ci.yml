@@ -8,8 +8,10 @@ on:
 permissions:
   contents: read
 
-# A newer push replaces a pull request's run; runs on main finish, so a deploy
-# to production is never cut off.
+# A newer push replaces a pull request's run. A run on main is never cut off
+# once it starts, but a newer push replaces one that is still waiting, so a
+# commit pushed in quick succession may go without checks (Vercel deploys main
+# without waiting for them).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -44,81 +46,3 @@ jobs:
             'dist/**/*.html'
       - run: npm run check:a11y
       - run: npm run check:lighthouse
-
-  # A deploy needs all three secrets: none, as in a fresh fork, skips it, and
-  # only some fails, naming the missing ones.
-  prepare-deploy:
-    # Never for a fork's pull request, even where a repository sends it
-    # secrets: the deploy's install and build run untrusted code in the same
-    # job as the steps that hold the token.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions: {}
-    outputs:
-      configured: ${{ steps.secrets.outputs.configured }}
-    steps:
-      - id: secrets
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID != '' }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID != '' }}
-        run: |
-          missing=()
-          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
-            [ "${!name}" = true ] || missing+=("$name")
-          done
-          if [ ${#missing[@]} -eq 0 ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          elif [ ${#missing[@]} -eq 3 ]; then
-            echo "::notice::No deploy to Vercel: the repository secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID aren't set."
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Vercel is half set up. Missing repository secrets: ${missing[*]}."
-            exit 1
-          fi
-
-  # Vercel only hosts what this job uploads: its own builds can't run Chromium,
-  # which prints the CV (vercel.json turns them off).
-  deploy:
-    needs: [checks, prepare-deploy]
-    if: needs.prepare-deploy.outputs.configured == 'true'
-    runs-on: ubuntu-latest
-    # Shows a "View deployment" button on the pull request. Pull requests
-    # share `preview`: a newer deploy marks an older one inactive (it still
-    # works). The name repeats ENVIRONMENT's expression: this key can't read
-    # `env`.
-    environment:
-      name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
-      url: ${{ steps.deploy.outputs.url }}
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      ENVIRONMENT: ${{ github.event_name == 'push' && 'production' || 'preview' }}
-    steps:
-      # Nothing that installs or builds gets a GitHub token through git.
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install-deps chromium
-      - run: npm install --global vercel@68.2.0
-      # The Vercel token can deploy to production, so only the two steps that
-      # talk to Vercel name it. That keeps it out of the other steps, not off
-      # the runner: the job names it, so the runner holds it from the start,
-      # and the install and the build run every package's code there. The
-      # dependencies are already installed (vercel.json's empty
-      # installCommand).
-      - run: vercel pull --yes --environment="$ENVIRONMENT"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      - run: vercel build ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }}
-      - id: deploy
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          url=$(vercel deploy --prebuilt ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }})
-          echo "url=$url" >> "$GITHUB_OUTPUT"

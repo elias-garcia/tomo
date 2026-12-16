@@ -60,7 +60,7 @@ Before pushing, run `npm run format && npm run lint && npm test && npm run build
 - `.claude/rules/`: the rules for styles, accessibility, content, page metadata and the CV.
 - `CLAUDE.md`: the engineering rules.
 
-As the site's owner, these are yours: `src/content/`, `src/assets/` (its images and link previews), `src/site.config.ts`, `src/assets/logo.svg` and `vercel.json`. Everything else belongs to the theme.
+As the site's owner, these are yours: `src/content/`, `src/assets/` (its images and link previews), `src/site.config.ts`, `src/assets/logo.svg` and `vercel.json`, except its `installCommand`. Everything else belongs to the theme. The `installCommand` lists the system libraries the theme's Chromium needs, so take it from each theme update that changes Playwright.
 
 ## Editing the profile
 
@@ -170,16 +170,11 @@ The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never
 
 ## Deploying
 
-GitHub Actions runs every check on each pull request and on `main`. Deploying is optional: until Vercel is set up, the `deploy` job is skipped and CI still passes. Every job that needs Node, the deploy included, runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Raising that lowest major is a deliberate change to `.node-version`, `engines.node` and the `@types/node` major in `package.json`, and "Requirements" above, together.
+GitHub Actions runs every check on each pull request and on `main`; it doesn't deploy. Every one of its jobs that needs Node runs on the version in `.node-version`, the lowest Node major Tomo supports, so later majors aren't tested. Vercel doesn't read `.node-version`: it builds on the newest Node major it offers that `engines.node` allows. Raising that lowest major is a deliberate change to `.node-version`, `engines.node` and the `@types/node` major in `package.json`, and "Requirements" above, together.
 
-The build prints the CV with the Chromium that `npm install` brings. The included GitHub Actions workflow runs it, so that's the default. To build on another host, check that Chromium can run in its build step. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together. `allowScripts` in `package.json` approves `@playwright/browser-chromium`'s install script, at any version, because npm skips install scripts it doesn't approve and that one downloads Chromium.
+The build prints the CV with the Chromium that `npm install` brings. `playwright` and `@playwright/browser-chromium` only work at the same version, so update them together. `allowScripts` in `package.json` approves `@playwright/browser-chromium`'s install script, at any version, because npm skips install scripts it doesn't approve and that one downloads Chromium. To build on a host other than GitHub Actions or Vercel, check that Chromium can run in its build step.
 
-To deploy to Vercel:
-
-1. Create a Vercel project and link it with `npx vercel link`, which writes its IDs to `.vercel/project.json`.
-2. Add three repository secrets in GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, a token made in Vercel's account settings; `VERCEL_ORG_ID`, the `orgId` from `.vercel/project.json`; and `VERCEL_PROJECT_ID`, its `projectId`. They must be repository secrets, not environment secrets. With none of them, every run skips the deploy and says so in a notice on its summary; with only some, the run fails and names the missing ones.
-
-From then on the workflow deploys on every push to `main` (production) and on each pull request from a branch in this repository (a preview; Dependabot's pull requests can't read these secrets, so they get none). Vercel only hosts what GitHub Actions builds: its own builds can't run Chromium, so its Git deploys are off (`vercel.json`).
+To deploy to Vercel, import the repository as a new project in Vercel, which connects it to GitHub. No secrets are needed. From then on Vercel builds and deploys every push to `main` (production), and every push to another branch and every pull request (a preview; a fork's needs approval in Vercel). A production deploy doesn't wait for GitHub Actions: Vercel's build runs `npm run build` only, none of the other checks. Vercel's build image (Amazon Linux 2023) has the system libraries Chromium needs except NSS, so `vercel.json`'s install command installs `nss` with `dnf` before `npm ci`.
 
 Every pull request from a branch in this repository, once it's out of draft, also gets a review from Claude (`.github/workflows/review.yml`): its findings come as inline comments, or as one summary comment when there are none, and it follows `REVIEW.md`. It never approves, requests changes, pushes or merges. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, made with `claude setup-token`, so it runs on that Claude subscription. Without it, as in a fresh fork and on Dependabot's pull requests, the review is skipped. It's also skipped on a pull request that changes `review.yml`, since Claude's action only runs the workflow as it is on the default branch. Both of these skips say why in a notice on the run's summary, and a review that ends without running Claude fails.
 

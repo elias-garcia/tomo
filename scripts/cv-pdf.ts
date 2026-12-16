@@ -1,7 +1,6 @@
 import { build, preview } from "astro";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium } from "playwright";
@@ -73,6 +72,17 @@ async function checkPdf(pdf: Buffer, pageText: string) {
   }
 }
 
+// Signal 0 only checks that the process exists: ESRCH says it doesn't, and
+// EPERM says it does but belongs to another user.
+function isRunning(processId: number): boolean {
+  try {
+    process.kill(processId, 0);
+    return true;
+  } catch (error) {
+    return error instanceof Error && "code" in error && error.code === "EPERM";
+  }
+}
+
 // Each thing started is released even when a later step fails, and a
 // failure while releasing is logged, never put in place of the error that
 // stopped the print.
@@ -81,7 +91,32 @@ const release = (what: string, done: Promise<unknown>) =>
     console.error(`Couldn't ${what}:`, error);
   });
 
-const outDir = await mkdtemp(join(tmpdir(), "cv-"));
+// Inside the project, next to the files Astro builds it from: Astro moves
+// them into outDir with a rename, which fails across filesystems, as from
+// Vercel's build directory to its /tmp. Each print has a folder of its own,
+// named after its process, so two prints at once (`npm run dev` while a build
+// prints) never empty each other's; a folder whose process has ended is left
+// from a print that was killed before cleaning up, and goes, as does one
+// named after this process, left by an ended one that had the same ID. A
+// leftover that can't be removed is only logged, but this print's own folder
+// must be emptied: the print never builds into one it couldn't empty.
+// Process IDs only mean this within one PID namespace: prints sharing a
+// checkout from a container and its host can remove each other's folder, and
+// a leftover folder whose ID a running process now has stays until it ends.
+const printsDir = new URL("../.astro/cv-print/", import.meta.url);
+await mkdir(printsDir, { recursive: true });
+for (const entry of await readdir(printsDir)) {
+  const processId = Number(entry);
+  if (processId !== process.pid && !isRunning(processId)) {
+    await release(
+      `remove the leftover print ${entry}`,
+      rm(new URL(entry, printsDir), { recursive: true, force: true }),
+    );
+  }
+}
+const outDir = fileURLToPath(new URL(String(process.pid), printsDir));
+await rm(outDir, { recursive: true, force: true });
+await mkdir(outDir);
 try {
   await build({
     mode: "cv",
