@@ -41,8 +41,10 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return isRecord(value) && !Array.isArray(value);
 }
 
-async function readYaml(file: string, name: string) {
-  const source = await readFile(file, "utf8");
+export function parseText(
+  source: string,
+  name: string,
+): Record<string, unknown> {
   let data: unknown;
   try {
     data = parse(source);
@@ -62,6 +64,10 @@ async function readYaml(file: string, name: string) {
   return data;
 }
 
+async function readText(file: string, name: string) {
+  return parseText(await readFile(file, "utf8"), name);
+}
+
 // One part of the interface, as one entry with the part's name as its id.
 export function interfaceText(name: string) {
   const fileName = `${name}.yaml`;
@@ -72,10 +78,10 @@ export function interfaceText(name: string) {
       const themeFile = fileURLToPath(new URL(fileName, themeFolder));
       const siteFile = fileURLToPath(new URL(sitePath, config.root));
       const sync = async () => {
-        const theme = await readYaml(themeFile, `The theme's ${fileName}`);
+        const theme = await readText(themeFile, `The theme's ${fileName}`);
         const hasSiteFile = existsSync(siteFile);
         const data = hasSiteFile
-          ? overrideText(theme, await readYaml(siteFile, sitePath), sitePath)
+          ? overrideText(theme, await readText(siteFile, sitePath), sitePath)
           : theme;
         const parsed = await parseData({
           id: name,
