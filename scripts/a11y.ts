@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { preview } from "astro";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { chromium, type Page } from "playwright";
@@ -44,6 +44,11 @@ type State = {
 const pages = await listPages();
 // Writing is built only with a published post.
 const hasWriting = pages.includes(routes.writing);
+// Search is built only when the site turns it on, and then every page has its
+// dialog: the build says whether it's on, so a missing button fails its states.
+const hasSearch = /<dialog\b[^>]*\sdata-search[\s>]/.test(
+  await readFile(new URL("index.html", dist), "utf8"),
+);
 
 // Search's results, which need posts to find (and topics to suggest).
 const searchResultStates: readonly State[] = [
@@ -159,11 +164,7 @@ const statesByPage: Record<string, readonly State[]> = {
       name: "image viewer closed",
       open: (page) => page.keyboard.press("Escape"),
     },
-    // Search is built only when the site turns it on.
-    ...searchStates.map((state) => ({
-      ...state,
-      requires: "[data-search-open]",
-    })),
+    ...(hasSearch ? searchStates : []),
   ],
 };
 
