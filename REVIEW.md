@@ -23,7 +23,7 @@ it is.
 ## Do not report
 
 - Anything the CI checks already enforce
-- Sample content in src/content/ and src/assets/, unless the change
+- Sample content in starter/src/content/ and starter/src/assets/, unless the change
   breaks its schema
 - Cases the issue doesn't ask to handle, such as what a site's owner
   might put in their own files

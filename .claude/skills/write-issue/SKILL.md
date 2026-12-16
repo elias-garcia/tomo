@@ -22,7 +22,7 @@ Add **Before starting (owner)** only for steps a person must do (secrets, settin
 
 ## Rules
 
-1. **Describe the outcome, not the mechanism.** Say what must be true ("changing `accent` updates the colours in dev and build"), not how to do it ("make `npm run generate:accent` write the file"). A prescribed mechanism clashes with a better design the agent or reviewer finds.
+1. **Describe the outcome, not the mechanism.** Say what must be true ("changing `accent` updates the colours in dev and build"), not how to do it ("write the accent to a file the layout imports"). A prescribed mechanism clashes with a better design the agent or reviewer finds.
 2. **Make the decisions in the issue.** Any trade-off you can foresee (supported versions, defaults, what's kept or dropped, licences) is decided in the text. An open decision makes the agent stop and ask, or worse, decide.
 3. **"Done when" must be checkable on the issue's own pull request.** It can't depend on later issues. If a check can only happen after merging (a workflow, a GitHub setting), say "After it's merged, … The owner checks that."
 4. **Name only what the issue needs.** No "for safety" validation, no extra options, no future-proofing. The simplest thing that meets "Done when" is the goal.

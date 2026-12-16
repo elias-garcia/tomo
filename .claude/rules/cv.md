@@ -1,10 +1,9 @@
 ---
 paths:
-  - "src/cv/**"
-  - "src/lib/cv-print-route.ts"
-  - "src/pages/cv.md.ts"
-  - "src/lib/cv.ts"
-  - "scripts/cv-pdf.ts"
+  - "packages/astro-tomo/src/cv/**"
+  - "packages/astro-tomo/src/pages/cv.md.ts"
+  - "packages/astro-tomo/src/lib/cv.ts"
+  - "packages/astro-tomo/src/lib/cv-pdf.ts"
 ---
 
 # The CV (`/cv.pdf` and `/cv.md`)
@@ -19,6 +18,6 @@ paths:
 - **No tabular figures, contextual alternates or font features on the print page:** those glyphs have no character code, so a parser reads them as nothing.
 - **Straight apostrophes in the CV's content:** Chromium writes a curly one into the PDF as a different character.
 - **The print reads the PDF back** and fails unless its text is the page's whole text, in order.
-- **In `npm run dev` the print's checks only warn:** the two pages, the Type 3 font and the read-back fail `npm run generate:cv` and `npm run build`, and print a warning in dev, which still writes the PDF.
+- **In the dev server the print's checks only warn:** the two pages, the Type 3 font and the read-back fail the build, and print a warning in dev, which still serves the PDF.
 - **Links:** an entry's link is its title, with no address printed; only the contact band writes addresses out. `/cv.md` writes every address after its title, since a reader of text can't click.
 - **The PDF's Title is the page's `<title>`.** No Author: setting one would mean post-processing the file.

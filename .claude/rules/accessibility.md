@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/**/*.astro"
-  - "src/styles/**"
+  - "packages/astro-tomo/src/**/*.astro"
+  - "packages/astro-tomo/src/styles/**"
 ---
 
 # Accessibility and semantic HTML

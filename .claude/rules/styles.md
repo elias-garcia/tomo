@@ -1,15 +1,15 @@
 ---
 paths:
-  - "src/**/*.astro"
-  - "src/styles/**"
+  - "packages/astro-tomo/src/**/*.astro"
+  - "packages/astro-tomo/src/styles/**"
 ---
 
 # Styles and components
 
 How the code expresses the design. What the design is: the canvas (`CLAUDE.md`, Sources of truth).
 
-- **Tokens only.** No raw colours, sizes, radii, durations or z-indexes in a component's rules. Shared values come from `tokens.css`, the accent's from `accent.css`, which Astro writes from the `accent` setting (`src/lib/accent-file.ts`).
-- **A value only one component uses** is a custom property at the top of that component's root rule, used through `var()`, with the value the canvas gives. It moves to `tokens.css` when a second component needs it. Every colour, every member of a scale (type, spacing, layers) and any value read outside the component (a `::view-transition-*` rule, a script) is in `tokens.css` even with one user, except the accent's five, which `accent.css` holds and nobody writes by hand.
+- **Tokens only.** No raw colours, sizes, radii, durations or z-indexes in a component's rules. Shared values come from `tokens.css`, the accent's from the accent's stylesheet, which the integration makes from the `accent` option (`src/lib/accent-stylesheet.ts`).
+- **A value only one component uses** is a custom property at the top of that component's root rule, used through `var()`, with the value the canvas gives. It moves to `tokens.css` when a second component needs it. Every colour, every member of a scale (type, spacing, layers) and any value read outside the component (a `::view-transition-*` rule, a script) is in `tokens.css` even with one user, except the accent's five, which the accent's stylesheet holds and nobody writes by hand.
 - **Type:** font-size tokens only, in `rem`. Never a font size on `html` or `:root`: text follows the reader's system text size. Elements that hold text get a minimum size, not a fixed height.
 - **Wrapping** is set once on the site root (`text-wrap: pretty`, `overflow-wrap: break-word`); standalone headings add `balance`. No `hyphens`, except in search rows at the largest text sizes. A grid or flex column that holds text must be able to shrink, or a long word widens the page.
 - **Spacing:** gaps live on the parent (`gap`), so headings and blocks carry no outer margins. The exceptions are prose, and a single child that sits at a different distance from siblings that otherwise touch. Page-level gaps only through `--space-page`, `--space-section` and `--space-footer`.
