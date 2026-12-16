@@ -146,6 +146,35 @@ async function saveImage(images: URL, address: string, image: string) {
   return `${imagePath}${name}`;
 }
 
+// An entry's attachment address, read from its file's frontmatter.
+export function attachmentAddress(
+  text: string,
+  path: string,
+): string | undefined {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
+  if (frontmatter === undefined) {
+    throw new Error(`${path} has no frontmatter.`);
+  }
+  return entrySchema.parse(parse(frontmatter)).attachment?.href;
+}
+
+// Sorted: the folders list their files in a different order on each system,
+// and the saved file keeps this order.
+export function previewAddresses(addresses: string[]): string[] {
+  return [...new Set(addresses)].sort(compareCodeUnits);
+}
+
+// Images of addresses no longer linked, or saved under another format; the
+// saved data shares their folder.
+export function unusedImages(fileNames: string[], previews: Saved): string[] {
+  const used = new Set(
+    Object.values(previews).flatMap(({ image }) =>
+      image === undefined ? [] : image.slice(imagePath.length),
+    ),
+  );
+  return fileNames.filter((name) => name !== outputName && !used.has(name));
+}
+
 function reason(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
@@ -175,23 +204,19 @@ export async function fetchLinkPreviews(
     for (const name of (await readdir(folder)).filter((file) =>
       file.endsWith(".mdx"),
     )) {
-      const text = await readFile(new URL(name, folder), "utf8");
-      const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
-      if (frontmatter === undefined) {
-        throw new Error(`src/content/${section}/${name} has no frontmatter.`);
-      }
-      const { attachment } = entrySchema.parse(parse(frontmatter));
-      if (attachment !== undefined) {
-        attachmentAddresses.push(attachment.href);
+      const address = attachmentAddress(
+        await readFile(new URL(name, folder), "utf8"),
+        `src/content/${section}/${name}`,
+      );
+      if (address !== undefined) {
+        attachmentAddresses.push(address);
       }
     }
   }
   const savedText = await readFile(output, "utf8");
   const saved = savedSchema.parse(JSON.parse(savedText));
 
-  // Sorted: the folders list their files in a different order on each system,
-  // and the saved file keeps this order.
-  const addresses = [...new Set(attachmentAddresses)].sort(compareCodeUnits);
+  const addresses = previewAddresses(attachmentAddresses);
 
   const previews: Saved = {};
   for (const address of addresses) {
@@ -229,17 +254,8 @@ export async function fetchLinkPreviews(
     }
   }
 
-  // Images of addresses no longer linked, or saved under another format,
-  // are removed; the saved data shares their folder.
-  const used = new Set(
-    Object.values(previews).flatMap(({ image }) =>
-      image === undefined ? [] : image.slice(imagePath.length),
-    ),
-  );
-  for (const name of await readdir(images)) {
-    if (name !== outputName && !used.has(name)) {
-      await rm(new URL(name, images));
-    }
+  for (const name of unusedImages(await readdir(images), previews)) {
+    await rm(new URL(name, images));
   }
 
   const json = `${JSON.stringify(previews, null, 2)}\n`;
