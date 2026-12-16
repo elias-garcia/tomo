@@ -90,11 +90,11 @@ const release = (what: string, done: Promise<unknown>) =>
 // them into outDir with a rename, which fails across filesystems, as from
 // Vercel's build directory to its /tmp. Each print has a folder of its own,
 // named after its process, so two prints at once (the dev server while a
-// build prints) never empty each other's; a folder whose process has ended is
-// left from a print that was killed before cleaning up, and goes, as does one
-// named after this process, left by an ended one that had the same ID. A
-// leftover that can't be removed is only logged, but this print's own folder
-// must be emptied: the print never builds into one it couldn't empty.
+// build prints) never remove each other's; a folder whose process has ended is
+// left from a print that was killed before cleaning up, and goes. A leftover
+// that can't be removed is only logged. Each print builds into a new folder
+// inside its process's, and the earlier prints there, including any left by
+// an ended process that had the same ID, go once the new PDF is written.
 // Process IDs only mean this within one PID namespace: prints sharing a
 // checkout from a container and its host can remove each other's folder, and
 // a leftover folder whose ID a running process now has stays until it ends.
