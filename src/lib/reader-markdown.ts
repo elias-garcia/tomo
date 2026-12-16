@@ -1,3 +1,5 @@
+import { quoteSource } from "./format.ts";
+
 // A post's MDX as plain Markdown for readers away from the page (the Copy
 // page button and /writing/<post>.md). Code is left as written: only the
 // prose around it loses what's for the page.
@@ -19,7 +21,11 @@ const props = String.raw`(?<props>(?:\{[^}]*\}|"[^"]*"|'[^']*'|[^>{"'])*)`;
 // Components on lines of their own: one that closes itself
 // (<EasingDemo … />), and one with content whose tags each take a whole
 // line (<Figure …>, the content, </Figure>). Their props may hold
-// backticks, so they go before inline code is set apart.
+// backticks, so they go before inline code is set apart. A component with
+// content is matched only when no code block and no other component with
+// content sits inside it; otherwise only its tags go, and the text it shows
+// from its props with them. A <Figure> takes content or a placeholder,
+// never both, so both are kept as written.
 const selfClosingComponent = new RegExp(
   String.raw`^<[A-Z]\w*${props}\/>$`,
   "gm",
@@ -34,25 +40,31 @@ const blockComponent = new RegExp(
 const shownProps = [
   { name: "placeholder", text: (value: string) => value },
   { name: "caption", text: (value: string) => value },
-  { name: "source", text: (value: string) => `— ${value}` },
+  { name: "source", text: quoteSource },
 ] as const;
 
-const stringProp = /(?<=^|\s)(\w+)="([^"]*)"/g;
+// Only quoted values are read: a value in braces is code, not shown text.
+const stringProp = /(?<=^|\s)(\w+)=(?:"([^"]*)"|'([^']*)')/g;
 
-// What a component shows from its props, as paragraphs.
+// What a component shows from its props, as paragraphs set apart from the
+// text around them, so they never join it.
 function shownText(componentProps: string): string {
   const values = new Map(
-    Array.from(componentProps.matchAll(stringProp), ([, name, value]) => [
-      name,
-      value,
-    ]),
+    Array.from(
+      componentProps.matchAll(stringProp),
+      ([, name, doubleQuoted, singleQuoted]) => [
+        name,
+        doubleQuoted ?? singleQuoted,
+      ],
+    ),
   );
   return shownProps
     .flatMap(({ name, text }) => {
       const value = values.get(name);
       return value === undefined ? [] : [text(value)];
     })
-    .join("\n\n");
+    .map((text) => `\n\n${text}\n\n`)
+    .join("");
 }
 
 // The tags around a component with content (<Note>…</Note>), whose content

@@ -1,6 +1,8 @@
 ---
 // A quote with its source. The source goes outside the <blockquote>, as the
 // HTML spec asks: <Quote source="…">, with the Markdown quote inside.
+import { quoteSource } from "../../lib/format.ts";
+
 type Props = {
   source: string;
 };
@@ -10,7 +12,7 @@ const { source } = Astro.props;
 
 <figure class="quote">
   <slot />
-  <figcaption>— {source}</figcaption>
+  <figcaption>{quoteSource(source)}</figcaption>
 </figure>
 
 <style>
