@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -112,7 +113,10 @@ function printFolder(root: URL): URL {
 
 // The PDF stays in this process's folder while the build or the dev server
 // serves it, and goes with the folder when they end. A dev server that's
-// killed leaves it, for the next print to remove.
+// killed leaves it, for the next print to remove. Each print writes into a
+// new folder inside it: a dev server that restarts prints again in the same
+// process, and keeps serving the previous PDF while the new one prints, and
+// for good if the new print fails.
 export async function removePrint(root: URL): Promise<void> {
   await rm(printFolder(root), { recursive: true, force: true });
 }
@@ -148,9 +152,24 @@ async function buildWithPrintPage(root: URL, outDir: string): Promise<void> {
   const code = await new Promise<number | null>((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [command, "build", "--root", fileURLToPath(root), "--outDir", outDir],
+      [
+        command,
+        "build",
+        "--silent",
+        "--root",
+        fileURLToPath(root),
+        "--outDir",
+        outDir,
+      ],
       {
-        env: { ...process.env, [printBuildVariable]: "true" },
+        // The dev server sets NODE_ENV to development, which would make this
+        // a development build. The site's build prints its own log and the
+        // same warnings; errors still show with --silent.
+        env: {
+          ...process.env,
+          NODE_ENV: "production",
+          [printBuildVariable]: "true",
+        },
         stdio: "inherit",
       },
     );
@@ -187,9 +206,10 @@ export async function printCv({
     }
   }
   const folder = printFolder(root);
-  const output = fileURLToPath(new URL("cv.pdf", folder));
-  const outDir = fileURLToPath(new URL("site/", folder));
-  await rm(folder, { recursive: true, force: true });
+  const printName = randomUUID();
+  const print = new URL(`${printName}/`, folder);
+  const output = fileURLToPath(new URL("cv.pdf", print));
+  const outDir = fileURLToPath(new URL("site/", print));
   await mkdir(outDir, { recursive: true });
   try {
     await buildWithPrintPage(root, outDir);
@@ -235,6 +255,19 @@ export async function printCv({
           logger.warn(problem);
         }
         await writeFile(output, pdf);
+        // Only once this print is written do the earlier ones go, including
+        // any left in this folder by an ended process that had the same ID.
+        for (const entry of await readdir(folder)) {
+          if (entry !== printName) {
+            await release(
+              `remove the earlier print ${entry}`,
+              rm(new URL(`${entry}/`, folder), {
+                recursive: true,
+                force: true,
+              }),
+            );
+          }
+        }
         const summary = `${String(pages)} pages, ${String(pdf.length)} bytes`;
         logger.info(
           problems.length > 0
