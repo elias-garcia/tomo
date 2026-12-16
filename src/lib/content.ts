@@ -6,8 +6,9 @@ import {
   type CollectionKey,
 } from "astro:content";
 import { z } from "astro/zod";
-import type { entryFolders } from "./entries.ts";
-import { compareCodeUnits, compareText } from "./format.ts";
+import { byNewestThenTitle, type entryFolders } from "./entries.ts";
+import { groupSections } from "./entry-sections.ts";
+import { compareText } from "./format.ts";
 import { fill } from "./template.ts";
 
 async function requireEntry<Collection extends CollectionKey>(
@@ -38,50 +39,37 @@ export function requireEmail(
   return email;
 }
 
-// Entries go newest first, by their date or the start of their range, then
-// by title.
-
-function byDateThenTitle(
-  a: { readonly date: string; readonly title: string },
-  b: { readonly date: string; readonly title: string },
-): number {
-  return compareCodeUnits(b.date, a.date) || compareText(a.title, b.title);
-}
-
-function byStartThenTitle(
-  a: { readonly start: string; readonly title: string },
-  b: { readonly start: string; readonly title: string },
-): number {
-  return compareCodeUnits(b.start, a.start) || compareText(a.title, b.title);
-}
-
 export async function getWork() {
   const jobs = await getCollection("work");
-  return jobs.sort((a, b) => byStartThenTitle(a.data, b.data));
+  return jobs.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
 
 export async function getProjects() {
   const projects = await getCollection("projects");
-  return projects.sort((a, b) => byDateThenTitle(a.data, b.data));
+  return projects.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
 
-export async function getTalks() {
-  const talks = await getCollection("speaking");
-  return talks.sort((a, b) => byDateThenTitle(a.data, b.data));
-}
-
-export async function getCourses() {
-  const courses = await getCollection("teaching");
-  return courses.sort((a, b) => byDateThenTitle(a.data, b.data));
-}
-
-export async function getEducation() {
-  const degrees = await getCollection("education");
-  return degrees.sort((a, b) => byStartThenTitle(a.data, b.data));
+// The sections after Writing that have entries, with their descriptions.
+// The filter picks the entries before their descriptions are rendered.
+export async function getSectionsAfterWriting(
+  filter: (entry: CollectionEntry<"sectionEntries">) => boolean = () => true,
+) {
+  const [sections, entries] = await Promise.all([
+    getCollection("sections"),
+    getCollection("sectionEntries", filter),
+  ]);
+  return Promise.all(
+    groupSections(sections, entries).map(async ({ title, entries }) => ({
+      title,
+      entries: await withDescriptions(entries),
+    })),
+  );
 }
 
 export async function withDescriptions<
-  Entry extends CollectionEntry<(typeof entryFolders)[number]>,
+  Entry extends CollectionEntry<
+    (typeof entryFolders)[number] | "sectionEntries"
+  >,
 >(entries: readonly Entry[]) {
   return Promise.all(
     entries.map(async (entry) => ({
