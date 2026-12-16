@@ -1,5 +1,5 @@
-// The dev server's watcher hands its listeners forward-slash paths, on
-// Windows too, so a path to compare with one gets the same separators.
+// On Windows the dev server's watcher may hand its listeners a path with
+// either separator, so both paths being compared go through this function.
 export function watcherPath(
   path: string,
   windows = process.platform === "win32",
