@@ -68,7 +68,7 @@ In your site:
   - `work/`, `projects/`: Home's Work and Projects, one MDX file per entry.
   - `sections/`: the sections after Writing, each a YAML file and a folder of the same name with its entries.
   - `writing/`: the blog's posts.
-  - `interface/`: the interface's text, one file per part of the site.
+  - `interface/`: optional, your changes to the interface's text (see [Changing the interface's text](#changing-the-interfaces-text)).
 - `src/assets/`: your photo, `avatar.jpg`; the logo, `logo.svg`; the images entries and posts use; and the link previews the build saves, `link-previews/`.
 - `src/content.config.ts`: takes the collections from the package; leave it as it is.
 - `astro.config.ts`: the site's address and the theme's settings.
@@ -86,7 +86,7 @@ Everything about you on the site comes from `profile.yaml`:
 - `about`: About's paragraphs, on Home and in the CV.
 - `skills`: groups of skills, each a `label` and one line of `text`. Only the CV shows them.
 - `contact`: the links on Home and in the CV. Search uses the email one, so keep a `mailto:` link.
-- The interface's templates fill in `{name}` themselves, like the page title (`pageTitle` in `interface/layout.yaml`) and the CV's file name (`file` in `interface/cv.yaml`): change their wording, never type the name in.
+- The interface's templates fill in `{name}` themselves, like the page title (`pageTitle` in `layout.yaml`) and the CV's file name (`file` in `cv.yaml`): change their wording (see [Changing the interface's text](#changing-the-interfaces-text)), never type the name in.
 
 Use straight apostrophes (`'`) here and in Home's entries: the CV prints them, and the build fails if a curly one reaches the PDF, where it reads as a different character.
 
@@ -155,6 +155,19 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
 - Writing appears in the header and on Home with the first published post.
 
+## Changing the interface's text
+
+The theme has all the interface's text, like the buttons, the labels and the page titles, in the package's `src/interface/`, one YAML file per part of the site. To change a text, add a file of the same name to your `src/content/interface/` with only the keys you change; every other key keeps the theme's text. Nested keys are set the same way:
+
+```yaml
+# src/content/interface/search.yaml
+button: Find something
+input:
+  label: Find a post
+```
+
+A key the theme doesn't have stops the build, naming it. Keep the `{placeholders}` a text has: the build fails without them, and fills them in itself. The dev server picks up a file as you add, change or remove it.
+
 ## Replacing the logo
 
 Replace `src/assets/logo.svg` with your own SVG. The header and the footer show it inline, and the build draws the favicon and the app icons from it.
@@ -188,7 +201,7 @@ export default defineConfig({
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent`: the accent colour, any of Tailwind's 17 colour palettes (`"indigo"`, `"emerald"`, `"rose"`…). The theme makes its shades whenever Astro builds or starts the dev server, which restarts when the setting changes; the logo's `currentColor` parts (see [Replacing the logo](#replacing-the-logo)), the favicon and the app icons are drawn in them.
 - `font`: the font of the pages, the CV and the share images (see [Changing the font](#changing-the-font)).
-- `locale`: the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"en-US"`, `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's, the interface's in `src/content/interface/`.
+- `locale`: the language of the pages' `lang`, a [BCP 47 tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang) like `"en-US"`, `"es"` or `"pt-BR"`. Dates, counts, country names and the footer's clock are formatted in it; the words themselves are the content's and the interface's (see [Changing the interface's text](#changing-the-interfaces-text)).
 
 ## Turning on analytics
 
