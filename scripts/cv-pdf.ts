@@ -1,6 +1,5 @@
 import { build, preview } from "astro";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -83,10 +82,11 @@ const release = (what: string, done: Promise<unknown>) =>
 
 // Inside the project, next to the files Astro builds it from: Astro moves
 // them into outDir with a rename, which fails across filesystems, as from
-// Vercel's build directory to its /tmp.
-const temporaryRoot = new URL("../.astro/", import.meta.url);
-await mkdir(temporaryRoot, { recursive: true });
-const outDir = await mkdtemp(join(fileURLToPath(temporaryRoot), "cv-"));
+// Vercel's build directory to its /tmp. One fixed folder, emptied first, so
+// a print that was killed before cleaning up leaves nothing behind for long.
+const outDir = fileURLToPath(new URL("../.astro/cv-print/", import.meta.url));
+await rm(outDir, { recursive: true, force: true });
+await mkdir(outDir, { recursive: true });
 try {
   await build({
     mode: "cv",
