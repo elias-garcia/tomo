@@ -205,8 +205,10 @@ async function buildWithPrintPage(root: URL, outDir: string): Promise<void> {
 
 // Chromium comes with `@playwright/browser-chromium`'s install script, which
 // npm skips unless the site approves it. Approved by name, with `true`, it
-// stays approved across the package's versions.
-export const chromiumMissingMessage = [
+// stays approved across the package's versions. An approved script can still
+// leave Chromium missing, if its download failed or the browser cache was
+// cleared, so the message says how to run it again.
+const chromiumMissingMessage = [
   "The CV can't be printed: Chromium isn't installed.",
   "npm skips the install scripts a site hasn't approved, and @playwright/browser-chromium's is the one that downloads Chromium.",
   "Approve it, at any version, in your site's package.json:",
@@ -216,6 +218,8 @@ export const chromiumMissingMessage = [
   "  }",
   "",
   "Then run npm install again.",
+  "",
+  "If it's already approved, run the script again with npm rebuild @playwright/browser-chromium.",
 ].join("\n");
 
 async function isInstalled(executable: string): Promise<boolean> {
