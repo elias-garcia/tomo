@@ -161,7 +161,7 @@ Set `font` in `src/site.config.ts` to the name of a [Google Fonts](https://fonts
 
 The theme's settings are all in `src/site.config.ts`, so `astro.config.ts` never needs editing:
 
-- `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://example.com`: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
+- `url`: the site's address, an `https://` address with no path, like `"https://example.com"`; the build stops on any other. The sample's is `https://tomo-theme.vercel.app`, the theme's demo: set it to your own, since every absolute address the site publishes is built from it, the CV's website line included.
 - `search`: an optional toggle for the search button, ⌘K and the search dialog. Off, they're left out of the build; with no published posts as well, there's no header at all, since it would only hold the logo.
 - `accent` (`"indigo"` by default): the accent colour, any of Tailwind's 17 colour palettes (`"emerald"`, `"rose"`…). Astro writes its shades to `src/styles/accent.css` whenever it builds or starts the dev server (not in `npm run preview`, which serves the last build), and restarts `npm run dev` when the setting changes; the logo's `currentColor` parts (see [Replacing the logo](#replacing-the-logo)), the favicon and the app icons are drawn in them.
 - `font` (`"Inter"` by default): the font of the pages, the CV and the share images (see [Changing the font](#changing-the-font)).

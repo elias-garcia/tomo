@@ -4,7 +4,7 @@ import type { Accent } from "./lib/accent.ts";
 // profile, in src/content/profile.yaml).
 export const site = {
   // The site's address: every absolute address the site publishes uses it.
-  url: "https://example.com",
+  url: "https://tomo-theme.vercel.app",
   // Off, search, its button and ⌘K are left out of the build.
   search: true,
   // A Tailwind palette for the accent colour, the logo and the icons; see README.
