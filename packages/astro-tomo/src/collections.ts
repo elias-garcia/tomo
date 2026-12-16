@@ -1,6 +1,7 @@
 import { defineCollection, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { existsSync } from "node:fs";
 import { entryFolders, sectionsPath } from "./lib/content-folders.ts";
 import { interfaceText } from "./lib/interface-text.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
@@ -166,8 +167,20 @@ const sectionEntries = defineCollection({
 
 // Keyed by address. Written by the build (src/lib/link-previews-fetch.ts),
 // never by hand.
+const linkPreviewsPath = "src/assets/link-previews/previews.json";
+const savedLinkPreviews = file(linkPreviewsPath);
 const linkPreviews = defineCollection({
-  loader: file("src/assets/link-previews/previews.json"),
+  loader: {
+    name: "link-previews",
+    load: async (context) => {
+      // A site that has never had a link card has no saved previews.
+      if (!existsSync(new URL(linkPreviewsPath, context.config.root))) {
+        context.store.clear();
+        return;
+      }
+      await savedLinkPreviews.load(context);
+    },
+  },
   // The saved image path, resolved as an image of the build.
   schema: ({ image }) => shareDataSchema.extend({ image: image().optional() }),
 });

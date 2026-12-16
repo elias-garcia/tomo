@@ -2,7 +2,7 @@ import type { AstroIntegrationLogger } from "astro";
 import { z } from "astro/zod";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { compareCodeUnits } from "./code-units.ts";
 import { entryFolders, sectionsFolder } from "./content-folders.ts";
@@ -213,10 +213,18 @@ export async function fetchLinkPreviews(
       }
     }
   }
-  const savedText = await readFile(output, "utf8");
-  const saved = savedSchema.parse(JSON.parse(savedText));
+  // A site that has never had a link card has no saved previews.
+  const savedText = existsSync(output)
+    ? await readFile(output, "utf8")
+    : undefined;
+  const saved =
+    savedText === undefined ? {} : savedSchema.parse(JSON.parse(savedText));
 
   const addresses = previewAddresses(attachmentAddresses);
+  if (addresses.length === 0 && savedText === undefined) {
+    return;
+  }
+  await mkdir(images, { recursive: true });
 
   const previews: Saved = {};
   for (const address of addresses) {
