@@ -30,7 +30,7 @@ test("readerParts never joins a component tag with the lines after it", () => {
 test("readerParts strips a component whose props hold backticks or >", () => {
   assert.equal(
     join(
-      'Before.\n\n<Demo label={`x`} on={(a) => a} caption="a > b" />\n\nAfter.\n',
+      'Before.\n\n<Demo label={`x`} on={(a) => a} label="a > b" />\n\nAfter.\n',
     ),
     "Before.\n\nAfter.\n",
   );
@@ -64,5 +64,18 @@ test("readerParts marks which parts are code", () => {
   assert.deepEqual(
     readerParts("Run `npm test`.").map(({ code }) => code),
     [false, true, false],
+  );
+});
+
+test("readerParts keeps the caption, placeholder and source a component shows", () => {
+  assert.equal(
+    join('<Quote source="Someone">\n\n> Quoted.\n\n</Quote>\n\nAfter.\n'),
+    "\n\n> Quoted.\n\n— Someone\n\nAfter.\n",
+  );
+  assert.equal(
+    join(
+      '<Figure caption="A chart.">\n\n![A line](./x.png)\n\n</Figure>\n\n<Figure caption="Soon." placeholder="Diagram: a flow" />\n\n<Demo speed={2} caption="It moves." />\n',
+    ),
+    "\n\n![A line](./x.png)\n\nA chart.\n\nDiagram: a flow\n\nSoon.\n\nIt moves.\n",
   );
 });

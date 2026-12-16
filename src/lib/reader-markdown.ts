@@ -9,13 +9,51 @@ const fence = /(^```[\s\S]*?^```$)/m;
 // Inline code: one or two backticks, and never across lines.
 const inlineCode = /(``[^\n]+?``|`[^`\n]+`)/;
 
-// MDX on lines of its own: comments ({/* … */}) and components that close
-// themselves (<EasingDemo … />). Their props may hold backticks, so they go
-// before inline code is set apart, and `>` inside braces or quotes.
-const mdxLines = [
-  /\{\/\*[\s\S]*?\*\/\}/g,
-  /^<[A-Z](?:\{[^}]*\}|"[^"]*"|'[^']*'|[^>{"'])*\/>$/gm,
+// MDX comments ({/* … */}). They may hold backticks, so they go before
+// inline code is set apart.
+const mdxComment = /\{\/\*[\s\S]*?\*\/\}/g;
+
+// A component's props, with `>` allowed inside braces or quotes.
+const props = String.raw`(?<props>(?:\{[^}]*\}|"[^"]*"|'[^']*'|[^>{"'])*)`;
+
+// Components on lines of their own: one that closes itself
+// (<EasingDemo … />), and one with content whose tags each take a whole
+// line (<Figure …>, the content, </Figure>). Their props may hold
+// backticks, so they go before inline code is set apart.
+const selfClosingComponent = new RegExp(
+  String.raw`^<[A-Z]\w*${props}\/>$`,
+  "gm",
+);
+const blockComponent = new RegExp(
+  String.raw`^<(?<name>[A-Z]\w*)${props}>$(?<content>[\s\S]*?)^<\/\k<name>>$`,
+  "gm",
+);
+
+// The props whose text the page shows next to a component, in the order
+// it shows them, and how the text reads on its own.
+const shownProps = [
+  { name: "placeholder", text: (value: string) => value },
+  { name: "caption", text: (value: string) => value },
+  { name: "source", text: (value: string) => `— ${value}` },
 ] as const;
+
+const stringProp = /(?<=^|\s)(\w+)="([^"]*)"/g;
+
+// What a component shows from its props, as paragraphs.
+function shownText(componentProps: string): string {
+  const values = new Map(
+    Array.from(componentProps.matchAll(stringProp), ([, name, value]) => [
+      name,
+      value,
+    ]),
+  );
+  return shownProps
+    .flatMap(({ name, text }) => {
+      const value = values.get(name);
+      return value === undefined ? [] : [text(value)];
+    })
+    .join("\n\n");
+}
 
 // The tags around a component with content (<Note>…</Note>), whose content
 // stays. Inline code is set apart first, so a tag written in it stays.
@@ -35,6 +73,23 @@ function stripNotation(block: string): string {
     .join("\n");
 }
 
+// Each match of a global pattern, replaced with what it gives.
+function replaceMatches(
+  text: string,
+  pattern: RegExp,
+  replacement: (match: RegExpExecArray) => string,
+): string {
+  const matches = Array.from(text.matchAll(pattern));
+  const end = matches.reduce(
+    (position, match) => ({
+      result: `${position.result}${text.slice(position.index, match.index)}${replacement(match)}`,
+      index: match.index + match[0].length,
+    }),
+    { result: "", index: 0 },
+  );
+  return `${end.result}${text.slice(end.index)}`;
+}
+
 // Splitting on a capturing pattern puts what it matched at the odd
 // positions.
 function split(text: string, pattern: RegExp): string[] {
@@ -42,12 +97,18 @@ function split(text: string, pattern: RegExp): string[] {
 }
 
 function proseParts(prose: string): Part[] {
-  const withoutLines = mdxLines.reduce(
-    (text, pattern) => text.replace(pattern, ""),
-    prose,
+  const withoutMdx = replaceMatches(
+    replaceMatches(
+      prose.replace(mdxComment, ""),
+      selfClosingComponent,
+      (match) => shownText(match.groups?.["props"] ?? ""),
+    ),
+    blockComponent,
+    (match) =>
+      `${match.groups?.["content"] ?? ""}${shownText(match.groups?.["props"] ?? "")}`,
   );
   // Inline code never spans lines, so no run of blank lines crosses it.
-  return split(withoutLines, inlineCode).map((text, index) =>
+  return split(withoutMdx, inlineCode).map((text, index) =>
     index % 2 === 1
       ? { code: true, text }
       : {
