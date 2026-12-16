@@ -1,5 +1,6 @@
 ---
 paths:
+  - "packages/astro-tomo/index.ts"
   - "packages/astro-tomo/src/cv/**"
   - "packages/astro-tomo/src/pages/cv.md.ts"
   - "packages/astro-tomo/src/lib/cv.ts"
