@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { isRecord } from "./guards.ts";
+import { watcherPath } from "./watcher-path.ts";
 
 // The interface's text: the theme's own in src/interface/, and a site's file
 // of the same name in its src/content/interface/, which replaces only the keys
@@ -40,8 +41,17 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return isRecord(value) && !Array.isArray(value);
 }
 
-async function readYaml(file: URL | string, name: string) {
-  const data: unknown = parse(await readFile(file, "utf8"));
+async function readYaml(file: string, name: string) {
+  const source = await readFile(file, "utf8");
+  let data: unknown;
+  try {
+    data = parse(source);
+  } catch (error) {
+    throw new Error(
+      `${name} isn't valid YAML: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
   // An empty file sets nothing.
   if (data === null) {
     return {};
@@ -59,12 +69,10 @@ export function interfaceText(name: string) {
   return {
     name: "interface-text",
     load: async ({ config, logger, parseData, store, watcher }) => {
+      const themeFile = fileURLToPath(new URL(fileName, themeFolder));
       const siteFile = fileURLToPath(new URL(sitePath, config.root));
       const sync = async () => {
-        const theme = await readYaml(
-          new URL(fileName, themeFolder),
-          `The theme's ${fileName}`,
-        );
+        const theme = await readYaml(themeFile, `The theme's ${fileName}`);
         const hasSiteFile = existsSync(siteFile);
         const data = hasSiteFile
           ? overrideText(theme, await readYaml(siteFile, sitePath), sitePath)
@@ -77,21 +85,37 @@ export function interfaceText(name: string) {
         store.clear();
         store.set({ id: name, data: parsed });
       };
+      if (watcher) {
+        // The theme's text is outside the site, so the watcher doesn't see it
+        // on its own.
+        watcher.add(themeFile);
+        const watched = new Set(
+          [themeFile, siteFile].map((file) => watcherPath(file)),
+        );
+        // One after another, so an older read never finishes last.
+        let syncing = Promise.resolve();
+        const resync = (changedPath: string) => {
+          if (!watched.has(changedPath)) {
+            return;
+          }
+          syncing = syncing.then(async () => {
+            logger.info(`Reloading the text of ${fileName}`);
+            try {
+              await sync();
+            } catch (error) {
+              logger.error(
+                error instanceof Error ? error.message : String(error),
+              );
+            }
+          });
+        };
+        // Listening before the first sync, so fixing a file that was broken
+        // when the server started still reloads it.
+        watcher.on("add", resync);
+        watcher.on("change", resync);
+        watcher.on("unlink", resync);
+      }
       await sync();
-      const resync = async (changedPath: string) => {
-        if (changedPath !== siteFile) {
-          return;
-        }
-        logger.info(`Reloading ${sitePath}`);
-        try {
-          await sync();
-        } catch (error) {
-          logger.error(error instanceof Error ? error.message : String(error));
-        }
-      };
-      watcher?.on("add", resync);
-      watcher?.on("change", resync);
-      watcher?.on("unlink", resync);
     },
   } satisfies Loader;
 }
