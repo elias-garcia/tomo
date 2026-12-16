@@ -50,10 +50,13 @@ export async function getProjects() {
 }
 
 // The sections after Writing that have entries, with their descriptions.
-export async function getSectionsAfterWriting() {
+// The filter picks the entries before their descriptions are rendered.
+export async function getSectionsAfterWriting(
+  filter: (entry: CollectionEntry<"sectionEntries">) => boolean = () => true,
+) {
   const [sections, entries] = await Promise.all([
     getCollection("sections"),
-    getCollection("sectionEntries"),
+    getCollection("sectionEntries", filter),
   ]);
   return Promise.all(
     groupSections(sections, entries).map(async ({ title, entries }) => ({

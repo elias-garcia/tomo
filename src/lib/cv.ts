@@ -96,9 +96,7 @@ export async function getCv(site: URL) {
     getProfile(),
     getWork().then(onCv).then(withDescriptions),
     getProjects().then(onCv).then(withDescriptions),
-    getSectionsAfterWriting().then((sections) =>
-      sections.map(({ title, entries }) => ({ title, entries: onCv(entries) })),
-    ),
+    getSectionsAfterWriting(({ data }) => data.cv),
   ]);
   const isEmail = (href: string) => href.startsWith("mailto:");
 
