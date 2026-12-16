@@ -76,6 +76,21 @@ test("readerParts keeps the caption, placeholder and source a component shows", 
     join(
       '<Figure caption="A chart.">\n\n![A line](./x.png)\n\n</Figure>\n\n<Figure caption="Soon." placeholder="Diagram: a flow" />\n\n<Demo speed={2} caption="It moves." />\n',
     ),
-    "\n\n![A line](./x.png)\n\nA chart.\n\nDiagram: a flow\n\nSoon.\n\nIt moves.\n",
+    "\n\n![A line](./x.png)\n\nA chart.\n\nDiagram: a flow\n\nSoon.\n\nIt moves.\n\n",
   );
+});
+
+test("readerParts never joins what a component shows with the text around it", () => {
+  assert.equal(
+    join('Para.\n<Demo caption="It moves." />\nNext.\n'),
+    "Para.\n\nIt moves.\n\nNext.\n",
+  );
+  assert.equal(
+    join('<Quote source="Someone">\n> Quoted.\n</Quote>\nAfter.\n'),
+    "\n> Quoted.\n\n— Someone\n\nAfter.\n",
+  );
+});
+
+test("readerParts reads a shown prop in single quotes", () => {
+  assert.equal(join("<Demo caption='It moves.' />\n"), "\n\nIt moves.\n\n");
 });

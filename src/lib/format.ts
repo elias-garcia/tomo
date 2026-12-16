@@ -174,3 +174,9 @@ export function hyphenated(text: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
 }
+
+// A quote's source as it reads under the quote, on the page and in the
+// post's Markdown.
+export function quoteSource(source: string): string {
+  return `— ${source}`;
+}
