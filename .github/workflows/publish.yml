@@ -1,0 +1,32 @@
+name: Publish
+
+# Publishing a GitHub release publishes the package to npm. npm trusts this
+# workflow as the package's publisher, so no token is stored: the job proves
+# where it runs with GitHub's OIDC token.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag is v plus the package's version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node --print "require('./packages/astro-tomo/package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The release's tag, $TAG, isn't v$version, v plus the package's version."
+            exit 1
+          fi
+      - run: npm publish --workspace astro-tomo
