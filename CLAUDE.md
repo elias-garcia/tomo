@@ -76,4 +76,4 @@ For anything the canvas doesn't show yet:
 - Conventional commits, one logical change per commit.
 - New dependencies only when the task needs them. Always install the latest version.
 - No secrets in the repo, and no third-party scripts without a clear reason.
-- Vercel builds and deploys the site from GitHub, previews included; GitHub Actions only runs the checks. Vercel's build installs the system libraries Chromium needs (`vercel.json`).
+- Vercel builds and deploys the site from GitHub, previews included; GitHub Actions only runs the checks. Vercel's build image already has the system libraries Chromium needs.
