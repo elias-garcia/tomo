@@ -1,0 +1,55 @@
+{
+  "name": "astro-tomo",
+  "version": "0.1.0",
+  "description": "A CV and blog theme for Astro: Home is the CV, with a blog, and a CV in PDF and Markdown made at build time.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elias-garcia/tomo.git",
+    "directory": "packages/astro-tomo"
+  },
+  "keywords": [
+    "astro-integration",
+    "withastro",
+    "astro-theme"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./collections": "./src/collections.ts"
+  },
+  "scripts": {
+    "test": "node --import ./test/settings.ts --test \"src/lib/*.test.ts\""
+  },
+  "peerDependencies": {
+    "astro": "^7.4.14"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@playwright/browser-chromium": "1.66.0",
+    "@shikijs/transformers": "^4.6.0",
+    "@tabler/icons-astro": "^3.55.0",
+    "@vercel/analytics": "^2.0.1",
+    "htmlparser2": "^12.0.0",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "1.66.0",
+    "reading-time": "^1.5.0",
+    "satori": "^0.64.3",
+    "satteri": "^0.11.7",
+    "sharp": "^0.35.6",
+    "shiki": "^4.6.0",
+    "tailwindcss": "^4.3.5",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "astro": "^7.4.14",
+    "schema-dts": "^2.1.0"
+  }
+}

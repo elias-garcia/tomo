@@ -1,8 +1,7 @@
 .agents/
 .claude/
-public/
 dist/
 .astro/
 package-lock.json
 skills-lock.json
-src/content/
+starter/src/content/

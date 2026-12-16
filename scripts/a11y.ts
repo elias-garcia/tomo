@@ -2,9 +2,12 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { preview } from "astro";
 import { readdir } from "node:fs/promises";
 import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
 import { chromium, type Page } from "playwright";
-import { routes } from "../src/lib/routes.ts";
-import { site } from "../src/site.config.ts";
+import { routes } from "../packages/astro-tomo/src/lib/routes.ts";
+
+// The starter's build, which the root's `npm run build` writes to dist/.
+const dist = new URL("../dist/", import.meta.url);
 
 // The result shows for less time than a check takes, so every pending timer
 // is cancelled to keep it up.
@@ -156,7 +159,11 @@ const statesByPage: Record<string, readonly State[]> = {
       name: "image viewer closed",
       open: (page) => page.keyboard.press("Escape"),
     },
-    ...(site.search ? searchStates : []),
+    // Search is built only when the site turns it on.
+    ...searchStates.map((state) => ({
+      ...state,
+      requires: "[data-search-open]",
+    })),
   ],
 };
 
@@ -172,7 +179,7 @@ const tags = [
 ];
 
 async function listPages(): Promise<string[]> {
-  const files = await readdir(new URL("../dist/", import.meta.url), {
+  const files = await readdir(dist, {
     recursive: true,
   });
   return files
@@ -240,7 +247,11 @@ async function inStep<Result>(
 const failures: string[] = [];
 // States a page couldn't reach, said once at the end so it's never silent.
 const skipped = new Set<string>();
-const server = await preview({ logLevel: "warn" });
+const server = await preview({
+  root: fileURLToPath(new URL("../starter/", import.meta.url)),
+  outDir: fileURLToPath(dist),
+  logLevel: "warn",
+});
 const origin = `http://localhost:${String(server.port)}`;
 // The full Chromium in new headless mode, the one Lighthouse runs, instead of
 // the headless shell Playwright defaults to.
