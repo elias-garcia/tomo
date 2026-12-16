@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": false },
-  "installCommand": "",
+  "installCommand": "dnf install -y alsa-lib atk at-spi2-atk at-spi2-core cairo cups-libs dbus-libs libX11 libXcomposite libXdamage libXext libXfixes libXrandr libxcb libxkbcommon mesa-libgbm nspr nss nss-util pango systemd-libs && npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
