@@ -27,8 +27,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install-deps chromium
-      # The root's copy of the starter's vercel.json, which deploys the demo.
-      - run: cmp vercel.json starter/vercel.json
       - run: npm run format:check
       - run: npm run lint
       - run: npm test

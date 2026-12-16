@@ -82,4 +82,4 @@ For anything the canvas doesn't show yet:
 - Conventional commits, one logical change per commit.
 - New dependencies only when the task needs them. Always install the latest version.
 - No secrets in the repo, and no third-party scripts without a clear reason.
-- Vercel builds and deploys the starter from GitHub, previews included; GitHub Actions only runs the checks. Vercel's build image lacks only NSS of the system libraries Chromium needs, so its build installs `nss` (`starter/vercel.json`). The root's `vercel.json` is a copy of it, which deploys the demo from the repository's root: Vercel reads no link. Change both; CI fails when they differ.
+- Vercel builds and deploys the starter from GitHub, previews included; GitHub Actions only runs the checks. Vercel's build image lacks only NSS of the system libraries Chromium needs, so its build installs `nss` (`starter/vercel.json`). Vercel's project has `starter` as its root directory, so it reads `starter/vercel.json` and builds the starter on its own.
