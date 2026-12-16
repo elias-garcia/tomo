@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { overrideText } from "./interface-text.ts";
+import { overrideText, parseText } from "./interface-text.ts";
 
 const theme = {
   button: "Search the site",
@@ -44,5 +44,27 @@ describe("overrideText", () => {
   it("doesn't change the theme's text", () => {
     overrideText(theme, { input: { label: "Find a post" } }, file);
     assert.equal(theme.input.label, "Search posts");
+  });
+});
+
+describe("parseText", () => {
+  it("reads a map of keys to text", () => {
+    assert.deepEqual(parseText("button: Find\n", file), { button: "Find" });
+  });
+
+  it("sets nothing for an empty file", () => {
+    assert.deepEqual(parseText("", file), {});
+  });
+
+  it("stops at invalid YAML, naming the file", () => {
+    assert.throws(() => parseText("button: [Find\n", file), {
+      message: /^src\/content\/interface\/search\.yaml isn't valid YAML: /,
+    });
+  });
+
+  it("stops at a file that isn't a map, naming it", () => {
+    assert.throws(() => parseText("- Find\n", file), {
+      message: "src/content/interface/search.yaml isn't a map of keys to text.",
+    });
   });
 });
