@@ -15,13 +15,10 @@ export const site = {
   // The language dates and other values are formatted in, and the pages'
   // `lang`: a BCP 47 tag, like "en-US" or "es".
   locale: "en-US",
-  // Vercel Web Analytics, only for a site deployed to Vercel; see README.
-  analytics: false,
 } satisfies {
   url: string;
   search: boolean;
   accent: Accent;
   font: string;
   locale: string;
-  analytics: boolean;
 };

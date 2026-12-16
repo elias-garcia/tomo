@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import { ENABLE_VERCEL_ANALYTICS } from "astro:env/server";
 import Analytics from "../components/Analytics.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
@@ -146,7 +147,7 @@ const shareImage = pageShareImage ?? {
       preload={[{ subset: "latin", style: "normal", weight: 400 }]}
     />
     <slot name="head" />
-    {site.analytics && <Analytics />}
+    {ENABLE_VERCEL_ANALYTICS && <Analytics />}
   </head>
   <body>
     <SkipLink />

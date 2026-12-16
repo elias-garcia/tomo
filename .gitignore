@@ -20,6 +20,7 @@ src/styles/accent.css
 # environment
 .env
 .env.*
+!.env.example
 
 # logs
 *.log
