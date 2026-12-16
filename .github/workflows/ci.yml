@@ -8,8 +8,9 @@ on:
 permissions:
   contents: read
 
-# A newer push replaces a pull request's run; runs on main finish, so every
-# commit that reaches production has its checks recorded (Vercel deploys main
+# A newer push replaces a pull request's run. A run on main is never cut off
+# once it starts, but a newer push replaces one that is still waiting, so a
+# commit pushed in quick succession may go without checks (Vercel deploys main
 # without waiting for them).
 concurrency:
   group: ci-${{ github.ref }}
