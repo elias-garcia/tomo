@@ -156,7 +156,7 @@ Markdown: headings, lists, tables, quotes, links, footnotes[^1] and code blocks.
 ```
 
 - Besides Markdown, a post can use `<Figure caption="…">`, `<Note>` and `<Quote>`, and highlight a code line with `// [!code highlight]`.
-- `markdown-style-guide.mdx` is a draft with every element a post can use, so it shows only in `npm run dev`.
+- `markdown-style-guide.mdx` is a published sample post that shows every element a post can use.
 - Topics aren't case sensitive.
 - The reading time, the RSS feed, the share image and the post's Markdown copy are made at build time.
 - Writing appears in the header and on Home with the first published post.
