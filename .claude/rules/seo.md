@@ -1,10 +1,10 @@
 ---
 paths:
-  - "src/layouts/**"
-  - "src/pages/**"
-  - "src/lib/share-image.ts"
-  - "src/lib/structured-data.ts"
-  - "vercel.json"
+  - "packages/astro-tomo/src/layouts/**"
+  - "packages/astro-tomo/src/pages/**"
+  - "packages/astro-tomo/src/lib/share-image.ts"
+  - "packages/astro-tomo/src/lib/structured-data.ts"
+  - "starter/vercel.json"
 ---
 
 # Page metadata and sharing
@@ -17,5 +17,5 @@ paths:
 - **A share image's alt text is the text it shows,** from a template in the content.
 - **The RSS feed stays even with no posts:** an empty feed is valid, and a subscriber never hits an error.
 - **What isn't built isn't listed:** drafts and a missing Writing leave the sitemap, the structured data and the 404's suggestions too.
-- **The CV keeps its two addresses,** `/cv.pdf` and `/cv.md`. Links to them save the file under the author's name, from the template in the content. Vercel sends every file with a `filename` in `Content-Disposition`, which browsers prefer over a link's `download`, so `vercel.json` sends these two with plain `inline`.
+- **The CV keeps its two addresses,** `/cv.pdf` and `/cv.md`. Links to them save the file under the author's name, from the template in the content. Vercel sends every file with a `filename` in `Content-Disposition`, which browsers prefer over a link's `download`, so the starter's `vercel.json` sends these two with plain `inline`.
 - **`theme-color` follows the colour scheme,** and matches the photo viewer while it is open on a phone.
