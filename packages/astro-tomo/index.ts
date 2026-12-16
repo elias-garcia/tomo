@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
@@ -13,7 +12,7 @@ import { checkLocale } from "./src/lib/check-locale.ts";
 import {
   printBuildVariable,
   printCv,
-  printsFolder,
+  isInPrintsFolder,
   removePrint,
 } from "./src/lib/cv-pdf.ts";
 import {
@@ -84,10 +83,6 @@ export default function tomo(settings: Settings): AstroIntegration {
         // This is the CV's print build (src/lib/cv-pdf.ts), which builds the
         // site with the print page added.
         const isPrintBuild = process.env[printBuildVariable] === "true";
-        // The watcher hands `ignored` forward-slash paths, on Windows too.
-        const prints = fileURLToPath(printsFolder(config.root))
-          .split(sep)
-          .join("/");
 
         if (command === "build" && !isPrintBuild) {
           // Before Astro loads the content, which reads what this saves.
@@ -288,13 +283,11 @@ export default function tomo(settings: Settings): AstroIntegration {
               },
             ],
             // The print's folder changes while the dev server runs; nothing
-            // in it is the site's. A prefix, not a glob, so a site's path
-            // with glob characters in it still matches.
+            // in it is the site's.
             server: {
               watch: {
                 ignored: [
-                  (path: string) =>
-                    path.split(sep).join("/").startsWith(prints),
+                  (path: string) => isInPrintsFolder(config.root, path),
                 ],
               },
             },
