@@ -1,0 +1,53 @@
+---
+title: Space for what hasn't loaded yet
+description: Most of the layout shifts in our app came from three habits. Fixing them was mostly CSS.
+date: 2023-04-11
+topic: Frontend
+---
+
+Our dashboards load in pieces. The page arrives first, then each chart and table fetches its own data. For a long time, every piece that arrived pushed the others down. You'd go to click a filter, and a chart would load above it and move it out from under your cursor.
+
+Google's Core Web Vitals measure this as Cumulative Layout Shift, and count a score of 0.1 or less as good. Ours was several times that on our busiest page. When I went through the shifts one by one, almost all of them came from three habits.
+
+## Images without a size
+
+An `<img>` with no `width` and `height` takes no space until the file arrives, then opens up to its full height. Browsers now use the two attributes to work out the image's aspect ratio before it loads, so the fix is to always set them, even when CSS decides the real size:
+
+```html
+<img src="avatar.jpg" alt="" width="96" height="96" />
+```
+
+With `max-width: 100%` and `height: auto` in the stylesheet, the image still scales down on a narrow screen, and the space it holds scales with it.
+
+## Containers that wait for their content
+
+Our charts were the bigger problem. Each one rendered nothing until its data came back, so its container was empty and zero pixels tall. The `aspect-ratio` property, which every major browser supports now, let us give each chart its final shape from the first paint:
+
+```css
+.chart {
+  aspect-ratio: 16 / 9;
+  inline-size: 100%;
+}
+
+.chart--sparkline {
+  aspect-ratio: 6 / 1;
+}
+```
+
+Tables were harder, since we don't know how many rows will come back. We settled on a fixed number of placeholder rows, the same as the page size, so a full page of results fits exactly into the space we kept for it. A shorter page still shifts, but only the content below it, and only up.
+
+## Content added above what you're reading
+
+The last habit was inserting things at the top: a banner saying new data was available, an error message above a form. Anything added above the reader moves everything they're looking at.
+
+We changed three things:
+
+1. Notices now go in a space the layout already holds for them, or below the content they're about.
+2. "New data" no longer reloads the chart on its own. It shows a button, and the chart updates when you press it.
+3. Errors replace the content they're about instead of stacking on top of it.
+
+The second one turned out to matter for another reason too. A shift that follows within half a second of a click or a key press doesn't count towards the score, because the user expects the page to change. Waiting for the user isn't just better for the score; it's what they expected all along.
+
+## What we check now
+
+Layout shifts are easy to miss on a fast connection, where everything arrives at once. We now review new screens with the network throttled in the browser's developer tools, and look at the page while it loads, not only once it has. It takes a minute, and it catches the shifts before our users do.

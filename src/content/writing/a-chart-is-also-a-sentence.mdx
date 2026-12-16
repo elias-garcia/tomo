@@ -1,0 +1,67 @@
+---
+title: A chart is also a sentence
+description: Before we draw a chart, we now write down what it says. That one step made our charts better for everyone, not only for screen reader users.
+date: 2026-03-03
+topic: Data visualisation
+---
+
+When we replaced our charting library with our own SVG renderer, accessibility was one of the reasons. The library drew every chart as one big image with a generic label. A screen reader user landing on our main dashboard heard "chart" six times, and nothing else.
+
+Drawing the charts ourselves didn't fix that on its own. An SVG is just shapes, and a list of shapes doesn't explain anything. What fixed it was a habit we picked up along the way: before we draw a chart, we write the sentence it's meant to say.
+
+## Start with the sentence
+
+Every chart on a dashboard exists to answer a question. "How many people signed up this week?" "Which page do they leave from?" If we can't answer the question in a sentence, the chart isn't ready to be drawn, whoever is going to look at it.
+
+So the sentence comes first, and it's generated from the same data as the chart:
+
+```ts
+const number = new Intl.NumberFormat("en", { notation: "compact" });
+
+function signupSummary(weeks: readonly Week[]): string {
+  const [previous, current] = weeks.slice(-2);
+  const change = (current.signups - previous.signups) / previous.signups;
+  const direction = change >= 0 ? "up" : "down";
+
+  return `${number.format(current.signups)} sign-ups this week, ${direction} ${Math.abs(Math.round(change * 100))}% on last week.`;
+}
+```
+
+`Intl.NumberFormat` with `notation: "compact"` turns 12,400 into "12K", the way people say it. The sentence doesn't need every digit; the table below does.
+
+## Three layers for each chart
+
+Each chart now has three parts, and they're all in the HTML from the start:
+
+1. **The sentence,** as visible text above the chart. It turned out sighted users wanted it too. It's the first thing anyone reads.
+2. **The picture,** an `<svg>` with `role="img"` and a label that names the chart, so assistive technology treats it as one image instead of reading out hundreds of shapes.
+3. **The data,** as a real `<table>` inside a `<details>` element under the chart, closed by default. Anyone who wants the exact numbers, with any tool, can open it.
+
+```html
+<figure>
+  <figcaption>12K sign-ups this week, up 8% on last week.</figcaption>
+  <svg role="img" aria-label="Sign-ups per week, last twelve weeks" viewBox="0 0 640 240">
+    <!-- axes and lines -->
+  </svg>
+  <details>
+    <summary>Show the data</summary>
+    <table>
+      <!-- one row per week -->
+    </table>
+  </details>
+</figure>
+```
+
+The table was the part I expected to be extra work, and it was the least. The data was already in the page, in the shape the chart needed. Writing it out as rows took an afternoon, and it's now one of the most used features in the product: people copy it straight into spreadsheets.
+
+## Colour that isn't the only clue
+
+The other change was to stop relying on colour to tell series apart. WCAG asks that colour not be the only way information is shown, and that the parts of a chart you need to read have a contrast of at least 3:1 with what's around them.[^1] Our old palette failed both.
+
+Now every line has a label at its end, instead of a legend in a corner that you match by colour. When two lines can't be labelled without overlapping, they also differ in their dashes. Labels at the line turned out to be quicker to read for everyone, since your eyes don't have to travel to the legend and back.
+
+## What I'd tell a team starting out
+
+Write the sentence first. If the chart doesn't make it clearer, you may not need the chart. If it does, you've already written its label, and half of what makes it accessible is done.
+
+[^1]: These are success criteria 1.4.1, Use of Color, and 1.4.11, Non-text Contrast, in WCAG 2.1 and 2.2.
