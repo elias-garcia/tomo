@@ -96,7 +96,7 @@ export function interfaceText(name: string) {
           [themeFile, siteFile].map((file) => watcherPath(file)),
         );
         const resync = (changedPath: string) => {
-          if (!watched.has(changedPath)) {
+          if (!watched.has(watcherPath(changedPath))) {
             return;
           }
           syncing = syncing.then(async () => {
