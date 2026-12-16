@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace starter",
-    "build": "npm run check:types && npm run build --workspace starter -- --outDir ../dist",
+    "build": "npm run check:types && npm exec --workspace starter -- astro build --outDir ../dist",
     "check:types": "astro check --root starter --tsconfig ../tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
