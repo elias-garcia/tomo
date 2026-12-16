@@ -4,6 +4,13 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
+# A newer push cancels the review still running for its pull request, which
+# would otherwise post its findings on the newer commit. A cancelled review
+# skips its last step, so it posts no "no findings" comment.
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   prepare:
     # Pull requests from forks can't read the secrets.
