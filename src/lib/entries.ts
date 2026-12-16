@@ -1,3 +1,4 @@
+import type { CollectionEntry } from "astro:content";
 import { compareCodeUnits, compareText } from "./format.ts";
 
 // Home's entries: Work's and Projects' in their own folders, and every other
@@ -8,9 +9,9 @@ export const sectionsFolder = "sections";
 // Where the sections and their entries are, from the project's root.
 export const sectionsPath = `src/content/${sectionsFolder}`;
 
-type Dated = { readonly title: string } & (
-  { readonly date: string } | { readonly start: string }
-);
+type Dated = CollectionEntry<
+  (typeof entryFolders)[number] | "sectionEntries"
+>["data"];
 
 const startOf = (data: Dated) => ("date" in data ? data.date : data.start);
 
