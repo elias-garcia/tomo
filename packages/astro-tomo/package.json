@@ -1,6 +1,6 @@
 {
   "name": "astro-tomo",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A minimal CV and blog theme for Astro. Your home page is your CV, the same content becomes a PDF on every build, and your blog is built in.",
   "type": "module",
   "license": "MIT",
