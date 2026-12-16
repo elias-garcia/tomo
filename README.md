@@ -89,7 +89,7 @@ The theme makes the whole site: it adds every page, so it suits a site that is t
    export { collections } from "astro-tomo/collections";
    ```
 
-5. Add your content and your images where the theme reads them (see [Where things live](#where-things-live)): at least `src/content/profile.yaml`, `src/assets/avatar.jpg`, `src/assets/logo.svg`, and `src/assets/link-previews/previews.json`, which starts as `{}`. The starter's `src/` is a complete example to copy from.
+5. Add your content and your images where the theme reads them (see [Where things live](#where-things-live)): at least `src/content/profile.yaml`, `src/assets/avatar.jpg` and `src/assets/logo.svg`. The starter's `src/` is a complete example to copy from.
 
 6. Remove the site's own pages from `src/pages/` and its favicons from `public/`: they would take the place of the theme's.
 
