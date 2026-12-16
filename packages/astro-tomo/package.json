@@ -51,5 +51,11 @@
     "@types/node": "^26.6.11",
     "astro": "^7.4.14",
     "schema-dts": "^2.1.0"
-  }
+  },
+  "files": [
+    "index.ts",
+    "virtual.d.ts",
+    "src",
+    "!src/**/*.test.ts"
+  ]
 }
