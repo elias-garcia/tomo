@@ -98,12 +98,18 @@ const release = (what: string, done: Promise<unknown>) =>
 // prints) never empty each other's; a folder whose process has ended is left
 // from a print that was killed before cleaning up, and goes, as does one
 // named after this process, left by an ended one that had the same ID.
+// Process IDs only mean this within one PID namespace: prints sharing a
+// checkout from a container and its host can remove each other's folder, and
+// a leftover folder whose ID a running process now has stays until it ends.
 const printsDir = new URL("../.astro/cv-print/", import.meta.url);
 await mkdir(printsDir, { recursive: true });
 for (const entry of await readdir(printsDir)) {
   const processId = Number(entry);
   if (processId === process.pid || !isRunning(processId)) {
-    await rm(new URL(entry, printsDir), { recursive: true, force: true });
+    await release(
+      `remove the leftover print ${entry}`,
+      rm(new URL(entry, printsDir), { recursive: true, force: true }),
+    );
   }
 }
 const outDir = fileURLToPath(new URL(String(process.pid), printsDir));
