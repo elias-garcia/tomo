@@ -69,7 +69,7 @@ The theme makes the whole site: it adds every page, so it suits a site that is t
    npm install astro-tomo
    ```
 
-3. Add the integration to `astro.config.ts`, with the site's address and the theme's settings (see [Site settings](#site-settings)):
+3. Add the integration to the site's Astro config (`astro.config.ts` or `astro.config.mjs`), with the site's address and the theme's settings (see [Site settings](#site-settings)):
 
    ```ts
    import { defineConfig } from "astro/config";
