@@ -28,8 +28,11 @@ A heading isn't focusable on its own. `tabindex="-1"` lets a script focus it wit
 ```tsx
 function ReportView({ report }: { report: Report }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const shownReport = useRef(report.id);
 
   useEffect(() => {
+    if (shownReport.current === report.id) return;
+    shownReport.current = report.id;
     heading.current?.focus();
   }, [report.id]);
 
@@ -41,7 +44,7 @@ function ReportView({ report }: { report: Report }) {
 }
 ```
 
-A screen reader announces the heading, which tells the user the view has changed and what it's called. Browsers don't show a focus ring on an element focused by a script after a mouse click, as long as you style focus with `:focus-visible` rather than `:focus`. Mouse users don't see anything change.
+Focus only moves when the report changes, not when the page first loads, so a full page load still starts at the top, with the skip link and the header. A screen reader announces the heading, which tells the user the view has changed and what it's called. Browsers don't show a focus ring on an element focused by a script after a mouse click, as long as you style focus with `:focus-visible` rather than `:focus`. Mouse users don't see anything change.
 
 ## Dialogs, the native way
 

@@ -20,14 +20,17 @@ const number = new Intl.NumberFormat("en", { notation: "compact" });
 
 function signupSummary(weeks: readonly Week[]): string {
   const [previous, current] = weeks.slice(-2);
-  const change = (current.signups - previous.signups) / previous.signups;
-  const direction = change >= 0 ? "up" : "down";
+  const total = `${number.format(current.signups)} sign-ups this week`;
+  if (previous.signups === 0) return `${total}.`;
 
-  return `${number.format(current.signups)} sign-ups this week, ${direction} ${Math.abs(Math.round(change * 100))}% on last week.`;
+  const change = Math.round(((current.signups - previous.signups) / previous.signups) * 100);
+  if (change === 0) return `${total}, about the same as last week.`;
+
+  return `${total}, ${change > 0 ? "up" : "down"} ${Math.abs(change)}% on last week.`;
 }
 ```
 
-`Intl.NumberFormat` with `notation: "compact"` turns 12,400 into "12K", the way people say it. The sentence doesn't need every digit; the table below does.
+`Intl.NumberFormat` with `notation: "compact"` turns 12,400 into "12K", the way people say it. The change is rounded before we pick "up" or "down", so a tiny drop never reads as "down 0%", and a week with nothing to compare against gets no percentage at all. The sentence doesn't need every digit; the table below does.
 
 ## Three layers for each chart
 
