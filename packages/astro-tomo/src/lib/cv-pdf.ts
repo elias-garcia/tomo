@@ -1,6 +1,13 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { preview, type AstroIntegrationLogger } from "astro";
@@ -196,6 +203,30 @@ async function buildWithPrintPage(root: URL, outDir: string): Promise<void> {
   }
 }
 
+// Chromium comes with `@playwright/browser-chromium`'s install script, which
+// npm skips unless the site approves it. Approved by name, with `true`, it
+// stays approved across the package's versions.
+export const chromiumMissingMessage = [
+  "The CV can't be printed: Chromium isn't installed.",
+  "npm skips the install scripts a site hasn't approved, and @playwright/browser-chromium's is the one that downloads Chromium.",
+  "Approve it, at any version, in your site's package.json:",
+  "",
+  '  "allowScripts": {',
+  '    "@playwright/browser-chromium": true',
+  "  }",
+  "",
+  "Then run npm install again.",
+].join("\n");
+
+async function isInstalled(executable: string): Promise<boolean> {
+  try {
+    await access(executable);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // `strict` is off in the dev server: there a CV that fails its checks is
 // still printed, with a warning, so the dev server starts and the author can
 // fix it; the build prints it again, so that PDF never ships. A CV that can't
@@ -210,6 +241,11 @@ export async function printCv({
   strict: boolean;
   logger: AstroIntegrationLogger;
 }): Promise<string> {
+  // Checked first, so a missing Chromium stops the print before it builds
+  // the site.
+  if (!(await isInstalled(chromium.executablePath()))) {
+    throw new Error(chromiumMissingMessage);
+  }
   const prints = printsFolder(root);
   await mkdir(prints, { recursive: true });
   for (const entry of await readdir(prints)) {
