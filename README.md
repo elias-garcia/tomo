@@ -24,7 +24,7 @@ A minimal CV and blog theme for [Astro](https://astro.build): a one-column CV on
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/lighthouse-dark.png">
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/lighthouse-light.png">
-    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the demo: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.5 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 0.9 s; opens the PageSpeed Insights report." width="840">
+    <img src=".github/readme/lighthouse-light.png" alt="Lighthouse mobile scores for the demo: 100 in Performance, Accessibility, Best practices and SEO. First Contentful Paint 0.9 s, Largest Contentful Paint 1.5 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 0.9 s; runs PageSpeed Insights on the demo." width="840">
   </picture>
 </a>
 
