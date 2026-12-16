@@ -17,13 +17,15 @@ So the sentence comes first, and it's generated from the same data as the chart:
 
 ```ts
 const number = new Intl.NumberFormat("en", { notation: "compact" });
+const plural = new Intl.PluralRules("en");
 
 function signupSummary(weeks: readonly Week[]): string {
   const current = weeks.at(-1);
   const previous = weeks.at(-2);
   if (current === undefined) return "No sign-ups yet.";
 
-  const total = `${number.format(current.signups)} sign-ups this week`;
+  const noun = plural.select(current.signups) === "one" ? "sign-up" : "sign-ups";
+  const total = `${number.format(current.signups)} ${noun} this week`;
   if (previous === undefined || previous.signups === 0) return `${total}.`;
 
   const change = Math.round(((current.signups - previous.signups) / previous.signups) * 100);
@@ -33,7 +35,7 @@ function signupSummary(weeks: readonly Week[]): string {
 }
 ```
 
-`Intl.NumberFormat` with `notation: "compact"` turns 12,400 into "12K", the way people say it. The change is rounded before we pick "up" or "down", so a tiny drop never reads as "down 0%", and a week with nothing to compare against gets no percentage at all. The sentence doesn't need every digit; the table below does.
+`Intl.NumberFormat` with `notation: "compact"` turns 12,400 into "12K", the way people say it, and `Intl.PluralRules` keeps a week with a single sign-up from reading "1 sign-ups". The change is rounded before we pick "up" or "down", so a tiny drop never reads as "down 0%", and a week with nothing to compare against gets no percentage at all. The sentence doesn't need every digit; the table below does.
 
 ## Three layers for each chart
 
