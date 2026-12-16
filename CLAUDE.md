@@ -62,7 +62,7 @@ For anything the canvas doesn't show yet:
 - The theme is the `astro-tomo` integration (`index.ts`): it adds the pages in `src/pages/`, the settings, the policy, the fonts and the other integrations it needs. A site sets only its options; it never replaces the theme's components or styles. The theme's code reads the options from `virtual:astro-tomo/settings` (`virtual.d.ts`); the unit tests get the starter's (`test/`). Code that runs while Astro loads its config (the integration and what it imports) can't import that module.
 - The site's own files are read at fixed places in its `src/`: `content/`, `assets/avatar.jpg`, `assets/logo.svg` and `assets/link-previews/`. Components import them from the site's root (`/src/assets/avatar.jpg`).
 - The accent's five tokens are a stylesheet the integration makes from the `accent` option (`src/lib/accent-stylesheet.ts`), `virtual:astro-tomo/accent.css`, which pages import before `tokens.css`; no file is written. The favicon and app icons are drawn from these tokens: change the option.
-- The build fetches link previews and prints the CV before Astro loads the content (`src/lib/link-previews-fetch.ts`, `src/lib/cv-pdf.ts`). The print builds the site again, with the print page, in another Astro process; the dev server prints once, when it starts.
+- The build fetches link previews and prints the CV before Astro loads the content (`src/lib/link-previews-fetch.ts`, `src/lib/cv-pdf.ts`). The print builds the site again, with the print page, in another Astro process; the dev server prints when it starts and again each time it restarts.
 
 ## Content
 
