@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { interfacePath } from "./content-folders.ts";
 import { isRecord } from "./guards.ts";
 import { watcherPath } from "./watcher-path.ts";
 
@@ -10,7 +11,6 @@ import { watcherPath } from "./watcher-path.ts";
 // of the same name in its src/content/interface/, which replaces only the keys
 // it sets.
 const themeFolder = new URL("../interface/", import.meta.url);
-const siteFolder = "src/content/interface";
 
 // The site's keys over the theme's, at any depth. A key the theme doesn't
 // have is a mistake, most likely a typo, so it stops the build.
@@ -70,7 +70,7 @@ async function readText(file: string, name: string) {
 
 export function interfaceText(name: string) {
   const fileName = `${name}.yaml`;
-  const sitePath = `${siteFolder}/${fileName}`;
+  const sitePath = `${interfacePath}/${fileName}`;
   return {
     name: "interface-text",
     load: async ({ config, logger, parseData, store, watcher }) => {
