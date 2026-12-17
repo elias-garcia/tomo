@@ -3,8 +3,6 @@
 // it.
 export const entryFolders = ["work", "projects"] as const;
 export const sectionsFolder = "sections";
-// Where the sections and their entries are, from the site's root.
-export const sectionsPath = `src/content/${sectionsFolder}`;
 // Where a site's interface text is, from the site's root.
 export const interfacePath = "src/content/interface";
 
@@ -20,3 +18,6 @@ export type OptionalFolder = (typeof optionalFolders)[number];
 // A folder's path from the site's root.
 export const contentFolderPath = (folder: OptionalFolder) =>
   `src/content/${folder}`;
+
+// Where the sections and their entries are, from the site's root.
+export const sectionsPath = contentFolderPath(sectionsFolder);
