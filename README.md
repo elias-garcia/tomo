@@ -304,7 +304,7 @@ Every pull request from a branch in this repository, once it's out of draft, als
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md): open an issue first, then a pull request that links it.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md): open an issue first; once it's agreed, the maintainer may build it, or you can offer to on the issue.
 
 ## License
 
