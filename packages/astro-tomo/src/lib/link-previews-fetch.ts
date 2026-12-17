@@ -5,7 +5,11 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { compareCodeUnits } from "./code-units.ts";
-import { entryFolders, sectionsFolder } from "./content-folders.ts";
+import {
+  contentPath,
+  entryFolders,
+  sectionsFolder,
+} from "./content-folders.ts";
 import {
   imageType,
   linkAddressSchema,
@@ -183,7 +187,7 @@ export async function fetchLinkPreviews(
   root: URL,
   logger: AstroIntegrationLogger,
 ): Promise<void> {
-  const content = new URL("src/content/", root);
+  const content = new URL(`${contentPath}/`, root);
   const images = new URL("src/assets/link-previews/", root);
   const output = new URL(outputName, images);
 
@@ -206,7 +210,7 @@ export async function fetchLinkPreviews(
     )) {
       const address = attachmentAddress(
         await readFile(new URL(name, folder), "utf8"),
-        `src/content/${section}/${name}`,
+        `${contentPath}/${section}/${name}`,
       );
       if (address !== undefined) {
         attachmentAddresses.push(address);
