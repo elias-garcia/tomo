@@ -192,7 +192,11 @@ const sectionEntries = defineCollection({
 const linkPreviewsPath = "src/assets/link-previews/previews.json";
 // A site that has never had a link card has no saved previews.
 const linkPreviews = defineCollection({
-  loader: ifPresent(linkPreviewsPath, file(linkPreviewsPath)),
+  loader: {
+    ...ifPresent(linkPreviewsPath, file(linkPreviewsPath)),
+    // Astro labels the loader's messages with its name.
+    name: "link-previews",
+  },
   // The saved image path, resolved as an image of the build.
   schema: ({ image }) => shareDataSchema.extend({ image: image().optional() }),
 });
