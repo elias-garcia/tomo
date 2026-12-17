@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { sep } from "node:path";
 import { satteri } from "@astrojs/markdown-satteri";
@@ -9,6 +10,10 @@ import type { AstroIntegration } from "astro";
 import { envField, fontProviders } from "astro/config";
 import { accentStylesheet } from "./src/lib/accent-stylesheet.ts";
 import { checkLocale } from "./src/lib/check-locale.ts";
+import {
+  contentFolderPath,
+  optionalFolders,
+} from "./src/lib/content-folders.ts";
 import {
   printBuildVariable,
   printCv,
@@ -37,6 +42,7 @@ const tokensFile = new URL("./src/styles/tokens.css", import.meta.url);
 const settingsModule = "virtual:astro-tomo/settings";
 const accentModule = "virtual:astro-tomo/accent.css";
 const cvPdfModule = "virtual:astro-tomo/cv-pdf";
+const contentFoldersModule = "virtual:astro-tomo/content-folders";
 const resolved = (id: string) => `\0${id}`;
 
 // Each page in src/pages/, at the address its file has.
@@ -117,6 +123,12 @@ export default function tomo(settings: Settings): AstroIntegration {
         injectScript("head-inline", arrivalScript);
         injectScript("head-inline", writingInPlaceScript);
 
+        // Read when Astro starts: a folder made while the dev server runs
+        // shows after it restarts.
+        const contentFolders = optionalFolders.filter((folder) =>
+          existsSync(new URL(contentFolderPath(folder), config.root)),
+        );
+
         const modules = new Map([
           [
             settingsModule,
@@ -126,6 +138,10 @@ export default function tomo(settings: Settings): AstroIntegration {
           [
             cvPdfModule,
             `export const cvPdfPath = ${cvPdfPath === undefined ? "undefined" : JSON.stringify(cvPdfPath)};`,
+          ],
+          [
+            contentFoldersModule,
+            `export const contentFolders = ${JSON.stringify(contentFolders)};`,
           ],
         ]);
 
