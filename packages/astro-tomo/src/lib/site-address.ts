@@ -1,6 +1,5 @@
 // The site's address, checked once for the whole build. Routes are
-// root-relative, so a path would be dropped from every absolute address, and
-// the link check reads the domain as an https:// origin.
+// root-relative, so a path would be dropped from every absolute address.
 export function siteAddress(url: string | undefined): string {
   const address = url === undefined ? null : URL.parse(url);
   if (

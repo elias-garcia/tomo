@@ -35,7 +35,7 @@ For anything the canvas doesn't show yet:
 - Also run `npm run check:a11y` when a change touches what a visitor sees.
 - The build prints the CV with the Chromium that `npm install` brings.
 - `npm run build` type-checks the package and the starter, then builds the starter into the root's `dist/`, which the other checks read.
-- Lighthouse and the link checks run in CI only. Run Lighthouse here (`npm run check:lighthouse`, after a build) only to look into a failure there.
+- Lighthouse and the internal link check run in CI only. Run Lighthouse here (`npm run check:lighthouse`, after a build) only to look into a failure there.
 
 ## Principles
 
