@@ -15,3 +15,5 @@ The theme is in `packages/astro-tomo/` and the sample site in `starter/`. [READM
 ## Checks and review
 
 On a pull request from a fork, CI runs once the maintainer approves it. The maintainer reviews the change by hand: the automated review in `.github/workflows/review.yml` needs this repository's secrets, which a pull request from a fork can't read.
+
+<!-- Merge state probe: this branch is a test and is never merged. -->
