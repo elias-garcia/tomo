@@ -6,7 +6,8 @@ import {
   type CollectionKey,
 } from "astro:content";
 import { z } from "astro/zod";
-import type { entryFolders } from "./content-folders.ts";
+import { contentFolders } from "virtual:astro-tomo/content-folders";
+import type { entryFolders, OptionalFolder } from "./content-folders.ts";
 import { byNewestThenTitle } from "./entries.ts";
 import { groupSections } from "./entry-sections.ts";
 import { compareText } from "./format.ts";
@@ -40,12 +41,22 @@ export function requireEmail(
   return email;
 }
 
+// Astro warns when an empty collection is read, so the collections of a
+// folder the site doesn't have aren't read.
+const hasFolder = (folder: OptionalFolder) => contentFolders.includes(folder);
+
 export async function getWork() {
+  if (!hasFolder("work")) {
+    return [];
+  }
   const jobs = await getCollection("work");
   return jobs.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
 
 export async function getProjects() {
+  if (!hasFolder("projects")) {
+    return [];
+  }
   const projects = await getCollection("projects");
   return projects.sort((a, b) => byNewestThenTitle(a.data, b.data));
 }
@@ -55,6 +66,9 @@ export async function getProjects() {
 export async function getSectionsAfterWriting(
   filter: (entry: CollectionEntry<"sectionEntries">) => boolean = () => true,
 ) {
+  if (!hasFolder("sections")) {
+    return [];
+  }
   const [sections, entries] = await Promise.all([
     getCollection("sections"),
     getCollection("sectionEntries", filter),
@@ -93,6 +107,9 @@ function byNewest(
 }
 
 export async function getPosts() {
+  if (!hasFolder("writing")) {
+    return [];
+  }
   const posts = await getCollection(
     "writing",
     ({ data }) => showsDrafts || !data.draft,

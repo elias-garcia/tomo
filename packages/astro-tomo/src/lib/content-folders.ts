@@ -7,3 +7,16 @@ export const sectionsFolder = "sections";
 export const sectionsPath = `src/content/${sectionsFolder}`;
 // Where a site's interface text is, from the site's root.
 export const interfacePath = "src/content/interface";
+
+// The content folders a site may leave out: one it doesn't have has no
+// entries.
+export const optionalFolders = [
+  ...entryFolders,
+  sectionsFolder,
+  "writing",
+] as const;
+export type OptionalFolder = (typeof optionalFolders)[number];
+
+// A folder's path from the site's root.
+export const contentFolderPath = (folder: OptionalFolder) =>
+  `src/content/${folder}`;

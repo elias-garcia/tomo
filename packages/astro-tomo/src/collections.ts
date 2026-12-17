@@ -1,11 +1,36 @@
 import { defineCollection, type SchemaContext } from "astro:content";
-import { file, glob } from "astro/loaders";
+import { file, glob, type Loader } from "astro/loaders";
 import { z } from "astro/zod";
 import { existsSync } from "node:fs";
-import { entryFolders, sectionsPath } from "./lib/content-folders.ts";
+import {
+  contentFolderPath,
+  entryFolders,
+  sectionsFolder,
+  type OptionalFolder,
+} from "./lib/content-folders.ts";
 import { interfaceText } from "./lib/interface-text.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
+
+// The loader's entries when its path, from the site's root, exists; none
+// otherwise, without the warning Astro's loaders give for a missing path.
+const ifPresent = (path: string, loader: Loader): Loader => ({
+  name: loader.name,
+  load: async (context) => {
+    if (!existsSync(new URL(path, context.config.root))) {
+      context.store.clear();
+      return;
+    }
+    await loader.load(context);
+  },
+});
+
+// A glob of an optional content folder.
+const folderGlob = (folder: OptionalFolder, pattern: string) =>
+  ifPresent(
+    contentFolderPath(folder),
+    glob({ pattern, base: `./${contentFolderPath(folder)}` }),
+  );
 
 const link = z.object({
   label: z.string(),
@@ -112,7 +137,7 @@ const section = <Schema extends z.ZodType>(
   schema: (context: SchemaContext) => Schema,
 ) =>
   defineCollection({
-    loader: glob({ pattern: "*.mdx", base: `./src/content/${folder}` }),
+    loader: folderGlob(folder, "*.mdx"),
     schema,
   });
 
@@ -143,7 +168,7 @@ const projects = section("projects", ({ image }) => dated(image));
 // The sections after Writing, which the site defines: each one is a YAML
 // file, and its entries are in the folder of the same name beside it.
 const sections = defineCollection({
-  loader: glob({ pattern: "*.yaml", base: `./${sectionsPath}` }),
+  loader: folderGlob(sectionsFolder, "*.yaml"),
   schema: z
     .object({
       title: z.string().min(1),
@@ -158,29 +183,16 @@ const sections = defineCollection({
 // Each entry's folder and shape are checked against its section by
 // src/lib/entry-sections.ts, since a schema can't read another collection.
 const sectionEntries = defineCollection({
-  loader: glob({
-    pattern: "**/*.mdx",
-    base: `./${sectionsPath}`,
-  }),
+  loader: folderGlob(sectionsFolder, "**/*.mdx"),
   schema: ({ image }) => z.union([dated(image), period(image)]),
 });
 
 // Keyed by address. Written by the build (src/lib/link-previews-fetch.ts),
 // never by hand.
 const linkPreviewsPath = "src/assets/link-previews/previews.json";
-const savedLinkPreviews = file(linkPreviewsPath);
+// A site that has never had a link card has no saved previews.
 const linkPreviews = defineCollection({
-  loader: {
-    name: "link-previews",
-    load: async (context) => {
-      // A site that has never had a link card has no saved previews.
-      if (!existsSync(new URL(linkPreviewsPath, context.config.root))) {
-        context.store.clear();
-        return;
-      }
-      await savedLinkPreviews.load(context);
-    },
-  },
+  loader: ifPresent(linkPreviewsPath, file(linkPreviewsPath)),
   // The saved image path, resolved as an image of the build.
   schema: ({ image }) => shareDataSchema.extend({ image: image().optional() }),
 });
@@ -203,7 +215,7 @@ const cv = defineCollection({
 
 const writing = defineCollection({
   // Flat: a post's file name is its address.
-  loader: glob({ pattern: "*.mdx", base: "./src/content/writing" }),
+  loader: folderGlob("writing", "*.mdx"),
   schema: z.object({
     title: z.string(),
     description: z.string(),

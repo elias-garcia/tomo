@@ -10,3 +10,9 @@ declare module "virtual:astro-tomo/cv-pdf" {
   // print build, or in `astro sync`.
   export const cvPdfPath: string | undefined;
 }
+
+declare module "virtual:astro-tomo/content-folders" {
+  // The optional content folders the site has, as they were when Astro
+  // started.
+  export const contentFolders: readonly import("./src/lib/content-folders.ts").OptionalFolder[];
+}
