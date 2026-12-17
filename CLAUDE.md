@@ -44,7 +44,7 @@ For anything the canvas doesn't show yet:
 - No workarounds. Never use type assertions (`as X`; `as const` is fine), `!`, `any`, `@ts-ignore`, `@ts-expect-error` or `eslint-disable`, and never relax `tsconfig.json` or the ESLint config to make code pass. If blocked, stop and report.
 - Functional only: no classes, no `this`. Use `type`, never `interface`.
 - Code says what; comments say why. Comment only what is specific to that place and the code can't show; a reason that applies more widely is a rule in `.claude/rules/`. Keep comments true. Descriptive names, no abbreviations, no `_` prefixes.
-- No `.js`, `.cjs` or `.mjs` files. TypeScript where supported, otherwise JSON or YAML.
+- No `.js`, `.cjs` or `.mjs` files. TypeScript where supported, otherwise JSON or YAML, and a shell script (`.sh`) where a tool runs one.
 - Everything in English: code, UI text, commits, docs.
 
 ## Code
