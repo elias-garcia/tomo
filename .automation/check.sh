@@ -11,6 +11,7 @@ set -Eeuo pipefail
 trap '[ "$BASH_SUBSHELL" -gt 0 ] || echo "The check failed" >&2; exit 2' ERR
 
 repo="elias-garcia/tomo"
+owner="elias-garcia"
 max_builds=3    # issues in progress at once; fixes aren't limited
 max_fixes=10    # fix passes against the same main before the owner is asked
 idle_fix=60     # minutes a draft may sit untouched: its fix didn't finish
@@ -103,17 +104,17 @@ while IFS=$'\t' read -r number draft state idle closes labels; do
   fi
 done <<<"$pulls"
 
-# ---- Issues, lowest number first: number, minutes idle, labels.
+# ---- Issues, lowest number first: number, minutes idle, author, labels.
 issues() {
-  gh issue list --repo "$repo" --label "$1" --limit 100 --json number,labels,updatedAt \
-    --jq "sort_by(.number) | .[] | [.number, $minutes_idle, $label_names] | @tsv"
+  gh issue list --repo "$repo" --label "$1" --limit 100 --json number,labels,updatedAt,author \
+    --jq "sort_by(.number) | .[] | [.number, $minutes_idle, .author.login, $label_names] | @tsv"
 }
 
 # In progress: one whose pull request waits only for the owner doesn't take a
 # place. One with no pull request for too long is a build that didn't finish.
 building=0
 in_progress=$(issues in-progress)
-while IFS=$'\t' read -r number idle labels; do
+while IFS=$'\t' read -r number idle author labels; do
   [ -n "$number" ] || continue
   if has "$labels" human; then continue; fi
   if has "$waiting" "$number"; then continue; fi
@@ -122,12 +123,18 @@ while IFS=$'\t' read -r number idle labels; do
   if [ "$idle" -gt "$idle_build" ]; then hold "$number" "In progress with no pull request that closes it: its build didn't finish. To build it again, swap \`in-progress\` for \`ready\` and remove \`human\`."; fi
 done <<<"$in_progress"
 
-# Ready: built while there is room. An issue waits while one it is blocked by is
-# open, and goes to the owner when one was closed without being done.
+# Ready: built while there is room. Only the owner's issues are built: anyone
+# else's is a report or a suggestion, and its author can change it at any time.
+# An issue waits while one it is blocked by is open, and goes to the owner when
+# one was closed without being done.
 ready=$(issues ready)
-while IFS=$'\t' read -r number idle labels; do
+while IFS=$'\t' read -r number idle author labels; do
   [ -n "$number" ] || continue
   if has "$labels" human; then continue; fi
+  if [ "$author" != "$owner" ]; then
+    hold "$number" "Only issues opened by $owner are built, and someone else opened this one. Write your own issue for the work and remove \`ready\` from this one."
+    continue
+  fi
   if [ "$building" -ge "$max_builds" ]; then break; fi
   blockers=$(api "issues/$number/dependencies/blocked_by" --jq '.[]
     | if .state == "open" then "open"
