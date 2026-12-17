@@ -80,5 +80,5 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
 ## Rules
 
 - If a step fails, undo what you started (labels, draft).
-- Never merge, approve or push to main. Never open or edit issues. Never deploy or publish.
+- Never merge, approve or push to main. Never open an issue or change an issue's title or text. Never deploy or publish.
 - End with one line: "Fixed: #… Launched: #…", or "Nothing to do."
