@@ -42,7 +42,9 @@ export function requireEmail(
 }
 
 // Astro warns when an empty collection is read, so the collections of a
-// folder the site doesn't have aren't read.
+// folder the site doesn't have aren't read. The folders are those Astro
+// started with, while the loaders check each time they run: in the dev
+// server the two can differ until it restarts.
 const hasFolder = (folder: OptionalFolder) => contentFolders.includes(folder);
 
 export async function getWork() {
