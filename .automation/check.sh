@@ -11,7 +11,7 @@ set -Eeuo pipefail
 trap '[ "$BASH_SUBSHELL" -gt 0 ] || echo "The check failed" >&2; exit 2' ERR
 
 repo="elias-garcia/tomo"
-max_builds=3    # issues being built, fixed or checked at once
+max_builds=3    # issues in progress at once; fixes aren't limited
 max_fixes=10    # fix passes against the same main before the owner is asked
 idle_fix=60     # minutes a draft may sit untouched: its fix didn't finish
 idle_build=120  # minutes an issue may be in progress with no pull request
