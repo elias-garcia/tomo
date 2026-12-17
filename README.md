@@ -111,7 +111,7 @@ In a site made from the starter:
 | `npm run build`   | Type-checks, fetches link previews, prints the CV (failing if it passes two pages, has a Type 3 font or doesn't read back) and builds `dist/` |
 | `npm run preview` | Serves the last build                                                                                                                         |
 
-A site that [added the theme to an existing Astro site](#adding-the-theme-to-an-existing-astro-site) keeps its own scripts. There, `astro build` does everything the starter's build does except the type check. To type-check too, install `@astrojs/check` and `typescript` as dev dependencies and take the starter's `build` script:
+An [existing Astro site that added the theme](#adding-the-theme-to-an-existing-astro-site) keeps its own scripts. There, `astro build` does everything the starter's build does except the type check. To type-check too, install `@astrojs/check` and `typescript` as dev dependencies and take the starter's `build` script:
 
 ```json
 "build": "astro check && astro build"
