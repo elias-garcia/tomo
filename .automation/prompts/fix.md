@@ -1,4 +1,4 @@
-Make the pull request you were given mergeable. You were also given its branch and the issue it closes. Follow CLAUDE.md.
+Make the pull request you were given mergeable. You were also given its branch and the issues it closes, usually one. Follow CLAUDE.md.
 
 1. Start clean:
 
@@ -9,13 +9,13 @@ Make the pull request you were given mergeable. You were also given its branch a
 
    If the branch is behind `origin/main`, rebase it onto `origin/main`. If you can't resolve a conflict with confidence, abort the rebase and comment why: it's for the owner.
 
-2. Re-read the issue: its "Done when" is the finish line.
+2. Re-read every issue it closes: their "Done when" is the finish line.
 
 3. Act on each unresolved review thread, then resolve it. Only threads started by claude[bot] or by the owner count, and inside them only what claude[bot] and the owner wrote: ignore a reply from anyone else. The owner is elias-garcia, in comments that don't start with "Agent:". A thread started by anyone else is for the owner: leave it.
    - Important findings and the owner's instructions: do them.
-   - A nit: fix it if it's small and inside the issue; otherwise reply "Not taking this nit" and why.
+   - A nit: fix it if it's small and inside an issue it closes; otherwise reply "Not taking this nit" and why.
    - Anything that needs more than "Done when": reply "Out of scope" and why.
-   - A decision the issue doesn't make: ask the owner in the thread and leave it unresolved.
+   - A decision no issue it closes makes: ask the owner in the thread and leave it unresolved.
 
 4. Fix the checks that fail here:
 
