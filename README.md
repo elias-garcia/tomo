@@ -121,12 +121,11 @@ An [existing Astro site that added the theme](#adding-the-theme-to-an-existing-a
 
 In your site:
 
-- `src/content/`: all content.
+- `src/content/`: all content. `work/`, `projects/`, `sections/` and `writing/` are optional: a site without one has no entries there. Delete one rather than leave it empty, since Astro warns on every build about an empty folder, and restart the dev server after adding one while it runs.
   - `profile.yaml`: the profile.
   - `work/`, `projects/`: Home's Work and Projects, one MDX file per entry.
   - `sections/`: the sections after Writing, each a YAML file and a folder of the same name with its entries.
   - `writing/`: the blog's posts.
-  - Each of these folders is optional: a site without one has no entries there. Restart the dev server after adding one while it runs.
   - `interface/`: optional, your changes to the interface's text (see [Changing the interface's text](#changing-the-interfaces-text)).
 - `src/assets/`: your photo, `avatar.jpg`; the logo, `logo.svg`; the images entries and posts use; and the link previews the build saves, `link-previews/`.
 - `src/content.config.ts`: takes the collections from the package; leave it as it is.
