@@ -38,8 +38,9 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
 
 ## build `<n>`
 
-1. Swap the issue's `ready` label for `in-progress`.
-2. Start Claude on it (branch: the one its worktree is on, or a new `issue/<n>-<short-name>` if it has no worktree; base: `origin/main`) with this prompt:
+1. If the issue has a worktree on a branch that doesn't start with `issue/`, the check would never see its pull request. Comment that on the issue, starting with "Agent:", add the `human` label, and skip it.
+2. Swap the issue's `ready` label for `in-progress`.
+3. Start Claude on it (branch: the one its worktree is on, or a new `issue/<n>-<short-name>` if it has no worktree; base: `origin/main`) with this prompt:
 
    ```text
    Read <main folder>/.automation/prompts/build.md and follow it for issue #<n>, on branch <branch>.
