@@ -13,7 +13,6 @@ import { interfaceText } from "./lib/interface-text.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
 
-// A glob of an optional content folder.
 const folderGlob = (folder: OptionalFolder, pattern: string) =>
   ifPresent(
     contentFolderPath(folder),
