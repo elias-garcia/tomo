@@ -118,9 +118,11 @@ while IFS=$'\t' read -r number idle author labels; do
   [ -n "$number" ] || continue
   if has "$labels" human; then continue; fi
   if has "$waiting" "$number"; then continue; fi
+  if ! has "$with_pull" "$number" && [ "$idle" -gt "$idle_build" ]; then
+    hold "$number" "In progress with no pull request that closes it: its build didn't finish. To build it again, swap \`in-progress\` for \`ready\` and remove \`human\`."
+    continue
+  fi
   building=$((building + 1))
-  if has "$with_pull" "$number"; then continue; fi
-  if [ "$idle" -gt "$idle_build" ]; then hold "$number" "In progress with no pull request that closes it: its build didn't finish. To build it again, swap \`in-progress\` for \`ready\` and remove \`human\`."; fi
 done <<<"$in_progress"
 
 # Ready: built while there is room. Only the owner's issues are built: anyone
