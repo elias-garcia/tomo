@@ -18,7 +18,7 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
 
 ## fix `<pr>`
 
-1. Find the pull request's branch and the issues it closes, usually one:
+1. Find the pull request's branch and the issues it closes, usually one. `<n>` is the first:
 
    ```bash
    gh pr view <pr> --json headRefName,closingIssuesReferences
@@ -30,7 +30,7 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
    gh pr ready <pr> --undo
    ```
 
-3. Start Claude in the worktree that is on the pull request's branch (selector `branch:<branch>`). If there is none, create it for the first of those issues, `<n>` (base: `origin/<branch>`). Use this prompt:
+3. Start Claude in the worktree that is on the pull request's branch (selector `branch:<branch>`). If there is none, create it for `<n>` (base: `origin/<branch>`). Use this prompt:
 
    ```text
    Read <main folder>/.automation/prompts/fix.md and follow it for pull request #<pr>, on branch <branch>, which closes <each issue, as #<number>>.
