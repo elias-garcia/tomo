@@ -17,7 +17,6 @@ export const optionalFolders = [
 ] as const;
 export type OptionalFolder = (typeof optionalFolders)[number];
 
-// A folder's path from the site's root.
 export const contentFolderPath = (folder: OptionalFolder) =>
   `${contentPath}/${folder}`;
 
