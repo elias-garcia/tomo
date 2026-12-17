@@ -4,6 +4,7 @@ import { z } from "astro/zod";
 import { existsSync } from "node:fs";
 import {
   contentFolderPath,
+  contentPath,
   entryFolders,
   sectionsFolder,
   type OptionalFolder,
@@ -50,7 +51,7 @@ const template = (...placeholders: readonly string[]) =>
   });
 
 const profile = defineCollection({
-  loader: glob({ pattern: "profile.yaml", base: "./src/content" }),
+  loader: glob({ pattern: "profile.yaml", base: `./${contentPath}` }),
   schema: z.object({
     name: z.string(),
     role: z.string(),
