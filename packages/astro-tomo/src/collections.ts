@@ -1,7 +1,6 @@
 import { defineCollection, type SchemaContext } from "astro:content";
-import { file, glob, type Loader } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { existsSync } from "node:fs";
 import {
   contentFolderPath,
   contentPath,
@@ -9,22 +8,10 @@ import {
   sectionsFolder,
   type OptionalFolder,
 } from "./lib/content-folders.ts";
+import { ifPresent } from "./lib/if-present.ts";
 import { interfaceText } from "./lib/interface-text.ts";
 import { linkAddressSchema, shareDataSchema } from "./lib/link-preview.ts";
 import { topicSlug } from "./lib/topics.ts";
-
-// The loader's entries when its path, from the site's root, exists; none
-// otherwise, without the warning Astro's loaders give for a missing path.
-const ifPresent = (path: string, loader: Loader): Loader => ({
-  name: loader.name,
-  load: async (context) => {
-    if (!existsSync(new URL(path, context.config.root))) {
-      context.store.clear();
-      return;
-    }
-    await loader.load(context);
-  },
-});
 
 // A glob of an optional content folder.
 const folderGlob = (folder: OptionalFolder, pattern: string) =>
