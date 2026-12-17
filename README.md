@@ -126,6 +126,7 @@ In your site:
   - `work/`, `projects/`: Home's Work and Projects, one MDX file per entry.
   - `sections/`: the sections after Writing, each a YAML file and a folder of the same name with its entries.
   - `writing/`: the blog's posts.
+  - Each of these folders is optional: a site without one has no entries there. Restart the dev server after adding one while it runs.
   - `interface/`: optional, your changes to the interface's text (see [Changing the interface's text](#changing-the-interfaces-text)).
 - `src/assets/`: your photo, `avatar.jpg`; the logo, `logo.svg`; the images entries and posts use; and the link previews the build saves, `link-previews/`.
 - `src/content.config.ts`: takes the collections from the package; leave it as it is.
@@ -185,7 +186,7 @@ entries: date # each entry has a date; "period" for a start and an end
 
 - **Add one:** add its YAML file and its folder, then [add its entries](#adding-a-home-entry). It shows once it has an entry.
 - **Rename one:** change its `title`. The file and folder names never show, so they can stay.
-- **Remove one:** delete its YAML file and its folder. With no sections left, Astro warns on every build that it found no files for `sections` and `sectionEntries`; that's expected.
+- **Remove one:** delete its YAML file and its folder. With no sections left, delete `src/content/sections/` too: Astro warns on every build about an empty one.
 - An entry outside a section's folder, in a folder without a YAML file, or with a date in a section of periods (or the other way round), fails the build.
 - Every entry's description shows on Home and in the CV.
 
