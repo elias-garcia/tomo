@@ -103,13 +103,19 @@ npm install astro-tomo@latest
 
 ## Commands
 
-In your site:
+In a site made from the starter:
 
 | Command           | What it does                                                                                                                                  |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev`     | Starts the dev server and prints the CV when it starts and each time it restarts, warning where the build would fail                          |
 | `npm run build`   | Type-checks, fetches link previews, prints the CV (failing if it passes two pages, has a Type 3 font or doesn't read back) and builds `dist/` |
 | `npm run preview` | Serves the last build                                                                                                                         |
+
+A site that added the theme to an existing project keeps its own scripts. There, `astro build` does everything the starter's build does but the type check. To type-check too, install `@astrojs/check` and `typescript` as dev dependencies and take the starter's `build` script:
+
+```json
+"build": "astro check && astro build"
+```
 
 ## Where things live
 
