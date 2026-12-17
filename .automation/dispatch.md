@@ -30,7 +30,7 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
    gh pr ready <pr> --undo
    ```
 
-3. Start Claude on the first of those issues, `<n>` (branch: the pull request's branch, base: `origin/<that branch>`) with this prompt:
+3. Start Claude in the worktree that is on the pull request's branch (selector `branch:<branch>`). If there is none, create it for the first of those issues, `<n>` (base: `origin/<branch>`). Use this prompt:
 
    ```text
    Read <main folder>/.automation/prompts/fix.md and follow it for pull request #<pr>, on branch <branch>, which closes <each issue, as #<number>>.
@@ -40,17 +40,19 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
 
 1. If the issue has a worktree on a branch that doesn't start with `issue/`, the check would never see its pull request. Comment that on the issue, starting with "Agent:", add the `human` label, and skip it.
 2. Swap the issue's `ready` label for `in-progress`.
-3. Start Claude on it (branch: the one its worktree is on, or a new `issue/<n>-<short-name>` if it has no worktree; base: `origin/main`) with this prompt:
+3. Start Claude in the issue's worktree (selector `issue:<n>`); `<branch>` is the branch it is on. If there is none, create it (branch: a new `issue/<n>-<short-name>`, base: `origin/main`). Use this prompt:
 
    ```text
    Read <main folder>/.automation/prompts/build.md and follow it for issue #<n>, on branch <branch>.
    ```
 
-## Starting Claude on an issue
+## Starting Claude in a worktree
 
 `<main folder>` is the full path of the folder you are in (`pwd`): the worktrees have their own copy of these files, and the agents must read this one.
 
-1. Use the worktree linked to the issue (selector `issue:<n>`), on the branch it already has. If there is none, create it:
+`<worktree>` is the selector the step gave you.
+
+1. If there is no such worktree, create it, linked to issue `<n>`:
 
    ```bash
    orca worktree create --name "#<n>-<short summary>" --branch <branch> --base-branch <base> --issue <n>
@@ -59,13 +61,13 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
 2. Close what earlier runs left in it:
 
    ```bash
-   orca terminal close --worktree issue:<n> --all
+   orca terminal close --worktree <worktree> --all
    ```
 
 3. Launch Claude in it:
 
    ```bash
-   orca agent launch --agent claude --worktree issue:<n> --model claude-opus-5-5 --prompt "<prompt>" --json
+   orca agent launch --agent claude --worktree <worktree> --model claude-opus-5-5 --prompt "<prompt>" --json
    ```
 
 4. Name what it opened "#<n> build" or "#<n> fix", with the handle or session the launch printed. The first command is for a terminal, the second for a chat:
