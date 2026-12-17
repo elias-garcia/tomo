@@ -122,17 +122,20 @@ while IFS=$'\t' read -r number idle labels; do
   if [ "$idle" -gt "$idle_build" ]; then hold "$number" "In progress with no pull request that closes it: its build didn't finish. To build it again, swap \`in-progress\` for \`ready\` and remove \`human\`."; fi
 done <<<"$in_progress"
 
-# Ready: built while there is room. An issue waits while one it is blocked by is open.
+# Ready: built while there is room. An issue waits while one it is blocked by is
+# open, and goes to the owner when one was closed without being done.
 ready=$(issues ready)
 while IFS=$'\t' read -r number idle labels; do
   [ -n "$number" ] || continue
   if has "$labels" human; then continue; fi
   if [ "$building" -ge "$max_builds" ]; then break; fi
   blockers=$(api "issues/$number/dependencies/blocked_by" --jq '.[]
-    | if .state == "open" then "open" elif .state_reason == "not_planned" then "dropped" else empty end')
+    | if .state == "open" then "open"
+      elif .state_reason == "not_planned" or .state_reason == "duplicate" then "dropped"
+      else empty end')
   case "$blockers" in
     *open*) ;;
-    *dropped*) hold "$number" "An issue this depends on was closed as not planned. Remove that dependency or close this issue, then remove \`human\`." ;;
+    *dropped*) hold "$number" "An issue this depends on was closed as not planned or as a duplicate. Fix that dependency or close this issue, then remove \`human\`." ;;
     *)
       echo "build $number"
       work=true
