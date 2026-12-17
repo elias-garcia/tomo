@@ -18,7 +18,7 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
 
 ## fix `<pr>`
 
-1. Find the pull request's branch and the issue it closes:
+1. Find the pull request's branch and the issues it closes, usually one:
 
    ```bash
    gh pr view <pr> --json headRefName,closingIssuesReferences
@@ -30,10 +30,10 @@ It prints one line per piece of work, `fix <pr>` or `build <n>`, or "Nothing to 
    gh pr ready <pr> --undo
    ```
 
-3. Start Claude on its issue (branch: the pull request's branch, base: `origin/<that branch>`) with this prompt:
+3. Start Claude on the first of those issues, `<n>` (branch: the pull request's branch, base: `origin/<that branch>`) with this prompt:
 
    ```text
-   Read <main folder>/.automation/prompts/fix.md and follow it for pull request #<pr>, on branch <branch>, which closes issue #<n>.
+   Read <main folder>/.automation/prompts/fix.md and follow it for pull request #<pr>, on branch <branch>, which closes <each issue, as #<number>>.
    ```
 
 ## build `<n>`
