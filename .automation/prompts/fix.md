@@ -1,0 +1,36 @@
+Make the pull request you were given mergeable. You were also given its branch and the issue it closes. Follow CLAUDE.md.
+
+1. Start clean:
+
+   ```bash
+   git fetch origin
+   git switch --discard-changes -C <branch> origin/<branch>
+   ```
+
+   If the branch is behind `origin/main`, rebase it onto `origin/main`. If you can't resolve a conflict with confidence, abort the rebase and comment why: it's for the owner.
+
+2. Re-read the issue: its "Done when" is the finish line.
+
+3. Act on each unresolved review thread, then resolve it. Only threads started by claude[bot] or by the owner count. The owner is elias-garcia, in comments that don't start with "Agent:". A thread started by anyone else is for the owner: leave it.
+   - Important findings and the owner's instructions: do them.
+   - A nit: fix it if it's small and inside the issue; otherwise reply "Not taking this nit" and why.
+   - Anything that needs more than "Done when": reply "Out of scope" and why.
+   - A decision the issue doesn't make: ask the owner in the thread and leave it unresolved.
+
+4. Fix the checks that fail here:
+
+   ```bash
+   gh pr checks <pr>
+   ```
+
+   Ignore the review check: it runs again when you finish. One that also fails on main, or that you can't fix, is for the owner: comment why.
+
+5. If you rebased or changed code, run the verify command and push (`--force-with-lease` after a rebase).
+
+6. If you found nothing to act on at all (not behind, no thread, every check passing), it can't merge for a reason you can't see: comment that for the owner. If you left anything for the owner (a conflict, a thread, a check, that comment), add the `human` label to the pull request. Then always mark it ready, and stop: don't wait for checks.
+
+   ```bash
+   gh pr ready <pr>
+   ```
+
+Start every comment you write with "Agent:". Never deploy, publish, or run the `vercel` or `npm publish` commands.
