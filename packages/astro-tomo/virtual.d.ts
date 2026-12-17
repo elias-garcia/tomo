@@ -12,7 +12,6 @@ declare module "virtual:astro-tomo/cv-pdf" {
 }
 
 declare module "virtual:astro-tomo/content-folders" {
-  // The optional content folders the site has, as they were when Astro
-  // started.
+  // The optional content folders the site has.
   export const contentFolders: readonly import("./src/lib/content-folders.ts").OptionalFolder[];
 }
